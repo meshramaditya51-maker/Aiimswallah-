@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AIIMSWALLAH – AIIMS NORCET & Nursing Exam Prep</title>
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.json" />
@@ -10,10 +10,16 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body {
+    html, body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+      touch-action: manipulation;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    input, select, textarea {
+      font-size: 16px !important;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -74,7 +80,7 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Student Email *</label>
-          <input id="stuEmailInput" type="email" required placeholder="Enter your email address" autocomplete="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <input id="stuEmailInput" type="email" required placeholder="Enter your real email address" autocomplete="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
 
         <div>
@@ -82,7 +88,7 @@
           <input id="stuPassInput" type="password" required minlength="6" placeholder="Enter your password (min 6 chars)" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
 
-        <div>
+        <div id="stuExamFieldWrap">
           <label class="block text-xs font-bold text-slate-700 mb-1">Target Nursing Exam</label>
           <select id="stuExamInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
             <option value="AIIMS NORCET">AIIMS NORCET</option>
@@ -90,6 +96,16 @@
             <option value="ESIC Nursing Officer">ESIC Nursing Officer</option>
             <option value="CHO & State Staff Nurse">CHO & State Staff Nurse</option>
           </select>
+        </div>
+
+        <!-- Live Email OTP Verification Box -->
+        <div id="stuOtpVerifyWrap" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-emerald-900">📩 Verify Your Email OTP</span>
+            <button type="button" onclick="resendStudentOtp()" class="text-[11px] font-bold text-indigo-700 hover:underline">Resend OTP</button>
+          </div>
+          <p id="stuOtpHintText" class="text-[11px] text-slate-600">We sent a 6-digit verification code to your email.</p>
+          <input id="stuOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-emerald-400 text-center font-mono font-extrabold tracking-widest text-base focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
 
         <button id="stuSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">
@@ -292,70 +308,95 @@
 
       <!-- ADMIN: TESTS & VALIDITY -->
       <section id="atab-tests" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <form onsubmit="handleAdminSaveTest(event)" class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3 h-fit">
-          <h3 id="admTestFormHeading" class="font-extrabold text-sm text-slate-900">➕ Create / Edit CBT Mock Test</h3>
-          <input id="admTestId" type="hidden" />
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Test Title *</label>
-            <input id="admTestTitle" type="text" required placeholder="e.g., AIIMS NORCET Full Mock 01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Access</label>
-              <select id="admTestAccess" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                <option value="free">Free</option>
-                <option value="paid">Paid</option>
-              </select>
+        <div class="lg:col-span-5 space-y-4 h-fit">
+          <!-- ✨ AI AUTO TEST & MCQ GENERATOR CARD -->
+          <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-emerald-950 text-white rounded-2xl p-5 shadow-md space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full">
+                ✨ AI Test & MCQ Creator
+              </span>
+              <span class="text-[11px] text-emerald-300 font-semibold">1-Click NORCET MCQs</span>
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Price (₹)</label>
-              <input id="admTestPrice" type="number" min="0" value="49" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <h3 class="font-extrabold text-sm">Create Full Test with AI Questions</h3>
+            <input id="aiGenTopic" type="text" placeholder="Topic e.g., Emergency & ICU Nursing / OBG" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-300 text-xs" />
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-300 mb-0.5">Questions</label>
+                <select id="aiGenCount" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/20 text-white text-xs">
+                  <option value="5">5 MCQs</option>
+                  <option value="10">10 MCQs</option>
+                  <option value="15">15 MCQs</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-300 mb-0.5">Access</label>
+                <select id="aiGenAccess" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/20 text-white text-xs">
+                  <option value="free">Free</option>
+                  <option value="paid">Paid</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-300 mb-0.5">Price (₹)</label>
+                <input id="aiGenPrice" type="number" min="0" value="49" class="w-full px-2.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs" />
+              </div>
             </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Mins</label>
-              <input id="admTestDuration" type="number" min="1" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Marks</label>
-              <input id="admTestMarks" type="number" min="1" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-emerald-700 mb-1">Validity (Days)</label>
-              <input id="admTestValidityDays" type="number" min="1" max="3650" value="30" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 text-xs font-bold" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Sample MCQ Question</label>
-            <input id="admTestQText" type="text" required placeholder="e.g., Normal adult respiratory rate is?" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="admTestOpt0" type="text" required placeholder="Option A" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <input id="admTestOpt1" type="text" required placeholder="Option B" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <input id="admTestOpt2" type="text" required placeholder="Option C" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <input id="admTestOpt3" type="text" required placeholder="Option D" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Correct Option</label>
-            <select id="admTestCorrect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="0">Option A</option>
-              <option value="1">Option B</option>
-              <option value="2">Option C</option>
-              <option value="3">Option D</option>
-            </select>
-          </div>
-          <div class="flex gap-2">
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-white font-bold text-xs sm:text-sm">
-              Save & Sync Test
-            </button>
-            <button type="button" onclick="resetAdminTestForm()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
-              Clear
+            <button type="button" id="aiGenTestBtn" onclick="handleAiCreateFullTest()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition shadow">
+              ✨ Generate Test & Questions via AI
             </button>
           </div>
-        </form>
 
-        <div id="adminTestsList" class="lg:col-span-7 space-y-3"></div>
+          <!-- MANUAL TEST DETAILS FORM -->
+          <form onsubmit="handleAdminSaveTest(event)" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+            <h3 id="admTestFormHeading" class="font-extrabold text-sm text-slate-900">➕ Create / Edit CBT Mock Test</h3>
+            <input id="admTestId" type="hidden" />
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Test Title *</label>
+              <input id="admTestTitle" type="text" required placeholder="e.g., AIIMS NORCET Full Mock 01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Access</label>
+                <select id="admTestAccess" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="free">Free</option>
+                  <option value="paid">Paid</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Price (₹)</label>
+                <input id="admTestPrice" type="number" min="0" value="49" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mins</label>
+                <input id="admTestDuration" type="number" min="1" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Marks</label>
+                <input id="admTestMarks" type="number" min="1" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-emerald-700 mb-1">Validity (Days)</label>
+                <input id="admTestValidityDays" type="number" min="1" max="3650" value="30" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 text-xs font-bold" />
+              </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-white font-bold text-xs">
+                Save Test Details
+              </button>
+              <button type="button" onclick="resetAdminTestForm()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+                Clear
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-900 font-semibold">
+            💡 Kisi bhi test ke niche <strong>"📋 Manage Questions"</strong> par tap karke uske andar Manual ya AI se jitne chahein MCQs add/delete karein!
+          </div>
+          <div id="adminTestsList" class="space-y-3"></div>
+        </div>
       </section>
 
       <!-- ADMIN: FLASHCARDS -->
@@ -395,8 +436,18 @@
             <input id="cfgRazorpayKey" type="text" placeholder="rzp_live_xxxxxxxxxxxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
 
+          <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+            <p class="text-xs font-extrabold text-indigo-950">5. Live Email OTP Verification (EmailJS API — Free 200 emails/mo)</p>
+            <p class="text-[11px] text-slate-600">Apne free <a href="https://www.emailjs.com" target="_blank" rel="noopener noreferrer" class="underline font-bold text-indigo-700">emailjs.com</a> account ke IDs dalein taaki student ke Gmail par live 6-digit OTP jaye (params: <code>to_email</code>, <code>to_name</code>, <code>otp_code</code>).</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="cfgEmailJsService" type="text" placeholder="Service ID (service_xxx)" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+              <input id="cfgEmailJsTemplate" type="text" placeholder="Template ID (template_xxx)" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+              <input id="cfgEmailJsPublicKey" type="text" placeholder="Public Key" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+            </div>
+          </div>
+
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">5. Live Ticker Announcement</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6. Live Ticker Announcement</label>
             <input id="cfgTicker" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
 
@@ -409,10 +460,10 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 4. CBT EXAM MODAL (WITH ANTI-LEAK WATERMARK & COPY GUARD)            -->
+  <!-- 4. CBT EXAM MODAL (MULTI-QUESTION + PALETTE + ANTI-LEAK WATERMARK)   -->
   <!-- ===================================================================== -->
   <div id="cbtModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl protected-content space-y-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl protected-content space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <span id="cbtWatermarkBadge" class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">Protected Session</span>
@@ -424,13 +475,78 @@
         </div>
       </div>
 
+      <!-- Question Palette Pills -->
+      <div id="cbtPaletteRow" class="flex flex-wrap gap-1.5 pb-1"></div>
+
       <div id="cbtQuestionBody" class="space-y-3"></div>
 
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="submitCbtExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm">
-          Submit Test & View Score →
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <div class="flex gap-2">
+          <button type="button" onclick="navCbtQuestion(-1)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+            ← Prev
+          </button>
+          <button type="button" onclick="navCbtQuestion(1)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+            Save & Next →
+          </button>
+        </div>
+        <button type="button" onclick="submitCbtExam()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+          Submit Test ✓
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4B. ADMIN QUESTION MANAGER MODAL (ADD MANUAL & AI MCQs INSIDE TEST)   -->
+  <!-- ===================================================================== -->
+  <div id="adminQuestionsModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Test Question Bank</span>
+          <h3 id="qmTestTitle" class="font-extrabold text-base text-slate-900 mt-1">Manage Questions</h3>
+        </div>
+        <button onclick="closeAdminQuestionsModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">✕ Done</button>
+      </div>
+
+      <!-- AI Append Questions Inside This Test -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+        <input id="qmAiTopic" type="text" placeholder="✨ AI se is test me aur MCQs jodein (e.g., Pharmacology / Pediatrics)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-indigo-200 text-xs" />
+        <select id="qmAiCount" class="px-2.5 py-2 rounded-xl bg-white border border-indigo-200 text-xs font-bold">
+          <option value="5">+5 AI MCQs</option>
+          <option value="10">+10 AI MCQs</option>
+        </select>
+        <button type="button" id="qmAiAddBtn" onclick="handleAiAppendQuestionsToTest()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs whitespace-nowrap">
+          ✨ Add via AI
+        </button>
+      </div>
+
+      <!-- Manual Add Question Form -->
+      <form onsubmit="handleAddManualQuestionToTest(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+        <p class="font-extrabold text-xs text-slate-800">➕ Add Manual MCQ to This Test</p>
+        <textarea id="qmQText" rows="2" required placeholder="Enter nursing question here..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs"></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="qmOpt0" type="text" required placeholder="Option A" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+          <input id="qmOpt1" type="text" required placeholder="Option B" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+          <input id="qmOpt2" type="text" required placeholder="Option C" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+          <input id="qmOpt3" type="text" required placeholder="Option D" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="qmCorrect" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold">
+            <option value="0">Correct: Option A</option>
+            <option value="1">Correct: Option B</option>
+            <option value="2">Correct: Option C</option>
+            <option value="3">Correct: Option D</option>
+          </select>
+          <input id="qmRationale" type="text" placeholder="Clinical rationale (optional)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+          + Add Question to Test
+        </button>
+      </form>
+
+      <!-- Existing Questions inside this Test -->
+      <div id="qmQuestionsList" class="space-y-2.5"></div>
     </div>
   </div>
 
@@ -469,6 +585,9 @@
       proPassPrice: 199,
       proPassValidityDays: 180,
       razorpayKeyId: "",
+      emailJsServiceId: "",
+      emailJsTemplateId: "",
+      emailJsPublicKey: "",
       firebaseDbUrl: "https://aiimswallah-c2974-default-rtdb.asia-southeast1.firebasedatabase.app",
       tests: [
         {
@@ -479,9 +598,20 @@
           duration: 30,
           marks: 100,
           validityDays: 365,
-          question: "Which nursing intervention has highest priority for a patient with acute pulmonary edema?",
-          options: ["Place in high Fowler's position", "Encourage oral fluids", "Perform chest percussion", "Administer sedative bolus"],
-          correct: 0
+          questions: [
+            {
+              question: "Which nursing intervention has highest priority for a patient with acute pulmonary edema?",
+              options: ["Place in high Fowler's position", "Encourage oral fluids", "Perform chest percussion", "Administer sedative bolus"],
+              correct: 0,
+              rationale: "High Fowler's position decreases venous return and improves lung expansion."
+            },
+            {
+              question: "Normal adult serum sodium level is:",
+              options: ["120 – 130 mEq/L", "135 – 145 mEq/L", "150 – 160 mEq/L", "3.5 – 5.0 mEq/L"],
+              correct: 1,
+              rationale: "Normal serum sodium is 135–145 mEq/L."
+            }
+          ]
         },
         {
           id: "test_pro_icu_1",
@@ -491,9 +621,14 @@
           duration: 60,
           marks: 100,
           validityDays: 30,
-          question: "Specific antidote for warfarin toxicity is:",
-          options: ["Protamine sulfate", "Vitamin K (Phytonadione)", "Flumazenil", "Naloxone"],
-          correct: 1
+          questions: [
+            {
+              question: "Specific antidote for warfarin toxicity is:",
+              options: ["Protamine sulfate", "Vitamin K (Phytonadione)", "Flumazenil", "Naloxone"],
+              correct: 1,
+              rationale: "Vitamin K reverses warfarin-induced inhibition of clotting factors II, VII, IX, X."
+            }
+          ]
         }
       ],
       flashcards: [
@@ -512,52 +647,60 @@
     let appState = loadAppState();
     let currentUser = null;
     let isRegisterMode = false;
+    let pendingRegistration = null;
     let activeFlashIdx = 0;
     let activeCbtTest = null;
-    let cbtSelectedOpt = null;
+    let cbtQIndex = 0;
+    let cbtAnswers = {};
     let cbtInterval = null;
     let cbtSecondsLeft = 0;
+    let managingTestId = null;
+
+    function normalizeTestQuestions(t) {
+      if (Array.isArray(t.questions) && t.questions.length > 0) return t.questions;
+      if (t.question) {
+        return [{
+          question: t.question,
+          options: t.options || ["Option A", "Option B", "Option C", "Option D"],
+          correct: Number(t.correct || 0),
+          rationale: t.rationale || ""
+        }];
+      }
+      return [];
+    }
 
     function loadAppState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
         const parsed = JSON.parse(raw);
-        return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+        const merged = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+        merged.tests = (merged.tests || []).map(t => ({ ...t, questions: normalizeTestQuestions(t) }));
+        return merged;
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
     }
 
-    function saveAppState(syncCloud = true) {
+    function saveAppState(pushToCloud = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
       renderAllUI();
-      if (syncCloud && appState.firebaseDbUrl) {
-        pushToFirebaseRealtimeDb();
-      }
+      if (pushToCloud) pushToFirebaseRealtimeDb();
     }
 
-    function showToast(msg, isError = false) {
-      const box = document.getElementById("toastBox");
-      const inner = document.getElementById("toastInner");
-      document.getElementById("toastIcon").textContent = isError ? "⚠️" : "✓";
-      document.getElementById("toastText").textContent = msg;
-      inner.className = isError
-        ? "bg-rose-950 text-rose-100 px-4 py-3 rounded-2xl shadow-2xl border border-rose-700 flex items-center gap-2.5 text-xs sm:text-sm font-semibold"
-        : "bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-semibold";
-      box.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+    function getCleanFirebaseBaseUrl() {
+      const raw = (appState.firebaseDbUrl || "").trim().replace(/\/+$/, "");
+      if (!raw || !raw.startsWith("https://")) return "";
+      return raw;
     }
 
-    // ---------------- FIREBASE REALTIME DB SYNC ----------------
     async function pushToFirebaseRealtimeDb() {
-      const baseUrl = (appState.firebaseDbUrl || "").replace(/\/+$/, "");
-      if (!baseUrl.startsWith("https://")) return;
+      const base = getCleanFirebaseBaseUrl();
+      if (!base) return;
       try {
-        await fetch(`${baseUrl}/aiimswallah_catalog.json`, {
+        await fetch(`${base}/aiimswallahLive.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -566,29 +709,36 @@
             proPassPrice: appState.proPassPrice,
             proPassValidityDays: appState.proPassValidityDays,
             razorpayKeyId: appState.razorpayKeyId,
+            emailJsServiceId: appState.emailJsServiceId,
+            emailJsTemplateId: appState.emailJsTemplateId,
+            emailJsPublicKey: appState.emailJsPublicKey,
             tests: appState.tests,
             flashcards: appState.flashcards,
-            resources: appState.resources,
-            updatedAt: Date.now()
+            resources: appState.resources
           })
         });
       } catch (e) {}
     }
 
     async function pullFromFirebaseRealtimeDb() {
-      const baseUrl = (appState.firebaseDbUrl || "").replace(/\/+$/, "");
-      if (!baseUrl.startsWith("https://")) return;
+      const base = getCleanFirebaseBaseUrl();
+      if (!base) return;
       try {
-        const res = await fetch(`${baseUrl}/aiimswallah_catalog.json`);
+        const res = await fetch(`${base}/aiimswallahLive.json`);
         if (!res.ok) return;
         const cloud = await res.json();
-        if (!cloud || typeof cloud !== "object") return;
-        appState.ticker = cloud.ticker || appState.ticker;
-        appState.discountPercent = Number(cloud.discountPercent ?? appState.discountPercent);
-        appState.proPassPrice = Number(cloud.proPassPrice ?? appState.proPassPrice);
-        appState.proPassValidityDays = Number(cloud.proPassValidityDays ?? appState.proPassValidityDays);
-        if (cloud.razorpayKeyId) appState.razorpayKeyId = cloud.razorpayKeyId;
-        if (Array.isArray(cloud.tests)) appState.tests = cloud.tests;
+        if (!cloud) return;
+        if (cloud.ticker) appState.ticker = cloud.ticker;
+        if (typeof cloud.discountPercent === "number") appState.discountPercent = cloud.discountPercent;
+        if (typeof cloud.proPassPrice === "number") appState.proPassPrice = cloud.proPassPrice;
+        if (typeof cloud.proPassValidityDays === "number") appState.proPassValidityDays = cloud.proPassValidityDays;
+        if (typeof cloud.razorpayKeyId === "string") appState.razorpayKeyId = cloud.razorpayKeyId;
+        if (typeof cloud.emailJsServiceId === "string") appState.emailJsServiceId = cloud.emailJsServiceId;
+        if (typeof cloud.emailJsTemplateId === "string") appState.emailJsTemplateId = cloud.emailJsTemplateId;
+        if (typeof cloud.emailJsPublicKey === "string") appState.emailJsPublicKey = cloud.emailJsPublicKey;
+        if (Array.isArray(cloud.tests)) {
+          appState.tests = cloud.tests.map(t => ({ ...t, questions: normalizeTestQuestions(t) }));
+        }
         if (Array.isArray(cloud.flashcards)) appState.flashcards = cloud.flashcards;
         if (Array.isArray(cloud.resources)) appState.resources = cloud.resources;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -596,7 +746,18 @@
       } catch (e) {}
     }
 
-    // ---------------- AUTH & STUDENT REGISTRATION ----------------
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      document.getElementById("toastText").textContent = msg;
+      icon.textContent = isError ? "⚠️" : "✓";
+      icon.className = isError ? "text-amber-400" : "text-emerald-400";
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+    }
+
+    // ---------------- AUTHENTICATION ----------------
     function switchAuthRole(role) {
       const isStu = role === "student";
       document.getElementById("studentLoginForm").classList.toggle("hidden", !isStu);
@@ -611,47 +772,74 @@
 
     function toggleStudentRegister() {
       isRegisterMode = !isRegisterMode;
+      pendingRegistration = null;
+      document.getElementById("stuOtpVerifyWrap").classList.add("hidden");
+      document.getElementById("stuOtpInput").value = "";
       document.getElementById("stuNameFieldWrap").classList.toggle("hidden", !isRegisterMode);
+      document.getElementById("stuNameInput").required = isRegisterMode;
       document.getElementById("stuSubmitBtn").textContent = isRegisterMode
-        ? "Create Student Account →"
+        ? "Send Email Verification OTP →"
         : "Login to Student Portal →";
       document.getElementById("toggleStuRegBtn").textContent = isRegisterMode
         ? "Already registered? Login here"
         : "New Student? Create Free Account";
     }
 
-    function getRegisteredStudents() {
+    const BLOCKED_TEMP_DOMAINS = [
+      "mailinator.com", "tempmail.com", "10minutemail.com", "yopmail.com",
+      "guerrillamail.com", "trashmail.com", "fakeinbox.com", "getnada.com"
+    ];
+
+    function isDisposableEmail(email) {
+      const domain = (email.split("@")[1] || "").toLowerCase();
+      return BLOCKED_TEMP_DOMAINS.some(d => domain === d || domain.endsWith("." + d));
+    }
+
+    async function sendVerificationEmailOtp(email, name, otpCode) {
+      const svc = (appState.emailJsServiceId || "").trim();
+      const tpl = (appState.emailJsTemplateId || "").trim();
+      const pub = (appState.emailJsPublicKey || "").trim();
+
+      if (!svc || !tpl || !pub) {
+        return { sentLive: false };
+      }
+
       try {
-        return JSON.parse(localStorage.getItem("aiimswallah_registered_students") || "{}");
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: svc,
+            template_id: tpl,
+            user_id: pub,
+            template_params: {
+              to_email: email,
+              to_name: name,
+              otp_code: otpCode,
+              app_name: "AIIMSWALLAH"
+            }
+          })
+        });
+        return { sentLive: res.ok };
       } catch (e) {
-        return {};
+        return { sentLive: false };
       }
     }
 
-    function saveRegisteredStudents(map) {
-      try {
-        localStorage.setItem("aiimswallah_registered_students", JSON.stringify(map));
-      } catch (e) {}
+    async function resendStudentOtp() {
+      if (!pendingRegistration) return;
+      const newOtp = String(Math.floor(100000 + Math.random() * 900000));
+      pendingRegistration.otp = newOtp;
+      pendingRegistration.expiresAt = Date.now() + 10 * 60 * 1000;
+      const res = await sendVerificationEmailOtp(pendingRegistration.email, pendingRegistration.name, newOtp);
+      document.getElementById("stuOtpHintText").textContent = res.sentLive
+        ? `Live 6-digit OTP resent to ${pendingRegistration.email}. Check Inbox/Spam.`
+        : `Verification Code for ${pendingRegistration.email}: ${newOtp} (Configure EmailJS in Admin for Gmail delivery)`;
+      showToast("New OTP sent!");
     }
 
-    function updateStreak() {
-      const today = new Date().toISOString().slice(0, 10);
-      if (appState.streak.lastDate !== today) {
-        appState.streak = { count: (appState.streak.count || 0) + 1, lastDate: today };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      }
-    }
-
-    function openStudentSession(userObj, showGreeting = true) {
-      currentUser = userObj;
-      try {
-        localStorage.setItem("aiimswallah_active_session", JSON.stringify(userObj));
-      } catch (e) {}
-      updateStreak();
-      pullFromFirebaseRealtimeDb();
-      renderAllUI();
-
-      document.getElementById("studentGreetingSub").textContent = `${userObj.name} • ${userObj.exam}`;
+    function getRegisteredStudents() {
+      document.getElementById("studentGreetingSub").textContent = `${userObj.name} • ${userObj.exam}${userObj.emailVerified ? " • ✓ Verified" : ""}`;
       document.getElementById("backToAdminBtn").classList.add("hidden");
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("adminPortal").classList.add("hidden");
@@ -659,7 +847,7 @@
       if (showGreeting) showToast(`Welcome, ${userObj.name}!`);
     }
 
-    function handleStudentLogin(e) {
+    async function handleStudentLogin(e) {
       e.preventDefault();
       const email = document.getElementById("stuEmailInput").value.trim().toLowerCase();
       const password = document.getElementById("stuPassInput").value.trim();
@@ -678,18 +866,64 @@
           showToast("Please enter your Full Name.", true);
           return;
         }
+        if (isDisposableEmail(email)) {
+          showToast("Temporary/fake email domains are not allowed! Use Gmail/Yahoo/Outlook.", true);
+          return;
+        }
         if (students[email]) {
           showToast("Account exists! Please login with your password.", true);
           toggleStudentRegister();
           return;
         }
+
+        // Step 1: Send OTP if not yet sent for this email
+        if (!pendingRegistration || pendingRegistration.email !== email) {
+          const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+          pendingRegistration = {
+            name: rawName.toUpperCase(),
+            email,
+            password,
+            exam,
+            otp: otpCode,
+            expiresAt: Date.now() + 10 * 60 * 1000
+          };
+          const btn = document.getElementById("stuSubmitBtn");
+          btn.disabled = true;
+          btn.textContent = "⏳ Sending Verification OTP...";
+
+          const sendRes = await sendVerificationEmailOtp(email, pendingRegistration.name, otpCode);
+          btn.disabled = false;
+          btn.textContent = "Verify OTP & Create Account ✓";
+
+          document.getElementById("stuOtpVerifyWrap").classList.remove("hidden");
+          document.getElementById("stuOtpHintText").textContent = sendRes.sentLive
+            ? `Live 6-digit OTP sent to ${email}. Check Inbox/Spam folder.`
+            : `Verification OTP for ${email}: ${otpCode} (Add EmailJS keys in Admin Settings for live Gmail delivery)`;
+          document.getElementById("stuOtpInput").focus();
+          showToast(sendRes.sentLive ? "OTP sent to your email!" : "OTP generated! Enter code to verify.");
+          return;
+        }
+
+        // Step 2: Verify entered 6-digit OTP
+        const enteredOtp = document.getElementById("stuOtpInput").value.trim();
+        if (Date.now() > pendingRegistration.expiresAt) {
+          showToast("OTP expired! Tap 'Resend OTP'.", true);
+          return;
+        }
+        if (enteredOtp !== pendingRegistration.otp) {
+          showToast("Invalid 6-digit OTP! Please check and try again.", true);
+          return;
+        }
+
         const created = {
           role: "student",
-          name: rawName.toUpperCase(),
-          email,
-          password,
-          exam
+          name: pendingRegistration.name,
+          email: pendingRegistration.email,
+          password: pendingRegistration.password,
+          exam: pendingRegistration.exam,
+          emailVerified: true
         };
+        pendingRegistration = null;
         students[email] = created;
         saveRegisteredStudents(students);
         openStudentSession(created, true);
@@ -841,7 +1075,7 @@
       rzp.open();
     }
 
-    // ---------------- CBT EXAM ENGINE ----------------
+    // ---------------- CBT EXAM ENGINE (MULTI-QUESTION) ----------------
     function openCbtTest(testId) {
       const t = appState.tests.find(x => x.id === testId);
       if (!t) return;
@@ -850,25 +1084,22 @@
         return;
       }
 
-      activeCbtTest = t;
-      cbtSelectedOpt = null;
+      const qs = normalizeTestQuestions(t);
+      if (!qs.length) {
+        showToast("Is test mein abhi koi question add nahi hai!", true);
+        return;
+      }
+
+      activeCbtTest = { ...t, questions: qs };
+      cbtQIndex = 0;
+      cbtAnswers = {};
       cbtSecondsLeft = Math.max(60, Number(t.duration || 30) * 60);
 
       document.getElementById("cbtExamTitle").textContent = t.title;
       document.getElementById("cbtWatermarkBadge").textContent =
         `Protected • ${currentUser?.email || "Student"} • ${new Date().toLocaleTimeString()}`;
 
-      const optsHtml = (t.options || []).map((opt, idx) => `
-        <button type="button" onclick="selectCbtOption(${idx})" id="cbtOptBtn_${idx}" class="w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 hover:border-emerald-600 text-xs sm:text-sm font-semibold transition">
-          ${["A", "B", "C", "D"][idx]}. ${opt}
-        </button>
-      `).join("");
-
-      document.getElementById("cbtQuestionBody").innerHTML = `
-        <p class="font-bold text-sm sm:text-base text-slate-900">Q1. ${t.question}</p>
-        <div class="space-y-2">${optsHtml}</div>
-      `;
-
+      renderCurrentCbtQuestion();
       document.getElementById("cbtModal").classList.remove("hidden");
       clearInterval(cbtInterval);
       updateCbtTimerText();
@@ -879,6 +1110,56 @@
       }, 1000);
     }
 
+    function renderCurrentCbtQuestion() {
+      if (!activeCbtTest) return;
+      const qs = activeCbtTest.questions;
+      const q = qs[cbtQIndex];
+      const chosen = cbtAnswers[cbtQIndex];
+
+      document.getElementById("cbtPaletteRow").innerHTML = qs.map((_, idx) => {
+        const isCurrent = idx === cbtQIndex;
+        const isAnswered = cbtAnswers[idx] !== undefined;
+        let cls = "w-7 h-7 rounded-lg text-xs font-bold border ";
+        if (isCurrent) cls += "bg-slate-900 text-white border-slate-900";
+        else if (isAnswered) cls += "bg-emerald-600 text-white border-emerald-600";
+        else cls += "bg-slate-100 text-slate-700 border-slate-200";
+        return `<button type="button" onclick="jumpCbtQuestion(${idx})" class="${cls}">${idx + 1}</button>`;
+      }).join("");
+
+      const optsHtml = (q.options || []).map((opt, idx) => `
+        <button type="button" onclick="selectCbtOption(${idx})" class="w-full text-left px-4 py-2.5 rounded-xl border ${
+          chosen === idx
+            ? "border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-bold"
+            : "border-slate-200 hover:border-emerald-600 font-semibold"
+        } text-xs sm:text-sm transition">
+          ${["A", "B", "C", "D"][idx]}. ${opt}
+        </button>
+      `).join("");
+
+      document.getElementById("cbtQuestionBody").innerHTML = `
+        <div class="flex items-center justify-between text-xs text-slate-500 font-bold">
+          <span>Question ${cbtQIndex + 1} of ${qs.length}</span>
+          <span>+1 / -0.33 Marking</span>
+        </div>
+        <p class="font-bold text-sm sm:text-base text-slate-900">Q${cbtQIndex + 1}. ${q.question}</p>
+        <div class="space-y-2">${optsHtml}</div>
+      `;
+    }
+
+    function jumpCbtQuestion(idx) {
+      cbtQIndex = idx;
+      renderCurrentCbtQuestion();
+    }
+
+    function navCbtQuestion(dir) {
+      if (!activeCbtTest) return;
+      const next = cbtQIndex + dir;
+      if (next >= 0 && next < activeCbtTest.questions.length) {
+        cbtQIndex = next;
+        renderCurrentCbtQuestion();
+      }
+    }
+
     function updateCbtTimerText() {
       const m = String(Math.floor(cbtSecondsLeft / 60)).padStart(2, "0");
       const s = String(cbtSecondsLeft % 60).padStart(2, "0");
@@ -886,14 +1167,8 @@
     }
 
     function selectCbtOption(idx) {
-      cbtSelectedOpt = idx;
-      (activeCbtTest?.options || []).forEach((_, i) => {
-        const btn = document.getElementById("cbtOptBtn_" + i);
-        if (!btn) return;
-        btn.className = i === idx
-          ? "w-full text-left px-4 py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-xs sm:text-sm font-bold"
-          : "w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 hover:border-emerald-600 text-xs sm:text-sm font-semibold";
-      });
+      cbtAnswers[cbtQIndex] = idx;
+      renderCurrentCbtQuestion();
     }
 
     function closeCbtModal() {
@@ -904,19 +1179,29 @@
     function submitCbtExam() {
       if (!activeCbtTest) return;
       clearInterval(cbtInterval);
-      const isCorrect = cbtSelectedOpt === Number(activeCbtTest.correct);
+      const qs = activeCbtTest.questions;
+      const perQ = Number(activeCbtTest.marks || 100) / Math.max(1, qs.length);
+      let rawScore = 0;
+
+      qs.forEach((q, idx) => {
+        const ans = cbtAnswers[idx];
+        if (ans === undefined) return;
+        if (ans === Number(q.correct)) rawScore += perQ;
+        else rawScore -= perQ / 3;
+      });
+
+      const finalScore = Math.max(0, Number(rawScore.toFixed(2)));
       const maxMarks = Number(activeCbtTest.marks || 100);
-      const score = isCorrect ? maxMarks : 0;
 
       appState.testHistory.unshift({
         title: activeCbtTest.title,
-        score,
+        score: finalScore,
         total: maxMarks,
         date: new Date().toLocaleDateString()
       });
       saveAppState(false);
       closeCbtModal();
-      showToast(`Submitted! Score: ${score}/${maxMarks}`);
+      showToast(`Submitted! Score: ${finalScore}/${maxMarks}`);
     }
 
     // ---------------- TABS, MODALS & AI TUTOR ----------------
@@ -1017,10 +1302,11 @@
       }
     }
 
-    // ---------------- ADMIN CRUD HANDLERS ----------------
+    // ---------------- ADMIN CRUD & AI QUESTION GENERATOR ----------------
     function handleAdminSaveTest(e) {
       e.preventDefault();
       const editId = document.getElementById("admTestId").value;
+      const existing = editId ? appState.tests.find(x => x.id === editId) : null;
       const item = {
         id: editId || "test_" + Date.now(),
         title: document.getElementById("admTestTitle").value.trim(),
@@ -1029,14 +1315,7 @@
         duration: Number(document.getElementById("admTestDuration").value || 60),
         marks: Number(document.getElementById("admTestMarks").value || 100),
         validityDays: Math.max(1, Number(document.getElementById("admTestValidityDays").value || 30)),
-        question: document.getElementById("admTestQText").value.trim(),
-        options: [
-          document.getElementById("admTestOpt0").value.trim(),
-          document.getElementById("admTestOpt1").value.trim(),
-          document.getElementById("admTestOpt2").value.trim(),
-          document.getElementById("admTestOpt3").value.trim()
-        ],
-        correct: Number(document.getElementById("admTestCorrect").value || 0)
+        questions: existing ? normalizeTestQuestions(existing) : []
       };
 
       if (editId) {
@@ -1046,7 +1325,8 @@
       }
       resetAdminTestForm();
       saveAppState(true);
-      showToast("Mock Test & Validity Saved!");
+      showToast("Test Saved! Ab 'Manage Questions' se MCQs add karein.");
+      if (!editId) openAdminQuestionsModal(item.id);
     }
 
     function editAdminTest(id) {
@@ -1059,12 +1339,6 @@
       document.getElementById("admTestDuration").value = t.duration || 60;
       document.getElementById("admTestMarks").value = t.marks || 100;
       document.getElementById("admTestValidityDays").value = t.validityDays || 30;
-      document.getElementById("admTestQText").value = t.question || "";
-      document.getElementById("admTestOpt0").value = t.options?.[0] || "";
-      document.getElementById("admTestOpt1").value = t.options?.[1] || "";
-      document.getElementById("admTestOpt2").value = t.options?.[2] || "";
-      document.getElementById("admTestOpt3").value = t.options?.[3] || "";
-      document.getElementById("admTestCorrect").value = t.correct || 0;
       document.getElementById("admTestFormHeading").textContent = "✏️ Edit CBT Mock Test";
     }
 
@@ -1077,12 +1351,191 @@
     function resetAdminTestForm() {
       document.getElementById("admTestId").value = "";
       document.getElementById("admTestTitle").value = "";
-      document.getElementById("admTestQText").value = "";
-      document.getElementById("admTestOpt0").value = "";
-      document.getElementById("admTestOpt1").value = "";
-      document.getElementById("admTestOpt2").value = "";
-      document.getElementById("admTestOpt3").value = "";
       document.getElementById("admTestFormHeading").textContent = "➕ Create / Edit CBT Mock Test";
+    }
+
+    function openAdminQuestionsModal(testId) {
+      managingTestId = testId;
+      const t = appState.tests.find(x => x.id === testId);
+      if (!t) return;
+      t.questions = normalizeTestQuestions(t);
+      document.getElementById("qmTestTitle").textContent = `${t.title} (${t.questions.length} MCQs)`;
+      renderAdminQuestionsModalList();
+      document.getElementById("adminQuestionsModal").classList.remove("hidden");
+    }
+
+    function closeAdminQuestionsModal() {
+      managingTestId = null;
+      document.getElementById("adminQuestionsModal").classList.add("hidden");
+      renderAllUI();
+    }
+
+    function renderAdminQuestionsModalList() {
+      const t = appState.tests.find(x => x.id === managingTestId);
+      if (!t) return;
+      const qs = normalizeTestQuestions(t);
+      document.getElementById("qmTestTitle").textContent = `${t.title} (${qs.length} MCQs)`;
+      document.getElementById("qmQuestionsList").innerHTML = qs.length
+        ? qs.map((q, idx) => `
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex items-start justify-between gap-3">
+            <div class="text-xs space-y-1">
+              <p class="font-bold text-slate-900">Q${idx + 1}. ${q.question}</p>
+              <p class="text-slate-600">
+                A) ${q.options[0]} • B) ${q.options[1]} • C) ${q.options[2]} • D) ${q.options[3]}
+              </p>
+              <p class="text-emerald-700 font-bold">✓ Correct: Option ${["A","B","C","D"][q.correct]}</p>
+            </div>
+            <button type="button" onclick="deleteQuestionFromTest(${idx})" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold shrink-0">
+              Delete
+            </button>
+          </div>
+        `).join("")
+        : `<p class="text-center text-xs text-slate-500 py-4">Is test mein abhi 0 questions hain. Upar AI ya Manual form se add karein!</p>`;
+    }
+
+    function handleAddManualQuestionToTest(e) {
+      e.preventDefault();
+      const t = appState.tests.find(x => x.id === managingTestId);
+      if (!t) return;
+      t.questions = normalizeTestQuestions(t);
+      t.questions.push({
+        question: document.getElementById("qmQText").value.trim(),
+        options: [
+          document.getElementById("qmOpt0").value.trim(),
+          document.getElementById("qmOpt1").value.trim(),
+          document.getElementById("qmOpt2").value.trim(),
+          document.getElementById("qmOpt3").value.trim()
+        ],
+        correct: Number(document.getElementById("qmCorrect").value || 0),
+        rationale: document.getElementById("qmRationale").value.trim()
+      });
+      document.getElementById("qmQText").value = "";
+      document.getElementById("qmOpt0").value = "";
+      document.getElementById("qmOpt1").value = "";
+      document.getElementById("qmOpt2").value = "";
+      document.getElementById("qmOpt3").value = "";
+      document.getElementById("qmRationale").value = "";
+      saveAppState(true);
+      renderAdminQuestionsModalList();
+      showToast("Question added to test!");
+    }
+
+    function deleteQuestionFromTest(qIdx) {
+      const t = appState.tests.find(x => x.id === managingTestId);
+      if (!t) return;
+      t.questions.splice(qIdx, 1);
+      saveAppState(true);
+      renderAdminQuestionsModalList();
+      showToast("Question removed!");
+    }
+
+    async function generateNursingMcqsWithGemini(topic, count) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const prompt = `Generate ${count} high-yield AIIMS NORCET Nursing Officer multiple-choice questions on the topic: "${topic}".
+Each question must have 4 options, the correct option index (0 for A, 1 for B, 2 for C, 3 for D), and a concise clinical rationale.`;
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  question: { type: "STRING" },
+                  options: { type: "ARRAY", items: { type: "STRING" } },
+                  correct: { type: "INTEGER" },
+                  rationale: { type: "STRING" }
+                },
+                required: ["question", "options", "correct", "rationale"]
+              }
+            }
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error("AI request failed");
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = JSON.parse(rawText);
+      return (Array.isArray(parsed) ? parsed : []).map(q => ({
+        question: q.question,
+        options: (q.options || []).slice(0, 4),
+        correct: Math.min(3, Math.max(0, Number(q.correct || 0))),
+        rationale: q.rationale || ""
+      }));
+    }
+
+    async function handleAiCreateFullTest() {
+      const topic = document.getElementById("aiGenTopic").value.trim();
+      if (!topic) {
+        showToast("Pehle AI Test ka topic likhein!", true);
+        return;
+      }
+      const count = Number(document.getElementById("aiGenCount").value || 5);
+      const access = document.getElementById("aiGenAccess").value;
+      const price = Number(document.getElementById("aiGenPrice").value || 49);
+      const btn = document.getElementById("aiGenTestBtn");
+
+      btn.disabled = true;
+      btn.textContent = `⏳ AI Generating ${count} NORCET MCQs...`;
+
+      try {
+        const generatedQs = await generateNursingMcqsWithGemini(topic, count);
+        if (!generatedQs.length) throw new Error("No questions returned");
+
+        const newTest = {
+          id: "test_ai_" + Date.now(),
+          title: `AIIMS NORCET: ${topic} (${generatedQs.length} MCQs)`,
+          access,
+          price: access === "paid" ? price : 0,
+          duration: Math.max(10, generatedQs.length * 2),
+          marks: generatedQs.length * 4,
+          validityDays: 30,
+          questions: generatedQs
+        };
+
+        appState.tests.unshift(newTest);
+        document.getElementById("aiGenTopic").value = "";
+        saveAppState(true);
+        showToast(`✨ AI created test with ${generatedQs.length} MCQs!`);
+        openAdminQuestionsModal(newTest.id);
+      } catch (err) {
+        showToast("AI generation failed. Try again!", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Generate Test & Questions via AI";
+      }
+    }
+
+    async function handleAiAppendQuestionsToTest() {
+      const t = appState.tests.find(x => x.id === managingTestId);
+      if (!t) return;
+      const topic = document.getElementById("qmAiTopic").value.trim() || t.title;
+      const count = Number(document.getElementById("qmAiCount").value || 5);
+      const btn = document.getElementById("qmAiAddBtn");
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Generating...";
+
+      try {
+        const generatedQs = await generateNursingMcqsWithGemini(topic, count);
+        t.questions = normalizeTestQuestions(t).concat(generatedQs);
+        document.getElementById("qmAiTopic").value = "";
+        saveAppState(true);
+        renderAdminQuestionsModalList();
+        showToast(`✨ Added ${generatedQs.length} AI questions!`);
+      } catch (err) {
+        showToast("AI failed to generate questions.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Add via AI";
+      }
     }
 
     function handleAdminAddFlashcard(e) {
@@ -1108,6 +1561,9 @@
       document.getElementById("cfgDiscount").value = appState.discountPercent ?? 0;
       document.getElementById("cfgProValidityDays").value = appState.proPassValidityDays ?? 180;
       document.getElementById("cfgRazorpayKey").value = appState.razorpayKeyId || "";
+      document.getElementById("cfgEmailJsService").value = appState.emailJsServiceId || "";
+      document.getElementById("cfgEmailJsTemplate").value = appState.emailJsTemplateId || "";
+      document.getElementById("cfgEmailJsPublicKey").value = appState.emailJsPublicKey || "";
       document.getElementById("cfgTicker").value = appState.ticker || "";
     }
 
@@ -1117,6 +1573,9 @@
       appState.discountPercent = Math.min(100, Math.max(0, Number(document.getElementById("cfgDiscount").value || 0)));
       appState.proPassValidityDays = Math.max(1, Number(document.getElementById("cfgProValidityDays").value || 180));
       appState.razorpayKeyId = document.getElementById("cfgRazorpayKey").value.trim();
+      appState.emailJsServiceId = document.getElementById("cfgEmailJsService").value.trim();
+      appState.emailJsTemplateId = document.getElementById("cfgEmailJsTemplate").value.trim();
+      appState.emailJsPublicKey = document.getElementById("cfgEmailJsPublicKey").value.trim();
       appState.ticker = document.getElementById("cfgTicker").value.trim() || DEFAULT_DATA.ticker;
       saveAppState(true);
       showToast("Settings & Cloud Synced!");
@@ -1130,7 +1589,6 @@
       document.getElementById("homeCompletedCount").textContent = appState.testHistory.length;
       document.getElementById("homeFlashCount").textContent = appState.flashcards.length;
 
-      // Pro Pass Card
       const proExp = getActiveExpiry("PRO_PASS");
       const proPrice = getDiscountedPrice(appState.proPassPrice || 199);
       document.getElementById("proPassPriceDisplay").textContent = `₹${proPrice}`;
@@ -1142,7 +1600,6 @@
         document.getElementById("proPassActionBtn").textContent = `Get Pro Pass (₹${proPrice}) →`;
       }
 
-      // Student Tests
       document.getElementById("studentTestsContainer").innerHTML = appState.tests.map(t => {
         const isPaid = t.access === "paid";
         const validExp = getActiveExpiry(t.id);
@@ -1150,6 +1607,7 @@
         const unlocked = !isPaid || !!validExp || !!proValidExp;
         const priceAfterDisc = getDiscountedPrice(t.price || 49);
         const daysLabel = t.validityDays || 30;
+        const qCount = normalizeTestQuestions(t).length;
 
         let badgeHtml = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">FREE</span>`;
         if (isPaid) {
@@ -1173,17 +1631,16 @@
                 <span class="text-xs font-bold text-slate-500">⏱️ ${t.duration}m • ${t.marks}M</span>
               </div>
               <h4 class="font-bold text-sm sm:text-base text-slate-900">${t.title}</h4>
-              <p class="text-[11px] text-slate-500 mt-1">Validity: ${daysLabel} Days</p>
+              <p class="text-[11px] text-slate-500 mt-1">📋 ${qCount} Questions • Validity: ${daysLabel} Days</p>
             </div>
             ${unlocked
-              ? `<button onclick="openCbtTest('${t.id}')" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">Start CBT Test →</button>`
+              ? `<button onclick="openCbtTest('${t.id}')" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">Start CBT Test (${qCount} Qs) →</button>`
               : `<button onclick="openTestCheckout('${t.id}')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs">Pay ₹${priceAfterDisc} via Razorpay (${daysLabel}d)</button>`
             }
           </div>
         `;
       }).join("");
 
-      // Student Resources
       document.getElementById("studentResourcesContainer").innerHTML = appState.resources.map(r => `
         <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-emerald-600 flex items-center justify-between gap-3">
           <div>
@@ -1196,21 +1653,24 @@
 
       renderFlashcards();
 
-      // Admin Lists
-      document.getElementById("adminTestsList").innerHTML = appState.tests.map(t => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3">
+      document.getElementById("adminTestsList").innerHTML = appState.tests.map(t => {
+        const qCount = normalizeTestQuestions(t).length;
+        return `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h4 class="font-bold text-sm text-slate-900">${t.title}</h4>
             <p class="text-xs text-slate-500 mt-0.5">
-              ${t.access === "free" ? "FREE" : "₹" + t.price} • <strong class="text-emerald-700">Validity: ${t.validityDays || 30} Days</strong>
+              ${t.access === "free" ? "FREE" : "₹" + t.price} • <strong class="text-indigo-700">${qCount} Questions</strong> • <strong class="text-emerald-700">Validity: ${t.validityDays || 30}d</strong>
             </p>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openAdminQuestionsModal('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">📋 Questions (${qCount})</button>
             <button onclick="editAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">Edit</button>
             <button onclick="deleteAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Delete</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       document.getElementById("adminFlashList").innerHTML = appState.flashcards.map((f, idx) => `
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-3">
@@ -1248,12 +1708,19 @@
             </div>
           </div>
         </div>
-        <div class="flex justify-between gap-3 mt-4">
+        <div class="flex justify-center gap-3 mt-4">
           <button onclick="nextFlashcard(-1)" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold">← Previous</button>
           <button onclick="nextFlashcard(1)" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Next Card →</button>
         </div>
       `;
     }
+
+    // Block pinch-zoom & gesture zoom on mobile/PWA
+    document.addEventListener("gesturestart", (e) => e.preventDefault());
+    document.addEventListener("gesturechange", (e) => e.preventDefault());
+    document.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
 
     // Block context menu on protected test modal
     document.addEventListener("contextmenu", (e) => {
