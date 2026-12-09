@@ -93,21 +93,21 @@
           </button>
         </div>
 
-        <form id="formStudentLogin" onsubmit="handleStudentLogin(event)" class="space-y-3.5">
+        <form id="formStudentLogin" onsubmit="handleStudentLogin(event)" class="space-y-3.5" autocomplete="off">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Student Email / Mobile ID</label>
-            <input id="loginEmail" type="text" required value="aspirant@aiimswallah.in" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <input id="loginEmail" type="text" required placeholder="Enter your email or mobile" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-            <input id="loginPass" type="password" required value="Norcet@2026" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <input id="loginPass" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition">
             Enter Student Portal →
           </button>
         </form>
 
-        <form id="formStudentRegister" onsubmit="handleStudentRegister(event)" class="hidden space-y-3">
+        <form id="formStudentRegister" onsubmit="handleStudentRegister(event)" class="hidden space-y-3" autocomplete="off">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (For All-India Rank Card)</label>
             <input id="regName" type="text" required placeholder="e.g., Priya Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
@@ -129,18 +129,18 @@
           </button>
         </form>
 
-        <form id="formAdminLogin" onsubmit="handleAdminLogin(event)" class="hidden space-y-3.5">
+        <form id="formAdminLogin" onsubmit="handleAdminLogin(event)" class="hidden space-y-3.5" autocomplete="off">
           <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
-            <p class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-key text-amber-600"></i> Admin Control Access</p>
-            <p class="text-[11px] text-amber-800 mt-0.5">Manage Tests, IBQs, Live Classes, Coupons, Payment Approvals, and Live Cloud APIs.</p>
+            <p class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-key text-amber-600"></i> Restricted Admin Access</p>
+            <p class="text-[11px] text-amber-800 mt-0.5">Authorized faculty & administrators only. Enter your private Admin credentials below.</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Admin Login ID</label>
-            <input id="adminEmail" type="email" required value="admin@aiimswallah.in" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
+            <input id="adminEmail" type="email" required autocomplete="off" placeholder="Enter Admin Login ID" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Admin Password</label>
-            <input id="adminPass" type="password" required value="Aiims@2026" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
+            <input id="adminPass" type="password" required autocomplete="new-password" placeholder="Enter Admin Password" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
             Access Admin Control Panel <i class="fa-solid fa-shield-halved text-amber-400"></i>
@@ -567,6 +567,10 @@
       document.getElementById("formStudentLogin").classList.toggle("hidden", tab !== "login");
       document.getElementById("formStudentRegister").classList.toggle("hidden", tab !== "register");
       document.getElementById("formAdminLogin").classList.toggle("hidden", tab !== "admin");
+      if (tab === "admin") {
+        document.getElementById("adminEmail").value = "";
+        document.getElementById("adminPass").value = "";
+      }
     }
 
     function handleStudentLogin(e) {
@@ -593,6 +597,8 @@
       const pass = document.getElementById("adminPass").value.trim();
       if (email === "admin@aiimswallah.in" && pass === "Aiims@2026") {
         currentUser = { role: "admin", name: "Admin" };
+        document.getElementById("adminEmail").value = "";
+        document.getElementById("adminPass").value = "";
         document.getElementById("authView").classList.add("hidden");
         document.getElementById("studentPortal").classList.add("hidden");
         document.getElementById("adminPortal").classList.remove("hidden");
@@ -630,6 +636,8 @@
     function logoutUser() {
       currentUser = null;
       isAdminPreview = false;
+      document.getElementById("adminEmail").value = "";
+      document.getElementById("adminPass").value = "";
       document.getElementById("studentPortal").classList.add("hidden");
       document.getElementById("adminPortal").classList.add("hidden");
       document.getElementById("authView").classList.remove("hidden");
