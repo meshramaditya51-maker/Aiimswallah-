@@ -1,0 +1,12 @@
+[
+     {
+       "relation": ["delegate_permission/common.handle_all_urls"],
+       "target": {
+         "namespace": "android_app",
+         "package_name": "in.aiimswallah.app",
+         "sha256_cert_fingerprints": [
+           "2D:88:42:27:63:C1:95:80:9C:0C:55:81:9A:CA:58:5E:DF:C4:FC:04:07:A0:4A:6B:83:30:26:8A:AE:09:CA:3F"
+         ]
+       }
+     }
+   ]
