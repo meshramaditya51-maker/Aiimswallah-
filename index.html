@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AIIMSWALLAH" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="https://placehold.co/192x192/10b981/0f172a.png?text=AW" />
   <title>AIIMSWALLAH – AIIMS NORCET & Nursing Exam Prep</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -33,7 +35,6 @@
   <!-- 1. AUTH & ROLE GATEWAY VIEW                               -->
   <!-- ========================================================= -->
   <div id="authView" class="min-h-screen flex flex-col bg-slate-950 text-white">
-    <!-- Hero Header -->
     <div class="bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-950 px-5 pt-7 pb-10 border-b border-white/10">
       <div class="max-w-4xl mx-auto">
         <div class="flex items-center justify-between mb-6">
@@ -78,10 +79,8 @@
       </div>
     </div>
 
-    <!-- Auth Card -->
     <div class="flex-1 bg-slate-100 text-slate-900 px-4 py-6 -mt-4 rounded-t-3xl">
       <div class="max-w-md mx-auto bg-white rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-200/80">
-        <!-- Auth Tabs -->
         <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-2xl mb-5 text-xs font-bold">
           <button id="authTabLogin" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl bg-white text-slate-900 shadow-xs transition">
             Sign In
@@ -94,7 +93,6 @@
           </button>
         </div>
 
-        <!-- Student Login Form -->
         <form id="formStudentLogin" onsubmit="handleStudentLogin(event)" class="space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Student Email / Mobile ID</label>
@@ -109,7 +107,6 @@
           </button>
         </form>
 
-        <!-- Student Register Form -->
         <form id="formStudentRegister" onsubmit="handleStudentRegister(event)" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (For All-India Rank Card)</label>
@@ -132,7 +129,6 @@
           </button>
         </form>
 
-        <!-- Admin Login Form -->
         <form id="formAdminLogin" onsubmit="handleAdminLogin(event)" class="hidden space-y-3.5">
           <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
             <p class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-key text-amber-600"></i> Admin Control Access</p>
@@ -158,7 +154,6 @@
   <!-- 2. STUDENT PORTAL VIEW                                    -->
   <!-- ========================================================= -->
   <div id="studentPortal" class="hidden min-h-screen pb-24 bg-slate-50">
-    <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
       <div class="max-w-4xl mx-auto flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -181,7 +176,6 @@
 
     <!-- Student Tab 1: Home -->
     <main id="stSecHome" class="max-w-4xl mx-auto px-4 py-5 space-y-6">
-      <!-- Hero Banner -->
       <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-emerald-950 rounded-3xl p-5 sm:p-6 text-white shadow-xl">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -197,7 +191,6 @@
         </div>
       </div>
 
-      <!-- Daily IBQ Practice with AI Quick Explain -->
       <section>
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-extrabold text-base text-slate-900">🖼️ Daily Image-Based Questions (IBQ)</h3>
@@ -206,7 +199,6 @@
         <div id="studentIbqFeed" class="space-y-4"></div>
       </section>
 
-      <!-- Pro Pass Card -->
       <section class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -248,7 +240,6 @@
     <!-- Student Tab 5: 24/7 AI Quick Solve + Explanation -->
     <main id="stSecAi" class="hidden max-w-4xl mx-auto px-4 py-5">
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <!-- AI Header -->
         <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-4 text-white flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center text-lg shadow">
@@ -264,7 +255,6 @@
           </button>
         </div>
 
-        <!-- Quick Topic Chips -->
         <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex gap-2 overflow-x-auto no-scrollbar">
           <button onclick="askQuickTopic('What is CPR? Give AHA adult compression rate, depth and ratio')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 whitespace-nowrap shadow-2xs">
             🫀 AHA CPR Guidelines
@@ -283,7 +273,6 @@
           </button>
         </div>
 
-        <!-- Chat Messages Box -->
         <div id="aiChatBox" class="p-4 space-y-4 max-h-[55vh] overflow-y-auto bg-slate-50/50">
           <div class="flex items-start gap-3">
             <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">
@@ -296,7 +285,6 @@
           </div>
         </div>
 
-        <!-- Input Bar -->
         <form onsubmit="handleAiChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
           <input id="aiUserInput" type="text" required placeholder="Type your nursing doubt here..." class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
           <button type="submit" class="px-4 sm:px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 shrink-0 transition">
@@ -358,7 +346,6 @@
     </header>
 
     <div class="max-w-6xl mx-auto px-4 py-5">
-      <!-- Admin Navigation Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
         <button onclick="switchAdminPanelTab('tests')" id="admTabTests" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold whitespace-nowrap">
           📝 Mock Tests & IBQs
@@ -373,7 +360,6 @@
 
       <!-- ADMIN TAB 1: MOCK TESTS & IBQs -->
       <div id="admSecTests" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Add Mock Test -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
           <h3 class="font-extrabold text-sm text-slate-900">➕ Add New CBT Mock Test</h3>
           <form onsubmit="adminAddTest(event)" class="space-y-3">
@@ -393,7 +379,6 @@
           <div class="pt-3 border-t border-slate-100 space-y-2" id="adminTestsList"></div>
         </div>
 
-        <!-- Add IBQ -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
           <h3 class="font-extrabold text-sm text-slate-900">🖼️ Add Image-Based Question (IBQ)</h3>
           <form onsubmit="adminAddIbq(event)" class="space-y-2.5">
@@ -632,8 +617,8 @@
 
     function previewStudentApp() {
       isAdminPreview = true;
-      currentUser = { role: "student", name: "Admin Preview" };
       openStudentPortal();
+      showToast("Previewing Student App (Live Synced)");
     }
 
     function returnToAdmin() {
@@ -648,52 +633,230 @@
       document.getElementById("studentPortal").classList.add("hidden");
       document.getElementById("adminPortal").classList.add("hidden");
       document.getElementById("authView").classList.remove("hidden");
+      showToast("Logged out safely.");
     }
 
     function switchStudentTab(tab) {
-      const map = { home: "stSecHome", tests: "stSecTests", rank: "stSecRank", classes: "stSecClasses", ai: "stSecAi" };
-      const navMap = { home: "navStHome", tests: "navStTests", rank: "navStRank", classes: "navStClasses", ai: "navStAi" };
-      Object.keys(map).forEach(k => {
-        document.getElementById(map[k]).classList.toggle("hidden", k !== tab);
-        document.getElementById(navMap[k]).className = k === tab
+      const map = {
+        home: ["stSecHome", "navStHome"],
+        tests: ["stSecTests", "navStTests"],
+        rank: ["stSecRank", "navStRank"],
+        classes: ["stSecClasses", "navStClasses"],
+        ai: ["stSecAi", "navStAi"]
+      };
+      Object.entries(map).forEach(([key, [secId, navId]]) => {
+        const active = key === tab;
+        document.getElementById(secId).classList.toggle("hidden", !active);
+        const navBtn = document.getElementById(navId);
+        navBtn.className = active
           ? "flex flex-col items-center gap-1 py-1 text-indigo-600 font-bold"
           : "flex flex-col items-center gap-1 py-1 text-slate-400 font-semibold";
       });
     }
 
-    // =========================================================================
-    // ADMIN CMS HANDLERS
-    // =========================================================================
     function switchAdminPanelTab(tab) {
-      const secs = { tests: "admSecTests", classes: "admSecClasses", settings: "admSecSettings" };
-      const btns = { tests: "admTabTests", classes: "admTabClasses", settings: "admTabSettings" };
-      Object.keys(secs).forEach(k => {
-        document.getElementById(secs[k]).classList.toggle("hidden", k !== tab);
-        document.getElementById(btns[k]).className = k === tab
+      const map = {
+        tests: ["admSecTests", "admTabTests"],
+        classes: ["admSecClasses", "admTabClasses"],
+        settings: ["admSecSettings", "admTabSettings"]
+      };
+      Object.entries(map).forEach(([key, [secId, btnId]]) => {
+        const active = key === tab;
+        document.getElementById(secId).classList.toggle("hidden", !active);
+        document.getElementById(btnId).className = active
           ? "px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold whitespace-nowrap"
           : "px-4 py-2.5 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold whitespace-nowrap";
       });
     }
 
+    // =========================================================================
+    // STUDENT IBQ INTERACTION & SMART CLINICAL AI ENGINE
+    // =========================================================================
+    function checkIbqOption(qId, optIdx) {
+      const q = appState.ibqs.find(x => x.id === qId);
+      const box = document.getElementById("ibqFeedback_" + qId);
+      if (!q || !box) return;
+      const isCorrect = optIdx === q.correct;
+      box.classList.remove("hidden");
+      box.className = `mt-3 p-3.5 rounded-2xl text-xs border ${
+        isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-950" : "bg-rose-50 border-rose-200 text-rose-950"
+      }`;
+      box.innerHTML = `
+        <p class="font-extrabold">${isCorrect ? "✅ Correct Answer!" : "❌ Incorrect • Correct Option: " + ["A", "B", "C", "D"][q.correct]}</p>
+        <p class="mt-1 leading-relaxed"><strong>Clinical Rationale:</strong> ${escapeHtml(q.rationale)}</p>
+      `;
+    }
+
+    function explainIbqWithAi(qId) {
+      const q = appState.ibqs.find(x => x.id === qId);
+      if (!q) return;
+      switchStudentTab("ai");
+      askQuickTopic(`${q.question} (Correct: ${q.options[q.correct]} — ${q.rationale})`);
+    }
+
+    function getSmartClinicalFallback(query) {
+      const q = query.toLowerCase();
+      if (q.includes("cpr") || q.includes("cardiopulmonary")) {
+        return {
+          quickAnswer: "Adult AHA CPR: 30:2 compression-to-ventilation ratio, rate 100–120/min, depth 2–2.4 inches (5–6 cm) on lower half of sternum.",
+          rationale: "High-quality chest compressions maintain coronary and cerebral perfusion pressure during cardiac arrest. Minimize interruptions to <10 seconds and allow full chest recoil.",
+          pearl: "NORCET Priority: Always check carotid pulse for no more than 10 seconds before starting compressions (C-A-B sequence)."
+        };
+      }
+      if (q.includes("cushing") || q.includes("icp")) {
+        return {
+          quickAnswer: "Cushing's Triad (Late sign of Increased ICP): 1) Systolic Hypertension with Widened Pulse Pressure, 2) Bradycardia, 3) Irregular Respirations (Cheyne-Stokes).",
+          rationale: "Severe intracranial hypertension compresses the brainstem, triggering a sympathetic surge (hypertension) followed by baroreceptor-mediated reflex bradycardia.",
+          pearl: "NORCET Priority: Elevate head of bed to 30° with neck in neutral midline alignment to promote jugular venous drainage."
+        };
+      }
+      if (q.includes("dopamine") || q.includes("dose") || q.includes("calculation")) {
+        return {
+          quickAnswer: "Infusion Rate = 13.1 mL/hr (Concentration = 400,000 mcg ÷ 250 mL = 1,600 mcg/mL; Dose needed = 5 × 70 × 60 = 21,000 mcg/hr).",
+          rationale: "Formula: (Desired Dose in mcg/kg/min × Weight in kg × 60 min) ÷ Available Concentration in mcg/mL = mL/hr.",
+          pearl: "NORCET Drug Tip: Low-dose Dopamine (2–5 mcg/kg/min) targets renal/mesenteric receptors; 5–10 mcg/kg/min increases cardiac contractility (Beta-1)."
+        };
+      }
+      if (q.includes("placenta")) {
+        return {
+          quickAnswer: "Placenta Previa = Painless, bright-red vaginal bleeding with soft uterus. Abruptio Placentae = Painful, dark-red bleeding with rigid/board-like tender uterus.",
+          rationale: "Previa involves abnormal lower uterine segment implantation; Abruptio is premature separation of a normally implanted placenta causing concealed/revealed retroplacental hemorrhage.",
+          pearl: "NORCET Priority: NEVER perform a digital vaginal (PV) exam in suspected Placenta Previa—it can trigger fatal hemorrhage."
+        };
+      }
+      if (q.includes("hyperkalemia") || q.includes("potassium") || q.includes("t-wave")) {
+        return {
+          quickAnswer: "Hyperkalemia (>5.5 mEq/L) shows tall, peaked T-waves & widened QRS; first-line cardioprotective drug is IV Calcium Gluconate 10%.",
+          rationale: "Calcium Gluconate stabilizes the myocardial cell membrane immediately, while Regular Insulin + Dextrose shifts K+ intracellularly.",
+          pearl: "NORCET Priority: Calcium Gluconate protects the heart within 1–3 minutes but does NOT lower serum potassium levels."
+        };
+      }
+      return {
+        quickAnswer: `Clinical Priority for "${query}": Assess ABC (Airway, Breathing, Circulation) first, check vital signs & oxygen saturation, and notify the physician while preparing emergency intervention.`,
+        rationale: "In AIIMS NORCET scenario questions, unstable physiological parameters (hypoxia, hypotension, arrhythmia, altered sensorium) always take priority over routine documentation or teaching.",
+        pearl: "NORCET Exam Rule: Always assess the patient before taking action unless the airway is obstructed or cardiac arrest is present."
+      };
+    }
+
+    async function askQuickTopic(questionText) {
+      const chatBox = document.getElementById("aiChatBox");
+      if (!chatBox) return;
+
+      const userBubble = document.createElement("div");
+      userBubble.className = "flex justify-end";
+      userBubble.innerHTML = `<div class="bg-indigo-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-none text-xs sm:text-sm font-semibold max-w-md shadow-xs">${escapeHtml(questionText)}</div>`;
+      chatBox.appendChild(userBubble);
+
+      const loadingId = "aiLoad_" + Date.now();
+      const loadBubble = document.createElement("div");
+      loadBubble.id = loadingId;
+      loadBubble.className = "flex items-start gap-3";
+      loadBubble.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-robot"></i></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-500 animate-pulse">Analyzing NORCET clinical protocol...</div>
+      `;
+      chatBox.appendChild(loadBubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      let result = null;
+      const savedKey = (appState.geminiApiKey || "").trim();
+      if (savedKey.startsWith("AIza")) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `As an AIIMS NORCET Nursing Tutor, reply in JSON with keys quickAnswer, rationale, pearl for: ${questionText}` }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) result = JSON.parse(txt);
+          }
+        } catch {}
+      }
+
+      if (!result) {
+        await new Promise(r => setTimeout(r, 350));
+        result = getSmartClinicalFallback(questionText);
+      }
+
+      const target = document.getElementById(loadingId);
+      if (target) {
+        target.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5"><i class="fa-solid fa-user-doctor"></i></div>
+          <div class="bg-white border border-indigo-200 rounded-2xl rounded-tl-none p-3.5 sm:p-4 text-xs sm:text-sm space-y-2.5 shadow-xs max-w-xl">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+              <span class="text-[10px] font-black uppercase text-emerald-700 block">⚡ Quick Answer</span>
+              <p class="font-bold mt-0.5">${escapeHtml(result.quickAnswer)}</p>
+            </div>
+            <div>
+              <span class="text-[10px] font-black uppercase text-slate-500 block">🩺 Clinical Rationale</span>
+              <p class="text-slate-800 mt-0.5 leading-relaxed">${escapeHtml(result.rationale)}</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+              <span class="text-[10px] font-black uppercase text-amber-800 block">🎯 NORCET Exam Pearl</span>
+              <p class="font-semibold mt-0.5">${escapeHtml(result.pearl)}</p>
+            </div>
+          </div>
+        `;
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("aiUserInput");
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      askQuickTopic(val);
+    }
+
+    function clearAiChat() {
+      const chatBox = document.getElementById("aiChatBox");
+      if (!chatBox) return;
+      chatBox.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">
+            <i class="fa-solid fa-user-doctor"></i>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm text-slate-700 shadow-xs max-w-xl">
+            <p class="font-extrabold text-indigo-950">Chat Cleared! 🩺</p>
+            <p class="mt-1">Ask any new NORCET nursing question or tap a quick topic chip above.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ADMIN CMS CRUD & SETTINGS
+    // =========================================================================
     function adminAddTest(e) {
       e.preventDefault();
+      const title = document.getElementById("newTestTitle").value.trim();
+      const subject = document.getElementById("newTestSubject").value.trim();
+      const access = document.getElementById("newTestAccess").value;
       appState.tests.unshift({
         id: "t_" + Date.now(),
-        title: document.getElementById("newTestTitle").value.trim(),
-        subject: document.getElementById("newTestSubject").value.trim(),
-        access: document.getElementById("newTestAccess").value,
-        duration: 180,
-        marks: 200
+        title,
+        subject,
+        access,
+        duration: access === "free" ? 180 : 90,
+        marks: access === "free" ? 200 : 100
       });
       e.target.reset();
+      document.getElementById("newTestSubject").value = "Full Syllabus (NORCET)";
       saveAppState();
       showToast("Mock Test published live!");
     }
 
-    function adminDeleteTest(id) {
-      appState.tests = appState.tests.filter(t => t.id !== id);
+    function adminDeleteItem(key, id) {
+      appState[key] = appState[key].filter(item => item.id !== id);
       saveAppState();
-      showToast("Test removed!");
+      showToast("Removed from live app!");
     }
 
     function adminAddIbq(e) {
@@ -713,7 +876,7 @@
       });
       e.target.reset();
       saveAppState();
-      showToast("IBQ published live!");
+      showToast("IBQ Question published live!");
     }
 
     function adminAddResource(e) {
@@ -738,195 +901,16 @@
       appState.razorpayKey = document.getElementById("cfgRazorpay").value.trim();
       appState.geminiApiKey = document.getElementById("cfgGeminiKey").value.trim();
       saveAppState();
-      showToast("All Live Settings Saved & Synced!");
+      showToast("All Live Settings & Cloud Sync Saved!");
     }
 
     // =========================================================================
-    // 24/7 AI QUICK SOLVE + EXPLANATION ENGINE (LIVE API + CLINICAL FALLBACK)
-    // =========================================================================
-    function askQuickTopic(q) {
-      document.getElementById("aiUserInput").value = q;
-      handleAiChatSubmit(new Event("submit"));
-    }
-
-    function clearAiChat() {
-      document.getElementById("aiChatBox").innerHTML = "";
-    }
-
-    async function handleAiChatSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById("aiUserInput");
-      const question = input.value.trim();
-      if (!question) return;
-      input.value = "";
-
-      const box = document.getElementById("aiChatBox");
-      box.innerHTML += `
-        <div class="flex justify-end">
-          <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 text-xs sm:text-sm font-medium max-w-md shadow-xs">
-            ${escapeHtml(question)}
-          </div>
-        </div>
-      `;
-
-      const loadingId = "ai_load_" + Date.now();
-      box.innerHTML += `
-        <div id="${loadingId}" class="flex items-center gap-2 text-xs text-slate-500 font-semibold">
-          <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span> Generating clinical explanation...
-        </div>
-      `;
-      box.scrollTop = box.scrollHeight;
-
-      let structuredReply = null;
-      let rawTextReply = "";
-
-      const savedKey = (appState.geminiApiKey || "").trim();
-      if (savedKey.startsWith("AIza") && savedKey.length > 20) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{
-                  text: "You are an expert AIIMS NORCET Nursing Officer educator. Return JSON with keys: quickAnswer (1-2 line direct answer), clinicalRationale (clear clinical explanation), distractorAnalysis (key differential points), norcetTip (1 high-yield exam pearl)."
-                }]
-              },
-              contents: [{ parts: [{ text: question }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          });
-          const data = await res.json();
-          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          if (candidateText) {
-            try {
-              structuredReply = JSON.parse(candidateText);
-            } catch {
-              rawTextReply = candidateText;
-            }
-          }
-        } catch {
-          structuredReply = null;
-        }
-      }
-
-      if (!structuredReply && !rawTextReply) {
-        structuredReply = getSmartNursingFallback(question);
-      }
-
-      document.getElementById(loadingId)?.remove();
-
-      if (structuredReply && structuredReply.quickAnswer) {
-        box.innerHTML += `
-          <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5"><i class="fa-solid fa-user-doctor"></i></div>
-            <div class="bg-white border border-indigo-200 rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm text-slate-800 shadow-sm max-w-2xl space-y-2.5">
-              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-                <span class="text-[10px] font-extrabold uppercase text-emerald-700 block">⚡ Quick Answer</span>
-                <p class="font-bold mt-0.5">${escapeHtml(structuredReply.quickAnswer)}</p>
-              </div>
-              <div>
-                <span class="text-[10px] font-extrabold uppercase text-slate-500 block">🩺 Clinical Rationale</span>
-                <p class="mt-0.5 leading-relaxed">${escapeHtml(structuredReply.clinicalRationale || "")}</p>
-              </div>
-              ${structuredReply.distractorAnalysis ? `
-                <div>
-                  <span class="text-[10px] font-extrabold uppercase text-slate-500 block">🔍 Concept / Option Breakdown</span>
-                  <p class="mt-0.5 leading-relaxed text-slate-700">${escapeHtml(structuredReply.distractorAnalysis)}</p>
-                </div>
-              ` : ""}
-              ${structuredReply.norcetTip ? `
-                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
-                  <span class="text-[10px] font-extrabold uppercase text-amber-800 block">🎯 NORCET Exam Pearl</span>
-                  <p class="font-semibold mt-0.5">${escapeHtml(structuredReply.norcetTip)}</p>
-                </div>
-              ` : ""}
-            </div>
-          </div>
-        `;
-      } else {
-        box.innerHTML += `
-          <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5"><i class="fa-solid fa-user-doctor"></i></div>
-            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm text-slate-800 shadow-sm max-w-2xl whitespace-pre-line leading-relaxed">
-              ${escapeHtml(rawTextReply)}
-            </div>
-          </div>
-        `;
-      }
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function getSmartNursingFallback(qText) {
-      const q = String(qText || "").toLowerCase();
-      if (q.includes("cpr") || q.includes("cardiac arrest") || q.includes("bls")) {
-        return {
-          quickAnswer: "Adult CPR (AHA ACLS/BLS): Compression-to-Ventilation ratio 30:2, Compression Rate 100–120/min, Depth at least 2 inches (5 cm) in center of lower half of sternum.",
-          clinicalRationale: "Follow C-A-B sequence (Compressions, Airway, Breathing). Check carotid pulse for no more than 10 seconds before starting high-quality chest compressions with full chest recoil and minimal interruptions (<10 sec).",
-          distractorAnalysis: "Infants (1 rescuer = 30:2; 2 rescuers = 15:2, depth 1.5 inches / 4 cm). Do not hyperventilate (1 breath every 6 seconds = 10 breaths/min with advanced airway).",
-          norcetTip: "Priority in unwitnessed adult collapse: Activate emergency response + get AED, then start immediate chest compressions!"
-        };
-      }
-      if (q.includes("cushing") || q.includes("icp")) {
-        return {
-          quickAnswer: "Cushing's Triad = Widened Pulse Pressure (rising systolic BP), Bradycardia, and Irregular Respirations (Cheyne-Stokes) — indicates severe increased ICP & impending brain herniation.",
-          clinicalRationale: "Priority nursing action: Elevate Head of Bed (HOB) to 30° with head/neck in neutral midline alignment to promote cerebral venous drainage, maintain airway/oxygenation, and administer IV Mannitol as prescribed.",
-          distractorAnalysis: "Avoid Trendelenburg position, hip flexion >90°, PEEP spikes, and routine prolonged suctioning (>10–15 sec) as they further elevate ICP.",
-          norcetTip: "Normal ICP is 5–15 mmHg; sustained ICP >20 mmHg requires urgent neurosurgical intervention."
-        };
-      }
-      if (q.includes("dopamine") || q.includes("dose") || q.includes("calculation") || q.includes("infusion")) {
-        return {
-          quickAnswer: "Dopamine Infusion Rate = 13.1 mL/hr (for 70 kg patient at 5 mcg/kg/min using 400 mg in 250 mL D5W).",
-          clinicalRationale: "Step 1: Ordered dose = 5 mcg × 70 kg × 60 min = 21,000 mcg/hr (21 mg/hr). Step 2: Concentration = 400 mg ÷ 250 mL = 1.6 mg/mL. Step 3: 21 mg/hr ÷ 1.6 mg/mL = 13.125 mL/hr.",
-          distractorAnalysis: "General Formula: (Desired Dose ÷ Available Dose) × Volume; IV Drop Rate (gtt/min) = (Total Volume in mL × Drop Factor) ÷ Time in Minutes.",
-          norcetTip: "Low-dose Dopamine (2–5 mcg/kg/min) acts on dopaminergic receptors (renal perfusion); 5–10 mcg/kg/min stimulates beta-1 (cardiac output); >10 mcg/kg/min causes alpha vasoconstriction."
-        };
-      }
-      if (q.includes("placenta") || q.includes("previa") || q.includes("abruptio")) {
-        return {
-          quickAnswer: "Placenta Previa = Painless bright red vaginal bleeding with soft, relaxed uterus. Abruptio Placentae = Painful dark red bleeding with rigid, board-like tender uterus.",
-          clinicalRationale: "In Placenta Previa, NEVER perform a digital vaginal (PV) exam as it can trigger catastrophic hemorrhage; perform transabdominal ultrasound and place mother in left lateral position.",
-          distractorAnalysis: "Abruptio Placentae is strongly associated with maternal hypertension/cocaine use and carries high risk of DIC (Disseminated Intravascular Coagulation) and concealed hemorrhage.",
-          norcetTip: "First priority in any obstetric hemorrhage: Establish two large-bore IV lines (16G/18G), monitor FHR continuously, and prepare blood cross-match."
-        };
-      }
-      if (q.includes("hyperkalemia") || q.includes("potassium") || q.includes("ecg")) {
-        return {
-          quickAnswer: "Hyperkalemia (Serum K+ > 5.1 mEq/L): Earliest ECG change is Tall, Peaked (Tented) T waves; First-line cardioprotective drug is IV Calcium Gluconate 10%.",
-          clinicalRationale: "Calcium Gluconate stabilizes the myocardial cell membrane within 1–3 minutes to prevent ventricular fibrillation, while Regular Insulin + 50% Dextrose shifts K+ intracellularly.",
-          distractorAnalysis: "Hypokalemia shows flattened T waves, ST depression, and prominent U waves. Kayexalate (Sodium polystyrene sulfonate) removes K+ via stool.",
-          norcetTip: "Never administer Potassium Chloride (KCl) via IV push — always dilute and infuse via infusion pump (max 10–20 mEq/hr)."
-        };
-      }
-      return {
-        quickAnswer: "Clinical Priority Rule: Always assess and stabilize ABC (Airway, Breathing, Circulation) and patient safety before implementing secondary orders.",
-        clinicalRationale: "In AIIMS NORCET scenario questions, eliminate options that delay immediate stabilization (such as 'document findings' or 'reassure patient' when unstable vitals are present). Use Nursing Process: Assessment always precedes Intervention unless life is immediately threatened.",
-        distractorAnalysis: "IV Drug Formula: (Desired ÷ Have) × Volume | IV Flow Rate: (Volume in mL × Drop Factor) ÷ Time in mins | Parkland Burn Formula: 4 mL × kg × %TBSA (half in first 8 hrs).",
-        norcetTip: "Remember MASLOW + ABC: Airway > Breathing > Circulation > Acute Safety > Pain/Education."
-      };
-    }
-
-    function checkIbqOption(qId, optIdx) {
-      const q = appState.ibqs.find(x => x.id === qId);
-      const box = document.getElementById("ibqExp_" + qId);
-      if (!q || !box) return;
-      const right = optIdx === q.correct;
-      box.classList.remove("hidden");
-      box.className = `mt-3 p-3.5 rounded-2xl text-xs border ${right ? "bg-emerald-50 border-emerald-200 text-emerald-950" : "bg-rose-50 border-rose-200 text-rose-950"}`;
-      box.innerHTML = `
-        <p class="font-extrabold">${right ? "✅ Correct Answer!" : "❌ Incorrect • Correct: Option " + ["A","B","C","D"][q.correct]}</p>
-        <p class="mt-1 leading-relaxed"><strong>Clinical Rationale:</strong> ${escapeHtml(q.rationale)}</p>
-      `;
-    }
-
-    // =========================================================================
-    // CHECKOUT & COUPONS
+    // CHECKOUT MODAL
     // =========================================================================
     function openCheckoutModal(title, price) {
       checkoutPrice = price;
       document.getElementById("chkTitle").textContent = title;
-      document.getElementById("chkAmount").textContent = "₹" + price;
+      document.getElementById("chkAmount").textContent = "₹" + checkoutPrice;
       document.getElementById("chkCouponInput").value = "";
       document.getElementById("checkoutModal").classList.remove("hidden");
     }
@@ -937,120 +921,144 @@
 
     function applyCheckoutCoupon() {
       const code = document.getElementById("chkCouponInput").value.trim().toUpperCase();
-      if (!appState.coupons.includes(code)) {
-        showToast("Invalid Coupon Code!", true);
-        return;
-      }
-      if (code === "NORCET100") {
-        checkoutPrice = 0;
-        document.getElementById("chkAmount").textContent = "₹0 (100% FREE)";
-        showToast("NORCET100 Applied! Free Access Unlocked!");
+      if (!code) return;
+      if ((appState.coupons || []).includes(code)) {
+        checkoutPrice = code.includes("100") ? 0 : Math.round(checkoutPrice * 0.5);
+        document.getElementById("chkAmount").textContent = checkoutPrice === 0 ? "FREE (100% OFF)" : "₹" + checkoutPrice;
+        showToast("Coupon " + code + " applied!");
       } else {
-        checkoutPrice = Math.round(checkoutPrice * 0.5);
-        document.getElementById("chkAmount").textContent = "₹" + checkoutPrice;
-        showToast("50% Discount Applied!");
+        showToast("Invalid Coupon Code!", true);
       }
     }
 
     function completeCheckout() {
       closeCheckoutModal();
-      showToast("Enrolled Successfully! All Pro Tests Unlocked.");
+      showToast("🎉 Pro Access Activated! All Mock Tests Unlocked.");
     }
 
     // =========================================================================
-    // RENDER UI
+    // RENDER ALL UI SECTIONS
     // =========================================================================
     function renderAllUI() {
       // Student IBQs
-      document.getElementById("studentIbqFeed").innerHTML = appState.ibqs.map((q, idx) => `
-        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-xs">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">IBQ #${idx + 1}</span>
-            <button onclick="checkIbqOption('${q.id}', ${q.correct})" class="text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-indigo-600 text-white shadow-2xs">
-              ✨ AI Quick Explain
-            </button>
-          </div>
-          <img src="${q.image}" class="w-full h-40 object-cover rounded-2xl border border-slate-200 mb-3" alt="ECG" />
-          <p class="font-bold text-xs sm:text-sm text-slate-900 mb-3">${escapeHtml(q.question)}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${q.options.map((opt, oIdx) => `
-              <button onclick="checkIbqOption('${q.id}', ${oIdx})" class="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-emerald-600 text-xs font-semibold flex items-center gap-2 transition">
-                <span class="w-6 h-6 rounded-lg bg-slate-100 font-bold flex items-center justify-center shrink-0">${["A","B","C","D"][oIdx]}</span>
-                <span>${escapeHtml(opt)}</span>
+      const ibqFeed = document.getElementById("studentIbqFeed");
+      if (ibqFeed) {
+        ibqFeed.innerHTML = appState.ibqs.map((q, idx) => `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">IBQ #${idx + 1}</span>
+              <button onclick="explainIbqWithAi('${q.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                ✨ AI Quick Explain
               </button>
-            `).join("")}
+            </div>
+            <img src="${q.image}" alt="Clinical ECG" class="w-full h-40 object-cover rounded-2xl border border-slate-200 mb-3" />
+            <p class="font-bold text-sm text-slate-900 mb-3">${escapeHtml(q.question)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.options.map((opt, oIdx) => `
+                <button onclick="checkIbqOption('${q.id}', ${oIdx})" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 text-xs font-semibold flex items-center gap-2 transition">
+                  <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-extrabold flex items-center justify-center shrink-0">${["A", "B", "C", "D"][oIdx]}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div id="ibqFeedback_${q.id}" class="hidden"></div>
           </div>
-          <div id="ibqExp_${q.id}" class="hidden"></div>
-        </div>
-      `).join("");
+        `).join("");
+      }
 
       // Student Tests
-      document.getElementById("liveTestCountBadge").textContent = `${appState.tests.length} Tests Live`;
-      document.getElementById("studentTestsList").innerHTML = appState.tests.map(t => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${t.access === "free" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
-              ${t.access === "free" ? "FREE CBT" : "PRO SERIES"}
-            </span>
-            <h4 class="font-bold text-sm text-slate-900 mt-2">${escapeHtml(t.title)}</h4>
-            <p class="text-xs text-slate-500 mt-1">${escapeHtml(t.subject)} • ${t.duration} Mins • ${t.marks} Marks</p>
+      const testsList = document.getElementById("studentTestsList");
+      const countBadge = document.getElementById("liveTestCountBadge");
+      if (countBadge) countBadge.textContent = `${appState.tests.length} Tests Live`;
+      if (testsList) {
+        testsList.innerHTML = appState.tests.map(t => `
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">${escapeHtml(t.subject)}</span>
+                <span class="text-xs font-black ${t.access === "free" ? "text-emerald-600" : "text-amber-600"}">${t.access === "free" ? "FREE" : "₹99 PRO"}</span>
+              </div>
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${escapeHtml(t.title)}</h4>
+              <p class="text-xs text-slate-500 mt-1">⏱️ ${t.duration} Mins • 🎯 ${t.marks} Marks</p>
+            </div>
+            <button onclick="${t.access === "free" ? `showToast('CBT Exam Engine started for ${escapeHtml(t.title)}')` : `openCheckoutModal('${escapeHtml(t.title)}', 99)`}" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs transition ${
+              t.access === "free" ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-slate-900 hover:bg-slate-800 text-amber-300"
+            }">
+              ${t.access === "free" ? "Start Free CBT Test →" : "Unlock Pro Test (₹99)"}
+            </button>
           </div>
-          <button onclick="${t.access === "free" ? "showToast('CBT Exam Engine Launched!')" : `openCheckoutModal('${escapeHtml(t.title)}', 99)`}" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs ${t.access === "free" ? "bg-emerald-600 text-white" : "bg-slate-900 text-amber-300"}">
-            ${t.access === "free" ? "Start Free CBT Test →" : "Unlock Test (₹99)"}
-          </button>
-        </div>
-      `).join("");
+        `).join("");
+      }
 
       // Leaderboard
-      document.getElementById("leaderboardBox").innerHTML = appState.leaderboard.map(r => `
-        <div class="p-4 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 font-black text-xs flex items-center justify-center">#${r.rank}</span>
-            <div>
-              <p class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(r.name)}</p>
-              <p class="text-[11px] text-slate-500">Score: ${r.score}</p>
+      const lbBox = document.getElementById("leaderboardBox");
+      if (lbBox) {
+        lbBox.innerHTML = appState.leaderboard.map(row => `
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center ${
+                row.rank === 1 ? "bg-amber-400 text-slate-950" : "bg-slate-100 text-slate-700"
+              }">#${row.rank}</span>
+              <div>
+                <p class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(row.name)}</p>
+                <p class="text-[11px] text-slate-500">Score: ${escapeHtml(row.score)}</p>
+              </div>
             </div>
+            <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">${escapeHtml(row.percentile)}</span>
           </div>
-          <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">${r.percentile}</span>
-        </div>
-      `).join("");
+        `).join("");
+      }
 
       // Student Resources
-      document.getElementById("studentResourcesList").innerHTML = appState.resources.map(r => `
-        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-indigo-500 flex items-center justify-between gap-3">
-          <div>
-            <span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">${escapeHtml(r.type)}</span>
-            <h4 class="font-bold text-xs sm:text-sm text-slate-900 mt-1.5">${escapeHtml(r.title)}</h4>
-          </div>
-          <span class="text-slate-400 font-bold">↗</span>
-        </a>
-      `).join("");
+      const resList = document.getElementById("studentResourcesList");
+      if (resList) {
+        resList.innerHTML = appState.resources.map(r => `
+          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-indigo-500 shadow-xs flex items-center justify-between gap-3 transition">
+            <div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${r.type === "PDF Note" ? "bg-emerald-50 text-emerald-800" : "bg-indigo-50 text-indigo-800"}">${escapeHtml(r.type)}</span>
+              <h4 class="font-bold text-sm text-slate-900 mt-1.5">${escapeHtml(r.title)}</h4>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i>
+          </a>
+        `).join("");
+      }
 
       // Admin Lists
-      document.getElementById("adminTestsList").innerHTML = appState.tests.map(t => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-          <span class="font-bold text-slate-800">${escapeHtml(t.title)}</span>
-          <button onclick="adminDeleteTest('${t.id}')" class="text-rose-600 font-bold hover:underline">Delete</button>
-        </div>
-      `).join("");
+      const admTests = document.getElementById("adminTestsList");
+      if (admTests) {
+        admTests.innerHTML = appState.tests.map(t => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-800 truncate">${escapeHtml(t.title)}</span>
+            <button onclick="adminDeleteItem('tests', '${t.id}')" class="text-rose-600 font-bold hover:underline shrink-0">Delete</button>
+          </div>
+        `).join("");
+      }
 
-      document.getElementById("adminIbqsList").innerHTML = appState.ibqs.map((q, i) => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
-          IBQ #${i + 1}: ${escapeHtml(q.question)}
-        </div>
-      `).join("");
+      const admIbqs = document.getElementById("adminIbqsList");
+      if (admIbqs) {
+        admIbqs.innerHTML = appState.ibqs.map(q => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-800 truncate">${escapeHtml(q.question)}</span>
+            <button onclick="adminDeleteItem('ibqs', '${q.id}')" class="text-rose-600 font-bold hover:underline shrink-0">Delete</button>
+          </div>
+        `).join("");
+      }
 
-      document.getElementById("adminResourcesList").innerHTML = appState.resources.map(r => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">
-          ${escapeHtml(r.type)}: ${escapeHtml(r.title)}
-        </div>
-      `).join("");
+      const admRes = document.getElementById("adminResourcesList");
+      if (admRes) {
+        admRes.innerHTML = appState.resources.map(r => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-800 truncate">${escapeHtml(r.title)}</span>
+            <button onclick="adminDeleteItem('resources', '${r.id}')" class="text-rose-600 font-bold hover:underline shrink-0">Delete</button>
+          </div>
+        `).join("");
+      }
     }
 
-    // Unregister any old Service Worker cache so updates appear immediately
+    // Register Service Worker so PWABuilder enables "Package For Stores"
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
       });
     }
 
