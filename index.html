@@ -584,6 +584,29 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
+                <label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label>
+                <input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label>
+                <input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Pro Pass Price (₹)</label>
+                <input id="setProPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Global Discount (%)</label>
+                <input id="setDiscountPct" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label>
+                <input id="setProValidity" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <label class="font-bold text-slate-600 block mb-1">Target Exam Name</label>
                 <input id="setTargetExamName" type="text" placeholder="AIIMS NORCET-11 Prelims" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
@@ -1209,6 +1232,21 @@
         submitBtn.disabled = false;
         submitBtn.textContent = "Login to Student App →";
         showToast("Login failed. Check your internet connection.");
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("admEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("admPassInput").value.trim();
+      if (email === ADMIN_CREDENTIALS.email && pass === ADMIN_CREDENTIALS.pass) {
+        currentUser = { role: "admin", name: "Admin Faculty", email };
+        localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
+        enterAppShell();
+        pullStateFromFirebase();
+        showToast("Admin CMS Unlocked!");
+      } else {
+        showToast("Invalid Admin Credentials!");
       }
     }
 
@@ -2499,16 +2537,17 @@
       `).join("");
 
       // Populate Admin Settings Inputs
-      document.getElementById("setFirebaseUrl").value = appState.firebaseUrl || DEFAULT_FIREBASE_URL;
-      document.getElementById("setFirebaseApiKey").value = appState.firebaseApiKey || "";
-      document.getElementById("setRazorpayKey").value = appState.razorpayKey || "";
-      document.getElementById("setGeminiKey").value = appState.geminiKey || "";
-      document.getElementById("setProPrice").value = appState.proPrice || 299;
-      document.getElementById("setDiscountPct").value = appState.discountPct || 0;
-      document.getElementById("setProValidity").value = appState.proValidityDays || 90;
-      document.getElementById("setTargetExamName").value = appState.targetExamName || "AIIMS NORCET-11 Prelims";
-      document.getElementById("setTargetExamDate").value = appState.targetExamDate || "2027-04-11";
-      document.getElementById("setTickerInput").value = appState.ticker || DEFAULT_DATA.ticker;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal("setFirebaseUrl", appState.firebaseUrl || DEFAULT_FIREBASE_URL);
+      setVal("setFirebaseApiKey", appState.firebaseApiKey || "");
+      setVal("setRazorpayKey", appState.razorpayKey || "");
+      setVal("setGeminiKey", appState.geminiKey || "");
+      setVal("setProPrice", appState.proPrice || 299);
+      setVal("setDiscountPct", appState.discountPct || 0);
+      setVal("setProValidity", appState.proValidityDays || 90);
+      setVal("setTargetExamName", appState.targetExamName || "AIIMS NORCET-11 Prelims");
+      setVal("setTargetExamDate", appState.targetExamDate || "2027-04-11");
+      setVal("setTickerInput", appState.ticker || DEFAULT_DATA.ticker);
     }
 
     // Boot App
