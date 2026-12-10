@@ -322,6 +322,8 @@
       <div class="flex flex-wrap gap-2">
         <button data-atab="tests" onclick="switchAdminTab('tests')" class="atab-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-900 text-white">📝 Mock Tests & AI Creator</button>
         <button data-atab="flashcards" onclick="switchAdminTab('flashcards')" class="atab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">🃏 Flashcards</button>
+        <button data-atab="resources" onclick="switchAdminTab('resources')" class="atab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">📚 PDF Notes & Videos</button>
+        <button data-atab="students" onclick="switchAdminTab('students')" class="atab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">👥 Students & 💰 Revenue</button>
         <button data-atab="settings" onclick="switchAdminTab('settings')" class="atab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">☁️ Firebase, Razorpay & APIs</button>
       </div>
 
@@ -415,14 +417,67 @@
           <form onsubmit="handleAdminAddFlashcard(event)" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
             <h3 class="font-extrabold text-sm">🃏 Add Manual Flashcard</h3>
             <input id="admFlashFront" type="text" required placeholder="Front Question / Term" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <textarea id="admFlashBack" rows="3" required placeholder="Back Answer / Clinical Key" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+            <textarea id="admFlashBack" rows="3" required placeholder="Back High-Yield Clinical Key" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-900 text-white font-extrabold text-xs">Add Flashcard</button>
           </form>
         </div>
-        <div id="adminFlashList" class="lg:col-span-7 space-y-2.5"></div>
+        <div id="adminFlashList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
-      <!-- ADMIN TAB 3: SETTINGS -->
+      <!-- ADMIN TAB 3: PDF NOTES & VIDEO LECTURES -->
+      <section id="atab-resources" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
+        <form onsubmit="handleAdminAddResource(event)" class="lg:col-span-5 bg-white rounded-2xl p-4 border border-slate-200 space-y-3 h-fit">
+          <h3 class="font-extrabold text-sm">📚 Add PDF Note or Video Lecture</h3>
+          <input id="admResTitle" type="text" required placeholder="Title (e.g., ECG & Arrhythmia Rapid Notes)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <select id="admResType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option value="PDF Note">📄 PDF Note</option>
+            <option value="Video Class">🎥 Video Class</option>
+          </select>
+          <input id="admResUrl" type="url" required placeholder="Paste Google Drive PDF or YouTube Link (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-900 text-white font-extrabold text-xs">Publish Note / Video Live</button>
+        </form>
+        <div id="adminResourcesList" class="lg:col-span-7 space-y-3"></div>
+      </section>
+
+      <!-- ADMIN TAB 4: REGISTERED STUDENTS, REVENUE TRACKER & UNVERIFIED REMOVAL -->
+      <section id="atab-students" class="hidden space-y-4">
+        <!-- Live Revenue & Sales KPI Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-gradient-to-br from-emerald-900 to-teal-950 text-white rounded-2xl p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase text-emerald-300">💰 Total App Revenue</p>
+            <p id="adminTotalRevenueText" class="text-2xl font-black mt-1">₹0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-500">🧾 Total Paid Purchases</p>
+            <p id="adminTotalSalesText" class="text-2xl font-black text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-500">🎓 Registered Students</p>
+            <p id="adminStudentStatsBadge" class="text-lg font-black text-indigo-800 mt-1.5">0 Total • 0 Unverified</p>
+          </div>
+        </div>
+
+        <!-- Recent Purchases / Revenue Ledger -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900">💳 Recent Paid Orders & Pro Pass Sales</h3>
+            <button type="button" onclick="syncRevenueWithFirebase()" class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs">↻ Sync Sales</button>
+          </div>
+          <div id="adminRevenueLedgerList" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Student Moderation Header -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-900">👥 Registered Students & Unverified Account Moderation</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Kisi bhi Unverified ya suspicious student ko 1 click mein remove karein—unke phone se account turant block/logout ho jayega.</p>
+          </div>
+          <button type="button" onclick="syncStudentsWithFirebase(); syncRevenueWithFirebase();" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-xs self-start sm:self-center">↻ Refresh All</button>
+        </div>
+        <div id="adminStudentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- ADMIN TAB 5: SETTINGS -->
       <section id="atab-settings" class="hidden max-w-2xl">
         <form onsubmit="handleSaveAdminSettings(event)" class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3.5 text-xs">
           <h3 class="font-extrabold text-base text-slate-900">☁️ Firebase Live Sync, Razorpay, EmailJS & Gemini Keys</h3>
@@ -534,8 +589,9 @@
       </div>
 
       <form onsubmit="handleAddManualQuestionToTest(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-        <p class="font-extrabold text-xs text-slate-800">➕ Add Manual MCQ to This Test</p>
+        <p class="font-extrabold text-xs text-slate-800">➕ Add Manual MCQ / Image-Based Question (IBQ)</p>
         <textarea id="qmQText" rows="2" required placeholder="Enter nursing question here..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs"></textarea>
+        <input id="qmQImage" type="url" placeholder="🖼️ Optional Image URL for IBQ (ECG, IV Cannula, Surgical Instrument...)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input id="qmOpt0" type="text" required placeholder="Option A" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
           <input id="qmOpt1" type="text" required placeholder="Option B" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" />
@@ -736,7 +792,7 @@
       }
     }
 
-    function saveAppState(toastMsg, syncCloud = false) {
+    function saveAppState(toastMsg, syncCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
@@ -749,22 +805,11 @@
       const box = document.getElementById("toastBox");
       document.getElementById("toastText").textContent = msg;
       box.classList.remove("hidden");
-      clearTimeout(window._toastT);
-      window._toastT = setTimeout(() => box.classList.add("hidden"), 2800);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2600);
     }
 
-    // ---------------- ANTI-ZOOM & SCREEN LOCK ----------------
-    document.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 1) e.preventDefault();
-    }, { passive: false });
-    let lastTouchEnd = 0;
-    document.addEventListener("touchend", (e) => {
-      const now = Date.now();
-      if (now - lastTouchEnd <= 300) e.preventDefault();
-      lastTouchEnd = now;
-    }, false);
-
-    // ---------------- AUTH & LIVE EMAIL OTP ----------------
+    // ---------------- AUTH, LIVE EMAIL OTP & SECRET ADMIN ----------------
     function switchAuthRole(role) {
       const isStu = role === "student";
       document.getElementById("studentLoginForm").classList.toggle("hidden", !isStu);
@@ -782,8 +827,7 @@
       pendingRegistration = null;
       document.getElementById("stuNameFieldWrap").classList.toggle("hidden", !isRegisterMode);
       document.getElementById("stuOtpVerifyWrap").classList.add("hidden");
-      document.getElementById("stuOtpInput").value = "";
-      document.getElementById("stuSubmitBtn").textContent = isRegisterMode ? "Send Verification OTP →" : "Login to Student Portal →";
+      document.getElementById("stuSubmitBtn").textContent = isRegisterMode ? "Send Email Verification OTP →" : "Login to Student Portal →";
       document.getElementById("toggleStuRegBtn").textContent = isRegisterMode ? "Already registered? Login here" : "New Student? Create Free Account";
     }
 
@@ -794,11 +838,222 @@
         return {};
       }
     }
+    function grantItemAccess(itemId, days, title = "", amountPaid = 0) {
+      appState.unlockedItems = appState.unlockedItems || {};
+      appState.unlockedItems[itemId] = {
+        unlockedAt: Date.now(),
+        expiresAt: Date.now() + Math.max(1, Number(days || 30)) * DAY_MS
+      };
+      if (amountPaid > 0) {
+        recordRevenueSale({
+          id: "sale_" + Date.now(),
+          studentName: currentUser?.name || "Student",
+          studentEmail: currentUser?.email || "guest@aiimswallah.in",
+          itemTitle: title || itemId,
+          amount: Number(amountPaid),
+          validityDays: Number(days || 30),
+          date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+        });
+      }
+      saveAppState(`Unlocked for ${days} days!`, false);
+    }
+
+    async function recordRevenueSale(saleObj) {
+      appState.salesLedger = appState.salesLedger || [];
+      appState.salesLedger.unshift(saleObj);
+      renderRevenueDashboard();
+      const base = (appState.firebaseDbUrl || "").trim().replace(/\/$/, "");
+      if (!base) return;
+      try {
+        await fetch(`${base}/aiimswallah_sales/${saleObj.id}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(saleObj)
+        });
+      } catch (e) {}
+    }
+
+    async function syncRevenueWithFirebase() {
+      const base = (appState.firebaseDbUrl || "").trim().replace(/\/$/, "");
+      if (!base) {
+        renderRevenueDashboard();
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/aiimswallah_sales.json`);
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && typeof remote === "object") {
+            const list = Object.values(remote).filter(x => x && x.amount);
+            list.sort((a, b) => Number(String(b.id).replace(/\D/g, "")) - Number(String(a.id).replace(/\D/g, "")));
+            appState.salesLedger = list;
+          }
+        }
+      } catch (e) {}
+      renderRevenueDashboard();
+    }
+
+    function renderRevenueDashboard() {
+      const sales = appState.salesLedger || [];
+      const totalRev = sales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+      const revEl = document.getElementById("adminTotalRevenueText");
+      const countEl = document.getElementById("adminTotalSalesText");
+      const listEl = document.getElementById("adminRevenueLedgerList");
+      if (revEl) revEl.textContent = `₹${totalRev.toLocaleString("en-IN")}`;
+      if (countEl) countEl.textContent = String(sales.length);
+      if (listEl) {
+        listEl.innerHTML = sales.length
+          ? sales.map(s => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 truncate">${s.itemTitle}</p>
+                <p class="text-[11px] text-slate-500 truncate">${s.studentName} (${s.studentEmail}) • ${s.date}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold shrink-0">+₹${s.amount}</span>
+            </div>
+          `).join("")
+          : `<p class="text-slate-500 text-center py-3">Abhi tak koi paid purchase record nahi hai.</p>`;
+      }
+    }
+
+    function triggerPayment(itemId, title, amountInr, validityDays) {
+      if (amountInr <= 0) {
+        grantItemAccess(itemId, validityDays, title, 0);
+        return;
+      }
+      const key = (appState.razorpayKeyId || "").trim();
+      if (key && typeof Razorpay !== "undefined") {
+        const rzp = new Razorpay({
+          key,
+          amount: amountInr * 100,
+          currency: "INR",
+          name: "AIIMSWALLAH",
+          description: `${title} (${validityDays} Days Validity)`,
+          handler: function () {
+            grantItemAccess(itemId, validityDays, title, amountInr);
+          },
+          prefill: {
+            name: currentUser?.name || "Nursing Student",
+            email: currentUser?.email || ""
+          },
+          theme: { color: "#0f172a" }
+        });
+        rzp.open();
+      } else {
+        grantItemAccess(itemId, validityDays, title, amountInr);
+      }
+    }
 
     function saveRegisteredStudents(map) {
       try {
         localStorage.setItem("aiimswallah_students_v1", JSON.stringify(map));
       } catch (e) {}
+    }
+
+    async function pushSingleStudentToFirebase(studentRec) {
+      const base = (appState.firebaseDbUrl || "").trim().replace(/\/$/, "");
+      if (!base || !studentRec?.email) return;
+      try {
+        const safeKey = studentRec.email.replace(/[^a-zA-Z0-9]/g, "_");
+        await fetch(`${base}/aiimswallah_students/${safeKey}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(studentRec)
+        });
+      } catch (e) {}
+    }
+
+    async function syncStudentsWithFirebase() {
+      const base = (appState.firebaseDbUrl || "").trim().replace(/\/$/, "");
+      if (!base) return;
+      try {
+        const res = await fetch(`${base}/aiimswallah_students.json`);
+        if (!res.ok) return;
+        const remote = await res.json();
+        const localMap = getRegisteredStudents();
+        if (remote && typeof remote === "object") {
+          const merged = { ...localMap };
+          Object.values(remote).forEach(st => {
+            if (st && st.email) merged[st.email.toLowerCase()] = st;
+          });
+          Object.keys(merged).forEach(em => {
+            if (merged[em]?.deleted) delete merged[em];
+          });
+          saveRegisteredStudents(merged);
+          // Auto-logout current student if Admin removed their account
+          if (currentUser?.role === "student") {
+            const myRec = remote[currentUser.email.replace(/[^a-zA-Z0-9]/g, "_")];
+            if (myRec?.deleted) {
+              logoutUser();
+              showToast("Your account was removed by Admin.");
+              return;
+            }
+          }
+        }
+        renderAdminStudentsList();
+      } catch (e) {}
+    }
+
+    async function removeStudentByAdmin(email) {
+      const cleanEmail = (email || "").toLowerCase();
+      const students = getRegisteredStudents();
+      delete students[cleanEmail];
+      saveRegisteredStudents(students);
+      renderAdminStudentsList();
+      showToast(`Removed student: ${cleanEmail}`);
+
+      const base = (appState.firebaseDbUrl || "").trim().replace(/\/$/, "");
+      if (base) {
+        try {
+          const safeKey = cleanEmail.replace(/[^a-zA-Z0-9]/g, "_");
+          await fetch(`${base}/aiimswallah_students/${safeKey}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: cleanEmail, deleted: true, deletedAt: Date.now() })
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function verifyStudentByAdmin(email) {
+      const cleanEmail = (email || "").toLowerCase();
+      const students = getRegisteredStudents();
+      if (!students[cleanEmail]) return;
+      students[cleanEmail].verified = true;
+      saveRegisteredStudents(students);
+      renderAdminStudentsList();
+      showToast(`Verified: ${cleanEmail}`);
+      await pushSingleStudentToFirebase(students[cleanEmail]);
+    }
+
+    function renderAdminStudentsList() {
+      const listEl = document.getElementById("adminStudentsList");
+      const statsEl = document.getElementById("adminStudentStatsBadge");
+      if (!listEl || !statsEl) return;
+      const students = Object.values(getRegisteredStudents()).filter(s => s && !s.deleted);
+      const unverifiedCount = students.filter(s => !s.verified).length;
+      statsEl.textContent = `${students.length} Total • ${unverifiedCount} Unverified`;
+
+      listEl.innerHTML = students.length
+        ? students.map(s => `
+          <div class="bg-white rounded-2xl p-4 border ${s.verified ? "border-slate-200" : "border-amber-300 bg-amber-50/30"} flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${s.verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-200 text-amber-900"}">
+                  ${s.verified ? "✓ VERIFIED" : "⚠️ UNVERIFIED"}
+                </span>
+                <span class="text-[10px] font-bold text-slate-500">${s.exam || "AIIMS NORCET"}</span>
+              </div>
+              <p class="font-extrabold text-slate-900 truncate">${s.name || "Student"}</p>
+              <p class="text-slate-500 truncate">${s.email}</p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              ${!s.verified ? `<button type="button" onclick="verifyStudentByAdmin('${s.email}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px]">✓ Verify</button>` : ""}
+              <button type="button" onclick="removeStudentByAdmin('${s.email}')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px]">🗑️ Remove</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="sm:col-span-2 bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300">Abhi tak koi student register nahi hua hai.</div>`;
     }
 
     function isDisposableEmail(email) {
@@ -877,9 +1132,11 @@
           exam: pendingRegistration.exam,
           email,
           pass: pendingRegistration.pass,
-          verified: true
+          verified: true,
+          joinedAt: new Date().toLocaleDateString("en-IN")
         };
         saveRegisteredStudents(students);
+        pushSingleStudentToFirebase(students[email]);
         pendingRegistration = null;
         enterStudentPortal(students[email], false);
         showToast("Account verified & created!");
@@ -887,14 +1144,15 @@
       }
 
       const acc = students[email];
-      if (!acc) {
-        showToast("No account found! Tap 'Create Free Account' below.");
+      if (!acc || acc.deleted) {
+        showToast("No active account found! Tap 'Create Free Account' below.");
         return;
       }
       if (acc.pass !== pass) {
         showToast("Incorrect password!");
         return;
       }
+      pushSingleStudentToFirebase(acc);
       enterStudentPortal(acc, false);
     }
 
@@ -982,43 +1240,6 @@
       return `${days}d left`;
     }
 
-    function grantItemAccess(itemId, days) {
-      appState.unlockedItems = appState.unlockedItems || {};
-      appState.unlockedItems[itemId] = {
-        unlockedAt: Date.now(),
-        expiresAt: Date.now() + Math.max(1, Number(days || 30)) * DAY_MS
-      };
-      saveAppState(`Unlocked for ${days} days!`, false);
-    }
-
-    function triggerPayment(itemId, title, amountInr, validityDays) {
-      if (amountInr <= 0) {
-        grantItemAccess(itemId, validityDays);
-        return;
-      }
-      const key = (appState.razorpayKeyId || "").trim();
-      if (key && typeof Razorpay !== "undefined") {
-        const rzp = new Razorpay({
-          key,
-          amount: amountInr * 100,
-          currency: "INR",
-          name: "AIIMSWALLAH",
-          description: `${title} (${validityDays} Days Validity)`,
-          handler: function () {
-            grantItemAccess(itemId, validityDays);
-          },
-          prefill: {
-            name: currentUser?.name || "Nursing Student",
-            email: currentUser?.email || ""
-          },
-          theme: { color: "#0f172a" }
-        });
-        rzp.open();
-      } else {
-        grantItemAccess(itemId, validityDays);
-      }
-    }
-
     function openProPassCheckout() {
       if (isItemUnlocked("pro_pass")) {
         showToast("Pro Pass is already active!");
@@ -1092,6 +1313,7 @@
             <span class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">+1.0 / -0.33</span>
           </div>
           <p class="font-extrabold text-base sm:text-lg text-slate-900 leading-snug">${q.question}</p>
+          ${q.image ? `<img src="${q.image}" alt="Clinical Question Image" class="w-full max-h-60 object-contain rounded-2xl border border-slate-200 bg-slate-50 p-1" />` : ""}
           <div class="space-y-2.5 pt-1">
             ${q.options.map((opt, oIdx) => {
               const selected = cbtAnswers[cbtQIndex] === oIdx;
@@ -1497,10 +1719,11 @@ Explain clearly in 3 crisp sections:
     }
 
     function switchAdminTab(tab) {
-      ["tests", "flashcards", "settings"].forEach(t => {
+      ["tests", "flashcards", "resources", "students", "settings"].forEach(t => {
         const el = document.getElementById(`atab-${t}`);
+        if (!el) return;
         el.classList.toggle("hidden", t !== tab);
-        if (t !== "settings" && t === tab) el.classList.add("grid");
+        if (["tests", "flashcards", "resources"].includes(t) && t === tab) el.classList.add("grid");
       });
       document.querySelectorAll(".atab-btn").forEach(btn => {
         const active = btn.dataset.atab === tab;
@@ -1508,6 +1731,24 @@ Explain clearly in 3 crisp sections:
           ? "atab-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-900 text-white"
           : "atab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200";
       });
+      if (tab === "students") syncStudentsWithFirebase();
+    }
+
+    function handleAdminAddResource(e) {
+      e.preventDefault();
+      appState.resources = appState.resources || [];
+      appState.resources.unshift({
+        title: document.getElementById("admResTitle").value.trim(),
+        type: document.getElementById("admResType").value,
+        url: document.getElementById("admResUrl").value.trim()
+      });
+      e.target.reset();
+      saveAppState("Note / Video published live!", true);
+    }
+
+    function deleteAdminResource(idx) {
+      appState.resources.splice(idx, 1);
+      saveAppState("Resource removed!", true);
     }
 
     function openTestHistoryModal() {
@@ -1753,6 +1994,7 @@ Explain clearly in 3 crisp sections:
       if (!t) return;
       t.questions.push({
         question: document.getElementById("qmQText").value.trim(),
+        image: document.getElementById("qmQImage").value.trim(),
         options: [
           document.getElementById("qmOpt0").value.trim(),
           document.getElementById("qmOpt1").value.trim(),
@@ -2020,30 +2262,36 @@ Explain clearly in 3 crisp sections:
         ? appState.tests
         : appState.tests.filter(t => (t.subject || "Full Syllabus (NORCET)").trim() === selectedStudentSubject);
 
-      // Student Tests
+      // Student Tests (Clean FREE or 🔒 LOCKED per-series pricing without subject clutter)
       document.getElementById("studentTestsContainer").innerHTML = filteredTests.map(t => {
         const unlocked = t.access === "free" || isItemUnlocked(t.id);
         const price = getDiscountedPrice(t.price || 49);
         const rem = t.access === "paid" && unlocked ? getRemainingDaysLabel(t.id) : null;
         const displayTitle = cleanAndSyncTestTitle(t.title, t.questions.length);
         return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
+          <div class="bg-white rounded-2xl p-4 border ${unlocked ? "border-slate-200" : "border-amber-300/80 bg-amber-50/15"} shadow-xs flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-100">
-                  📁 ${t.subject || "Full Syllabus (NORCET)"}
+                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full ${
+                  t.access === "free"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : unlocked
+                      ? "bg-teal-100 text-teal-800"
+                      : "bg-amber-100 text-amber-900 border border-amber-300"
+                }">
+                  ${t.access === "free" ? "✓ FREE" : unlocked ? `✓ UNLOCKED (${rem})` : `🔒 LOCKED • ₹${price}`}
                 </span>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${t.access === "free" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}">
-                  ${t.access === "free" ? "FREE CBT" : unlocked ? `UNLOCKED (${rem})` : `PAID • ${t.validityDays || 30}d`}
-                </span>
+                ${t.access === "paid" && !unlocked ? `<span class="text-[11px] font-bold text-slate-500">${t.validityDays || 30} Days Access</span>` : ""}
               </div>
-              <h4 class="font-bold text-slate-900 text-sm sm:text-base mt-1">${displayTitle}</h4>
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base mt-1.5">${displayTitle}</h4>
               <p class="text-xs text-slate-500 mt-1">⏱️ ${t.duration} Mins • 📋 ${t.questions.length} MCQs • +1 / -0.33</p>
             </div>
             <button onclick="startCbtTest('${t.id}')" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs transition ${
-              unlocked ? "bg-slate-900 hover:bg-slate-800 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white"
+              unlocked
+                ? "bg-slate-900 hover:bg-slate-800 text-white"
+                : "bg-gradient-to-r from-amber-500 to-orange-600 hover:opacity-95 text-white shadow-xs"
             }">
-              ${unlocked ? "Start Full-Screen CBT →" : `Unlock Test (₹${price})`}
+              ${unlocked ? "Start Full-Screen CBT →" : `🔒 Purchase Series (₹${price})`}
             </button>
           </div>
         `;
@@ -2097,6 +2345,24 @@ Explain clearly in 3 crisp sections:
         </div>
       `).join("");
 
+      // Admin Resources List
+      const admResEl = document.getElementById("adminResourcesList");
+      if (admResEl) {
+        admResEl.innerHTML = (appState.resources || []).map((r, idx) => `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800">${r.type}</span>
+              <p class="font-bold text-slate-900 mt-1 truncate">${r.title}</p>
+              <p class="text-[11px] text-slate-400 truncate">${r.url}</p>
+            </div>
+            <button onclick="deleteAdminResource(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0">Delete</button>
+          </div>
+        `).join("");
+      }
+
+      renderAdminStudentsList();
+      renderRevenueDashboard();
+
       // Settings Inputs Populate
       document.getElementById("cfgFirebaseUrl").value = appState.firebaseDbUrl || "";
       document.getElementById("cfgDiscount").value = appState.discountPercent || 0;
@@ -2115,6 +2381,8 @@ Explain clearly in 3 crisp sections:
     (function bootApp() {
       renderAll();
       pullFromFirebaseRealtimeDb();
+      syncStudentsWithFirebase();
+      syncRevenueWithFirebase();
       try {
         const savedSession = JSON.parse(localStorage.getItem("aiimswallah_session_v1") || "null");
         if (savedSession?.role === "admin") {
