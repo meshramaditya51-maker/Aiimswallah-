@@ -122,9 +122,9 @@
         <input id="stuEmailInput" type="email" required placeholder="Enter Registered Gmail / Email ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
         <input id="stuPassInput" type="password" required minlength="6" placeholder="Password (min 6 characters)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
 
-        <div id="stuOtpBox" class="hidden space-y-1.5 bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
-          <p id="stuOtpHint" class="text-[11px] font-bold text-emerald-900">Enter 6-digit verification OTP sent to your email:</p>
-          <input id="stuOtpInput" type="text" maxlength="6" placeholder="6-Digit OTP" class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-white text-center font-black tracking-widest text-sm" />
+        <div id="stuOtpBox" class="hidden space-y-2 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 text-xs">
+          <p id="stuOtpHint" class="font-bold text-emerald-900 leading-relaxed">📩 Real verification link sent to your Gmail inbox! Open your email, click the verification link, and then tap below:</p>
+          <button type="button" onclick="resendFirebaseVerificationEmail()" class="text-[11px] font-extrabold text-indigo-700 hover:underline">↻ Resend Verification Link to Email</button>
         </div>
 
         <button id="stuAuthSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-md transition">
@@ -578,29 +578,9 @@
               <label class="font-bold text-slate-600 block mb-1">Firebase Realtime Database URL</label>
               <input id="setFirebaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label>
-                <input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label>
-                <input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Pro Price (₹)</label>
-                <input id="setProPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Discount (%)</label>
-                <input id="setDiscountPct" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label>
-                <input id="setProValidity" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">Firebase Web API Key (For Real Gmail Inbox Verification)</label>
+              <input id="setFirebaseApiKey" type="text" placeholder="AIzaSy... (From Firebase Project Settings)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
@@ -766,6 +746,7 @@
       discountPct: 0,
       proValidityDays: 90,
       firebaseUrl: DEFAULT_FIREBASE_URL,
+      firebaseApiKey: "",
       razorpayKey: "",
       geminiKey: "",
       coupons: [{ code: "NORCET50", discountPct: 50 }],
@@ -843,7 +824,7 @@
     let activeCoupon = null;
     let selectedSubjectFilter = "ALL";
     let isStudentRegisterMode = false;
-    let pendingStudentOtp = "";
+    let pendingVerifyIdToken = "";
 
     // CBT Runtime Variables
     let activeCbtTest = null;
@@ -984,17 +965,30 @@
 
     function toggleStudentRegister() {
       isStudentRegisterMode = !isStudentRegisterMode;
-      pendingStudentOtp = "";
+      pendingVerifyIdToken = "";
       document.getElementById("stuRegExtraFields").classList.toggle("hidden", !isStudentRegisterMode);
       document.getElementById("stuOtpBox").classList.add("hidden");
-      document.getElementById("stuAuthModeTitle").textContent = isStudentRegisterMode ? "📩 New Student Email Verification" : "Student Login";
-      document.getElementById("toggleStuRegBtn").textContent = isStudentRegisterMode ? "Already Registered? Login" : "New Student? Verify Email →";
-      document.getElementById("stuAuthSubmitBtn").textContent = isStudentRegisterMode ? "Send Verification OTP →" : "Login to Student App →";
+      document.getElementById("stuAuthModeTitle").textContent = isStudentRegisterMode ? "📩 Real Gmail Verification" : "Student Login";
+      document.getElementById("toggleStuRegBtn").textContent = isStudentRegisterMode ? "Already Verified? Login" : "New Student? Verify Email →";
+      document.getElementById("stuAuthSubmitBtn").textContent = isStudentRegisterMode ? "Send Verification Link to Gmail →" : "Login to Student App →";
     }
 
     function isValidTrustedEmail(email) {
       const pattern = /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|yahoo\.in|outlook\.com|hotmail\.com|icloud\.com|rediffmail\.com|[a-zA-Z0-9.-]+\.(edu|ac\.in|org|gov\.in))$/i;
       return pattern.test(email);
+    }
+
+    async function resendFirebaseVerificationEmail() {
+      const fbKey = (appState.firebaseApiKey || "").trim();
+      if (!fbKey || !pendingVerifyIdToken) return;
+      try {
+        await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${fbKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ requestType: "VERIFY_EMAIL", idToken: pendingVerifyIdToken })
+        });
+        showToast("Verification email re-sent! Check Inbox & Spam folder.");
+      } catch (e) {}
     }
 
     async function handleStudentAuth(e) {
@@ -1006,146 +1000,215 @@
       const submitBtn = document.getElementById("stuAuthSubmitBtn");
       const baseUrl = getFirebaseBaseUrl();
       const userKey = emailToKey(email);
+      const fbApiKey = (appState.firebaseApiKey || "").trim();
 
       if (!isValidTrustedEmail(email)) {
         showToast("Please enter a valid Gmail, Yahoo, Outlook, or Institutional Email!");
         return;
       }
-
       if (pass.length < 6) {
         showToast("Password must be at least 6 characters!");
         return;
       }
+      if (!fbApiKey) {
+        showToast("Admin Setup Required: Add Firebase Web API Key in Admin Settings for real Gmail verification!");
+        return;
+      }
 
-      // MODE 1: NEW STUDENT REGISTRATION WITH OTP
+      submitBtn.disabled = true;
+
+      // MODE 1: REAL FIREBASE EMAIL VERIFICATION (NO DUMMY CODE)
       if (isStudentRegisterMode) {
-        if (!pendingStudentOtp) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = "⏳ Checking Email...";
+        if (!pendingVerifyIdToken) {
+          submitBtn.textContent = "⏳ Sending Real Verification Email...";
           try {
-            const checkRes = await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`);
-            const existing = await checkRes.json();
-            if (existing && existing.blocked) {
-              showToast("This email is blocked by Admin!");
+            const signUpRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${fbApiKey}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, password: pass, returnSecureToken: true })
+            });
+            const signUpData = await signUpRes.json();
+            if (!signUpRes.ok) {
+              const errMsg = signUpData?.error?.message || "Signup failed";
+              if (errMsg === "EMAIL_EXISTS") {
+                // Account already exists in Firebase Auth: sign in & resend verification email!
+                const retrySignIn = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${fbApiKey}`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email, password: pass, returnSecureToken: true })
+                });
+                const retryData = await retrySignIn.json();
+                if (!retrySignIn.ok) {
+                  showToast("Email already registered! Enter your correct password to verify or login.");
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = "Send Verification Link to Gmail →";
+                  return;
+                }
+                pendingVerifyIdToken = retryData.idToken;
+                await resendFirebaseVerificationEmail();
+                document.getElementById("stuOtpBox").classList.remove("hidden");
+                document.getElementById("stuOtpHint").textContent = `📩 Account found! Fresh verification link sent to ${email}. Click the link in your Gmail Inbox, then tap below:`;
+                submitBtn.disabled = false;
+                submitBtn.textContent = "I Have Verified My Email — Enter App ✓";
+                return;
+              }
+              showToast(`Error: ${errMsg}`);
               submitBtn.disabled = false;
-              submitBtn.textContent = "Send Verification OTP →";
+              submitBtn.textContent = "Send Verification Link to Gmail →";
               return;
             }
-            if (existing && existing.verified) {
-              showToast("Email already registered! Please switch to Login.");
-              submitBtn.disabled = false;
-              submitBtn.textContent = "Send Verification OTP →";
-              return;
-            }
-          } catch (err) {}
 
-          pendingStudentOtp = String(Math.floor(100000 + Math.random() * 900000));
-          document.getElementById("stuOtpBox").classList.remove("hidden");
-          document.getElementById("stuOtpHint").textContent = `Verification OTP for ${email}: ${pendingStudentOtp}`;
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Verify OTP & Create Account ✓";
-          showToast(`OTP Generated: ${pendingStudentOtp}`);
-          return;
+            pendingVerifyIdToken = signUpData.idToken;
+            await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${fbApiKey}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ requestType: "VERIFY_EMAIL", idToken: pendingVerifyIdToken })
+            });
+
+            // Save pending student profile in Firebase RTDB
+            await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                role: "student",
+                name,
+                email,
+                targetExam,
+                verified: false,
+                blocked: false,
+                joinedAt: new Date().toLocaleDateString("en-IN")
+              })
+            });
+
+            document.getElementById("stuOtpBox").classList.remove("hidden");
+            document.getElementById("stuOtpHint").textContent = `📩 Real verification email sent to ${email}! Open your Gmail Inbox (or Spam), click the link, then tap below:`;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "I Have Verified My Email — Enter App ✓";
+            showToast("Verification email sent to your Gmail!");
+            return;
+          } catch (err) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send Verification Link to Gmail →";
+            showToast("Network error while sending email!");
+            return;
+          }
         }
 
-        if (document.getElementById("stuOtpInput").value.trim() !== pendingStudentOtp) {
-          showToast("Invalid 6-digit OTP!");
-          return;
-        }
-
-        const newStudent = {
-          role: "student",
-          name,
-          email,
-          passHash: btoa(pass),
-          targetExam,
-          verified: true,
-          registeredViaOtp: true,
-          blocked: false,
-          joinedAt: new Date().toLocaleDateString("en-IN")
-        };
-
+        // Step 2: Check with Google Firebase if student actually clicked the Gmail link
+        submitBtn.textContent = "⏳ Checking Gmail Verification Status...";
         try {
-          await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, {
-            method: "PUT",
+          const lookupRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${fbApiKey}`, {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(newStudent)
+            body: JSON.stringify({ idToken: pendingVerifyIdToken })
+          });
+          const lookupData = await lookupRes.json();
+          const userObj = lookupData?.users?.[0];
+          if (!userObj || !userObj.emailVerified) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "I Have Verified My Email — Enter App ✓";
+            showToast("Not verified yet! Please open your Gmail and click the verification link first.");
+            return;
+          }
+
+          // Mark verified in RTDB
+          await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ verified: true, registeredViaOtp: true })
+          });
+
+          currentUser = { role: "student", name, email, targetExam, verified: true };
+          localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
+          pendingVerifyIdToken = "";
+          submitBtn.disabled = false;
+          enterAppShell();
+          pullStateFromFirebase();
+          showToast("Gmail Verified Successfully! Welcome to AIIMSWALLAH!");
+          return;
+        } catch (err) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "I Have Verified My Email — Enter App ✓";
+          showToast("Could not verify status. Try again.");
+          return;
+        }
+      }
+
+      // MODE 2: EXISTING STUDENT REAL FIREBASE LOGIN
+      submitBtn.textContent = "⏳ Verifying Gmail & Password...";
+      try {
+        const signInRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${fbApiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password: pass, returnSecureToken: true })
+        });
+        const signInData = await signInRes.json();
+        if (!signInRes.ok) {
+          const code = signInData?.error?.message || "";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Login to Student App →";
+          if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS") {
+            showToast("Incorrect Email or Password! Or click 'New Student? Verify Email →' if not registered.");
+          } else {
+            showToast("Account not registered! Click 'New Student? Verify Email →' first.");
+          }
+          return;
+        }
+
+        // Check emailVerified flag from Google Firebase
+        const lookupRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${fbApiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken: signInData.idToken })
+        });
+        const lookupData = await lookupRes.json();
+        const userObj = lookupData?.users?.[0];
+
+        if (!userObj || !userObj.emailVerified) {
+          pendingVerifyIdToken = signInData.idToken;
+          await resendFirebaseVerificationEmail();
+          document.getElementById("stuOtpBox").classList.remove("hidden");
+          document.getElementById("stuOtpHint").textContent = `⚠️ Your Gmail (${email}) is not verified yet! We just sent a verification link—click it in Gmail, then login again.`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Login to Student App →";
+          return;
+        }
+
+        let studentProfile = { name, targetExam: "AIIMS NORCET-10" };
+        try {
+          const profRes = await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`);
+          const profData = await profRes.json();
+          if (profData && profData.blocked) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Login to Student App →";
+            showToast("Your account was removed by Admin Faculty.");
+            return;
+          }
+          if (profData) studentProfile = profData;
+          await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ verified: true, registeredViaOtp: true })
           });
         } catch (err) {}
 
-        const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
-        localStudents[userKey] = newStudent;
-        localStorage.setItem("aiimswallah_local_students", JSON.stringify(localStudents));
-
-        currentUser = { role: "student", name: newStudent.name, email: newStudent.email, targetExam: newStudent.targetExam, verified: true };
+        currentUser = {
+          role: "student",
+          name: studentProfile.name || name,
+          email,
+          targetExam: studentProfile.targetExam || "AIIMS NORCET-10",
+          verified: true
+        };
         localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
-        pendingStudentOtp = "";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Login to Student App →";
         enterAppShell();
         pullStateFromFirebase();
-        showToast("Email Verified & Account Created!");
-        return;
-      }
-
-      // MODE 2: EXISTING STUDENT LOGIN (STRICT REGISTERED CHECK)
-      submitBtn.disabled = true;
-      submitBtn.textContent = "⏳ Verifying Account...";
-      let studentRecord = null;
-
-      try {
-        const res = await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`);
-        if (res.ok) {
-          studentRecord = await res.json();
-        }
-      } catch (err) {}
-
-      if (!studentRecord) {
-        const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
-        studentRecord = localStudents[userKey] || null;
-      }
-
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Login to Student App →";
-
-      if (!studentRecord || !studentRecord.verified || !studentRecord.registeredViaOtp) {
-        showToast("Account not registered! Click 'New Student? Verify Email →' first.");
-        return;
-      }
-
-      if (studentRecord.blocked) {
-        showToast("Your account was removed by Admin Faculty.");
-        return;
-      }
-
-      if (studentRecord.passHash && studentRecord.passHash !== btoa(pass)) {
-        showToast("Incorrect password! Please try again.");
-        return;
-      }
-
-      currentUser = {
-        role: "student",
-        name: studentRecord.name,
-        email: studentRecord.email,
-        targetExam: studentRecord.targetExam || "AIIMS NORCET-10",
-        verified: true
-      };
-      localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
-      enterAppShell();
-      pullStateFromFirebase();
-      showToast(`Welcome back, ${currentUser.name}!`);
-    }
-
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById("admEmailInput").value.trim().toLowerCase();
-      const pass = document.getElementById("admPassInput").value.trim();
-      if (email === ADMIN_CREDENTIALS.email && pass === ADMIN_CREDENTIALS.pass) {
-        currentUser = { role: "admin", name: "Admin Faculty", email };
-        localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
-        enterAppShell();
-        pullStateFromFirebase();
-        showToast("Admin CMS Unlocked!");
-      } else {
-        showToast("Invalid Admin Credentials!");
+        showToast(`Welcome back, ${currentUser.name}!`);
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Login to Student App →";
+        showToast("Login failed. Check your internet connection.");
       }
     }
 
@@ -1592,6 +1655,7 @@
     function handleSaveAdminSettings(e) {
       e.preventDefault();
       appState.firebaseUrl = document.getElementById("setFirebaseUrl").value.trim() || DEFAULT_FIREBASE_URL;
+      appState.firebaseApiKey = document.getElementById("setFirebaseApiKey").value.trim();
       appState.razorpayKey = document.getElementById("setRazorpayKey").value.trim();
       appState.geminiKey = document.getElementById("setGeminiKey").value.trim();
       appState.proPrice = Number(document.getElementById("setProPrice").value || 299);
@@ -2436,6 +2500,7 @@
 
       // Populate Admin Settings Inputs
       document.getElementById("setFirebaseUrl").value = appState.firebaseUrl || DEFAULT_FIREBASE_URL;
+      document.getElementById("setFirebaseApiKey").value = appState.firebaseApiKey || "";
       document.getElementById("setRazorpayKey").value = appState.razorpayKey || "";
       document.getElementById("setGeminiKey").value = appState.geminiKey || "";
       document.getElementById("setProPrice").value = appState.proPrice || 299;
