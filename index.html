@@ -5,6 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AIIMSWALLAH • AIIMS NORCET & Nursing Officer Academy</title>
   <meta name="theme-color" content="#0b1736" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AIIMSWALLAH" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="shortcut icon" href="/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-512.png" />
+  <script>
+    // Ensure iPhone Safari always receives a pure PNG apple-touch-icon even if uploaded image is JPG/WebP
+    window.addEventListener("DOMContentLoaded", function () {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#0b1736";
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const pngUrl = canvas.toDataURL("image/png");
+          document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]').forEach(el => {
+            el.href = pngUrl;
+          });
+        } catch (e) {}
+      };
+      img.src = "/icon-512.png";
+    });
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -38,16 +68,20 @@
     </div>
   </div>
 
-  <!-- 1. AUTH GATEWAY (STRICT STUDENT EMAIL OTP + ADMIN LOGIN) -->
+  <!-- ======================================================================= -->
+  <!-- 1. AUTH GATEWAY (STUDENT EMAIL OTP + SECRET ADMIN LOGIN)                -->
+  <!-- ======================================================================= -->
   <section id="authGateway" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-teal-950">
     <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-2">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0b1736] via-[#13295c] to-[#0a142e] border border-amber-400/50 shadow-xl flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.28),transparent_65%)]"></div>
           <svg class="w-10 h-10 relative z-10" viewBox="0 0 64 64" fill="none">
             <rect x="28" y="6" width="8" height="18" rx="2" fill="#fbbf24"/>
             <rect x="23" y="11" width="18" height="8" rx="2" fill="#f59e0b"/>
             <path d="M14 50L25 26L33 44L41 28L51 50" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M18 39C28 45 40 39 50 24" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+            <path d="M44 23H51V30" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <h1 class="text-2xl font-black tracking-tight text-slate-900">
@@ -56,6 +90,7 @@
         <p class="text-xs font-semibold text-slate-500">AIIMS NORCET, RRB, ESIC & Nursing Officer Academy</p>
       </div>
 
+      <!-- Role Toggle -->
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-extrabold">
         <button id="btnRoleStudent" type="button" onclick="switchAuthRole('student')" class="py-2.5 rounded-xl bg-white text-slate-900 shadow-xs transition">
           🎓 Student Portal
@@ -65,6 +100,7 @@
         </button>
       </div>
 
+      <!-- Student Login / Live OTP Register -->
       <form id="studentAuthForm" onsubmit="handleStudentAuth(event)" class="space-y-3">
         <div class="flex items-center justify-between">
           <span id="stuAuthModeTitle" class="text-xs font-extrabold text-slate-800">Student Login</span>
@@ -96,6 +132,7 @@
         </button>
       </form>
 
+      <!-- Admin Login Form -->
       <form id="adminAuthForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-3">
         <p class="text-xs font-bold text-slate-600">Authorized Nursing Faculty / Owner Login</p>
         <input id="admEmailInput" type="email" required placeholder="Admin Email ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
@@ -107,12 +144,15 @@
     </div>
   </section>
 
-  <!-- 2. MAIN APP SHELL -->
+  <!-- ======================================================================= -->
+  <!-- 2. MAIN APP SHELL (HEADER + STUDENT VIEW + ADMIN CMS VIEW)              -->
+  <!-- ======================================================================= -->
   <div id="mainAppShell" class="hidden min-h-screen flex flex-col">
+    <!-- Sticky Top Header -->
     <header class="sticky top-0 z-40 bg-[#0b1736] text-white border-b border-slate-800 shadow-lg">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0b1736] via-[#173373] to-[#091229] border border-amber-400/60 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0b1736] via-[#173373] to-[#091229] border border-amber-400/60 flex items-center justify-center shrink-0 shadow-inner">
             <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
               <rect x="28" y="6" width="8" height="18" rx="2" fill="#fbbf24"/>
               <rect x="23" y="11" width="18" height="8" rx="2" fill="#f59e0b"/>
@@ -125,7 +165,7 @@
               <h1 class="font-black text-sm sm:text-base tracking-tight leading-none">
                 <span class="text-amber-400">AIIMS</span><span class="text-cyan-300">WALLAH</span>
               </h1>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">☁️ Synced</span>
+              <span id="cloudSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">☁️ Synced</span>
             </div>
             <p id="headerUserSubtitle" class="text-[11px] text-slate-300 truncate mt-0.5">Student Dashboard</p>
           </div>
@@ -142,13 +182,17 @@
       </div>
     </header>
 
-    <!-- STUDENT DASHBOARD VIEW -->
+    <!-- ===================================================================== -->
+    <!-- A. STUDENT DASHBOARD VIEW                                             -->
+    <!-- ===================================================================== -->
     <main id="studentPortalView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+      <!-- Live Exam Ticker -->
       <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 text-xs font-bold text-amber-950">
         <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">LIVE</span>
         <p id="liveTickerText" class="truncate">AIIMS NORCET-10 Special Mock Series & Rapid Revision PDFs Live Now!</p>
       </div>
 
+      <!-- Student Navigation Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <button onclick="switchStudentTab('home')" id="stabBtn-home" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-xs">🏠 Home & Pro Pass</button>
         <button onclick="switchStudentTab('tests')" id="stabBtn-tests" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">📝 CBT Mock Tests</button>
@@ -158,8 +202,9 @@
         <button onclick="switchStudentTab('ai')" id="stabBtn-ai" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">✨ AI Tutor & Tools</button>
       </div>
 
-      <!-- HOME & PRO PASS -->
+      <!-- TAB: HOME & PRO PASS -->
       <section id="stab-home" class="space-y-5">
+        <!-- Live Target Exam Countdown Banner -->
         <div class="bg-slate-900 text-white rounded-3xl p-4 sm:p-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">⏳ Live Exam Countdown</span>
@@ -168,10 +213,11 @@
           <div id="examCountdownBoxes" class="flex items-center gap-2 text-center"></div>
         </div>
 
+        <!-- Pro Pass Hero Card -->
         <div class="bg-gradient-to-br from-[#0b1736] via-indigo-950 to-teal-950 rounded-3xl p-5 sm:p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">AIIMSWALLAH PRO PASS</span>
-            <h2 class="text-xl sm:text-2xl font-black">Crack AIIMS NORCET in First Attempt 🎯</h2>
+            <h2 id="heroWelcomeHeading" class="text-xl sm:text-2xl font-black">Crack AIIMS NORCET in First Attempt 🎯</h2>
             <p class="text-xs text-slate-300 max-w-lg">Unlock all Paid CBT Mock Tests, Section-Locked Prelims Simulator, All-India Rank Leaderboard, and 24/7 AI Clinical Doubt Solver.</p>
           </div>
           <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center shrink-0 space-y-2">
@@ -186,6 +232,7 @@
           </div>
         </div>
 
+        <!-- Promo / Coupon Code Redeem Box -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p class="font-extrabold text-xs text-slate-900">🎟️ Have a Promo / Scholarship Coupon Code?</p>
@@ -197,8 +244,10 @@
           </div>
         </div>
 
+        <!-- Daily Free NORCET Question of the Day (QOTD) -->
         <div id="homeQotdCard" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3"></div>
 
+        <!-- Smart Wrong-Questions Re-Attempt Vault (Mistake Notebook) -->
         <div class="bg-gradient-to-r from-rose-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <span class="text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/30 px-2.5 py-0.5 rounded-full">🔁 Toppers Revision Secret</span>
@@ -211,17 +260,18 @@
         </div>
       </section>
 
-      <!-- CBT MOCK TESTS -->
+      <!-- TAB: CBT MOCK TESTS (SUBJECT-WISE FOLDERS) -->
       <section id="stab-tests" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 class="font-black text-base text-slate-900">📝 CBT Mock Test Series</h3>
           <span class="text-xs font-bold text-slate-500">+1.0 Correct • -0.33 Negative Marking</span>
         </div>
+        <!-- Subject Filter Pills -->
         <div id="studentSubjectFilterBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="studentTestGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- FLIP FLASHCARDS -->
+      <!-- TAB: FLIP FLASHCARDS -->
       <section id="stab-flashcards" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="font-black text-base text-slate-900">🃏 High-Yield Nursing Flip Flashcards</h3>
@@ -230,20 +280,21 @@
         <div id="studentFlashcardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- PDF NOTES & VIDEO CLASSES -->
+      <!-- TAB: PDF NOTES & VIDEO CLASSES -->
       <section id="stab-resources" class="hidden space-y-4">
         <h3 class="font-black text-base text-slate-900">📚 Rapid Revision PDF Notes & Video Lectures</h3>
         <div id="studentResourceGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
       </section>
 
-      <!-- MY RANKS & RESULTS -->
+      <!-- TAB: MY RANKS & RESULTS -->
       <section id="stab-results" class="hidden space-y-4">
         <h3 class="font-black text-base text-slate-900">🏆 My Exam Attempts, Percentiles & All-India Ranks</h3>
         <div id="studentResultsList" class="space-y-3"></div>
       </section>
 
-      <!-- AI TUTOR & CLINICAL CALCULATORS -->
+      <!-- TAB: AI TUTOR & CLINICAL CALCULATORS -->
       <section id="stab-ai" class="hidden max-w-3xl mx-auto space-y-5">
+        <!-- Built-in Nursing Clinical Calculators & ABG Interpreter -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -257,20 +308,39 @@
             </div>
           </div>
 
+          <!-- Tool 1: Live ABG Interpreter -->
           <div id="clinToolAbg" class="space-y-3 text-xs">
             <div class="grid grid-cols-3 gap-2.5">
-              <div><label class="font-bold text-slate-600 block mb-1">pH (7.35–7.45)</label><input id="abgPh" type="number" step="0.01" value="7.28" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">PaCO₂ (35–45)</label><input id="abgPaco2" type="number" step="0.1" value="52" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">HCO₃⁻ (22–26)</label><input id="abgHco3" type="number" step="0.1" value="24" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">pH (7.35–7.45)</label>
+                <input id="abgPh" type="number" step="0.01" value="7.28" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">PaCO₂ (35–45)</label>
+                <input id="abgPaco2" type="number" step="0.1" value="52" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">HCO₃⁻ (22–26)</label>
+                <input id="abgHco3" type="number" step="0.1" value="24" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
             </div>
             <button type="button" onclick="interpretAbgValues()" class="px-4 py-2 rounded-xl bg-teal-700 text-white font-extrabold">Interpret ABG Now →</button>
-            <div id="abgOutputBox" class="p-3 rounded-2xl bg-teal-50 border border-teal-200 font-bold text-teal-950">🩺 Result: Uncompensated Respiratory Acidosis (pH &lt; 7.35, PaCO₂ &gt; 45, normal HCO₃⁻)</div>
+            <div id="abgOutputBox" class="p-3 rounded-2xl bg-teal-50 border border-teal-200 font-bold text-teal-950">
+              🩺 Result: Uncompensated Respiratory Acidosis (pH &lt; 7.35, PaCO₂ &gt; 45, normal HCO₃⁻)
+            </div>
           </div>
 
+          <!-- Tool 2: IV Drip Rate Calculator -->
           <div id="clinToolIv" class="hidden space-y-3 text-xs">
             <div class="grid grid-cols-3 gap-2.5">
-              <div><label class="font-bold text-slate-600 block mb-1">Volume (mL)</label><input id="ivVol" type="number" value="1000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">Time (Hours)</label><input id="ivHrs" type="number" step="0.5" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Volume (mL)</label>
+                <input id="ivVol" type="number" value="1000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Time (Hours)</label>
+                <input id="ivHrs" type="number" step="0.5" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
               <div>
                 <label class="font-bold text-slate-600 block mb-1">Drop Factor</label>
                 <select id="ivFactor" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
@@ -281,19 +351,31 @@
               </div>
             </div>
             <button type="button" onclick="calculateIvDrip()" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-extrabold">Calculate Flow Rate →</button>
-            <div id="ivOutputBox" class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-indigo-950">💧 Flow Rate: 31 drops/min (125 mL/hr)</div>
+            <div id="ivOutputBox" class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-indigo-950">
+              💧 Flow Rate: 31 drops/min (125 mL/hr)
+            </div>
           </div>
 
+          <!-- Tool 3: Parkland Burn Resuscitation -->
           <div id="clinToolBurn" class="hidden space-y-3 text-xs">
             <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="font-bold text-slate-600 block mb-1">Patient Weight (kg)</label><input id="burnWt" type="number" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">Total Burn Area (% TBSA)</label><input id="burnTbsa" type="number" max="100" value="36" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Patient Weight (kg)</label>
+                <input id="burnWt" type="number" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Total Burn Area (% TBSA)</label>
+                <input id="burnTbsa" type="number" max="100" value="36" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
             </div>
             <button type="button" onclick="calculateParklandBurn()" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-extrabold">Calculate RL Fluid →</button>
-            <div id="burnOutputBox" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 font-bold text-amber-950">🔥 Total 24-Hr Ringer Lactate: 8,640 mL</div>
+            <div id="burnOutputBox" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 font-bold text-amber-950">
+              🔥 Total 24-Hr Ringer Lactate: 8,640 mL (First 8 hrs: 4,320 mL @ 540 mL/hr • Next 16 hrs: 4,320 mL @ 270 mL/hr)
+            </div>
           </div>
         </div>
 
+        <!-- 24/7 AI Nursing Doubt Solver -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div>
             <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">✨ Gemini AI Clinical Educator</span>
@@ -301,23 +383,31 @@
           </div>
           <form onsubmit="handleStudentAiDoubt(event)" class="space-y-3">
             <textarea id="stuDoubtInput" rows="3" required placeholder="Ask any NORCET clinical scenario, antidote, drug dose, or ECG question..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-xs font-medium"></textarea>
-            <button id="stuDoubtBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">Get Instant AI Explanation →</button>
+            <button id="stuDoubtBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">
+              Get Instant AI Explanation →
+            </button>
           </form>
           <div id="stuDoubtReplyBox" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed"></div>
         </div>
       </section>
     </main>
 
-    <!-- ADMIN CMS CONTROL PANEL VIEW -->
+    <!-- ===================================================================== -->
+    <!-- B. ADMIN CMS CONTROL PANEL VIEW                                       -->
+    <!-- ===================================================================== -->
     <main id="adminPortalView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+      <!-- Admin Top Action Bar -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="font-black text-base text-slate-900">⚙️ AIIMSWALLAH Live Faculty CMS</h2>
           <p class="text-xs text-slate-500">Saare changes Firebase Realtime Cloud par sync hote hain — bina Play Store update ke live!</p>
         </div>
-        <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">Save & Sync Cloud Now ☁️</button>
+        <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">
+          Save & Sync Cloud Now ☁️
+        </button>
       </div>
 
+      <!-- Admin Sub-Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <button onclick="switchAdminTab('tests')" id="atabBtn-tests" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-indigo-900 text-white">📝 Mock Tests & AI Creator</button>
         <button onclick="switchAdminTab('flashcards')" id="atabBtn-flashcards" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🃏 Flashcards</button>
@@ -329,6 +419,7 @@
       <!-- ADMIN TAB 1: MOCK TESTS & AI CREATOR -->
       <section id="atab-tests" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 space-y-4">
+          <!-- 1-Click AI Test Generator -->
           <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white rounded-3xl p-4 space-y-3 shadow-md">
             <h3 class="font-extrabold text-sm">✨ 1-Click AI Test & Question Generator</h3>
             <input id="aiGenTopicInput" type="text" placeholder="Topic (e.g., CPR, Gynaecology, Anatomy)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 text-xs text-white" />
@@ -346,9 +437,12 @@
               </select>
               <input id="aiGenPriceInput" type="number" value="49" disabled placeholder="₹ Price" class="px-2.5 py-2 rounded-xl bg-slate-800/50 border border-indigo-400/30 font-bold" />
             </div>
-            <button id="aiGenBtn" type="button" onclick="handleAiGenerateTest()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">✨ Generate Complete Test & Sync Live</button>
+            <button id="aiGenBtn" type="button" onclick="handleAiGenerateTest()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+              ✨ Generate Complete Test & Sync Live
+            </button>
           </div>
 
+          <!-- Manual Test Form -->
           <form onsubmit="handleSaveAdminTest(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <h3 id="admTestFormHeading" class="font-extrabold text-sm text-slate-900">➕ Create Manual Mock Test</h3>
@@ -356,7 +450,7 @@
             </div>
             <input id="admTestId" type="hidden" />
             <input id="admTestTitle" type="text" required placeholder="Test Title (e.g., AIIMS NORCET Grand Test 01)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-            <input id="admTestSubject" type="text" required value="Full Syllabus (NORCET)" placeholder="Subject Folder" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input id="admTestSubject" type="text" required value="Full Syllabus (NORCET)" placeholder="Subject Folder (e.g., Fundamental of Nursing)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             <div class="grid grid-cols-2 gap-2">
               <select id="admTestAccess" onchange="toggleAdminTestPrice()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
                 <option value="free">Free Test</option>
@@ -376,15 +470,19 @@
               <input id="admTestMarks" type="number" value="100" required placeholder="Marks" class="px-3 py-2 rounded-xl border border-slate-300" />
               <input id="admTestValidity" type="number" value="30" placeholder="Validity Days" class="px-3 py-2 rounded-xl border border-slate-300" />
             </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">Save Test & Add Questions</button>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">
+              Save Test & Add Questions
+            </button>
           </form>
         </div>
+
         <div id="adminTestsList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
-      <!-- ADMIN TAB 2: FLASHCARDS -->
+      <!-- ADMIN TAB 2: FLASHCARDS (MANUAL + AI GENERATOR) -->
       <section id="atab-flashcards" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 space-y-4">
+          <!-- AI Flashcard Generator -->
           <div class="bg-gradient-to-br from-teal-900 to-slate-900 text-white rounded-3xl p-4 space-y-2.5 text-xs">
             <h3 class="font-extrabold text-sm">✨ 1-Click AI Flashcard Generator</h3>
             <input id="aiFcTopicInput" type="text" placeholder="Topic (e.g., Antidotes, Cranial Nerves, Lab Values)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-teal-400/30 text-white" />
@@ -394,9 +492,12 @@
                 <option value="10">10 Cards</option>
                 <option value="15">15 Cards</option>
               </select>
-              <button id="aiFcGenBtn" type="button" onclick="handleAiGenerateFlashcards()" class="flex-1 py-2 rounded-xl bg-amber-400 text-slate-950 font-black">✨ Generate Flashcards</button>
+              <button id="aiFcGenBtn" type="button" onclick="handleAiGenerateFlashcards()" class="flex-1 py-2 rounded-xl bg-amber-400 text-slate-950 font-black">
+                ✨ Generate Flashcards
+              </button>
             </div>
           </div>
+
           <form onsubmit="handleSaveFlashcard(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900">➕ Add Manual Flashcard</h3>
             <input id="fcTopicInput" type="text" required placeholder="Subject / Topic (e.g., Pharmacology)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -413,7 +514,7 @@
         <div class="lg:col-span-5">
           <form onsubmit="handleSaveResource(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900">📚 Add PDF Note or Video Lecture</h3>
-            <input id="resTitleInput" type="text" required placeholder="Title" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input id="resTitleInput" type="text" required placeholder="Title (e.g., Acid-Base & ABG Rapid Chart)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             <div class="grid grid-cols-2 gap-2">
               <select id="resTypeInput" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
                 <option value="PDF Note">📄 PDF Note</option>
@@ -428,8 +529,9 @@
         <div id="adminResourcesList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
-      <!-- ADMIN TAB 4: STUDENTS & REVENUE -->
+      <!-- ADMIN TAB 4: STUDENTS, REPORTED QUESTIONS & REVENUE TRACKER -->
       <section id="atab-students" class="hidden space-y-5">
+        <!-- Revenue Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div class="bg-gradient-to-br from-emerald-600 to-teal-800 text-white rounded-3xl p-4 shadow-xs">
             <span class="text-[10px] font-extrabold uppercase opacity-80">💰 Total Revenue Collected</span>
@@ -444,10 +546,14 @@
             <p id="revTotalStudents" class="text-2xl font-black text-indigo-700 mt-1">0</p>
           </div>
         </div>
+
+        <!-- Recent Purchases Ledger -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
           <h3 class="font-extrabold text-sm text-slate-900">💳 Recent Purchases & Course Unlocks</h3>
           <div id="adminSalesList" class="space-y-2 text-xs"></div>
         </div>
+
+        <!-- Reported Question Alerts -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sm text-slate-900">🚩 Student Reported Questions</h3>
@@ -455,41 +561,72 @@
           </div>
           <div id="adminReportsList" class="space-y-2 text-xs"></div>
         </div>
+
+        <!-- Registered Students & Unverified Removal -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
           <h3 class="font-extrabold text-sm text-slate-900">👥 Registered Students & Unverified User Moderation</h3>
           <div id="adminStudentsList" class="space-y-2 text-xs"></div>
         </div>
       </section>
 
-      <!-- ADMIN TAB 5: SETTINGS & COUPONS -->
+      <!-- ADMIN TAB 5: FIREBASE, RAZORPAY, COUPONS & SETTINGS -->
       <section id="atab-settings" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7">
           <form onsubmit="handleSaveAdminSettings(event)" class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900">☁️ Cloud Sync, Razorpay, Exam Countdown & Pricing</h3>
-            <div><label class="font-bold text-slate-600 block mb-1">Firebase Realtime Database URL</label><input id="setFirebaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">Firebase Realtime Database URL</label>
+              <input id="setFirebaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div><label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label><input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label><input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label>
+                <input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label>
+                <input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
-              <div><label class="font-bold text-slate-600 block mb-1">Pro Price (₹)</label><input id="setProPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">Discount (%)</label><input id="setDiscountPct" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label><input id="setProValidity" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Pro Price (₹)</label>
+                <input id="setProPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Discount (%)</label>
+                <input id="setDiscountPct" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label>
+                <input id="setProValidity" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div><label class="font-bold text-slate-600 block mb-1">Target Exam Name</label><input id="setTargetExamName" type="text" placeholder="AIIMS NORCET-10 Prelims" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">Target Exam Date</label><input id="setTargetExamDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Target Exam Name</label>
+                <input id="setTargetExamName" type="text" placeholder="AIIMS NORCET-11 Prelims" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Target Exam Date</label>
+                <input id="setTargetExamDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
             </div>
-            <div><label class="font-bold text-slate-600 block mb-1">Live Announcement Ticker</label><input id="setTickerInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">Live Announcement Ticker</label>
+              <input id="setTickerInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-indigo-900 text-white font-extrabold">Save Settings & Sync Cloud ☁️</button>
           </form>
         </div>
+
+        <!-- Promo / Coupon Code Generator -->
         <div class="lg:col-span-5 space-y-3">
           <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900">🎟️ Promo & Scholarship Coupon Generator</h3>
             <div class="grid grid-cols-2 gap-2">
               <input id="newCouponCode" type="text" placeholder="Code (e.g. NORCET50)" class="px-3 py-2 rounded-xl border border-slate-300 uppercase font-bold" />
-              <input id="newCouponPct" type="number" min="5" max="100" value="50" placeholder="% Off" class="px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              <input id="newCouponPct" type="number" min="5" max="100" value="50" placeholder="% Off (100 = Free)" class="px-3 py-2 rounded-xl border border-slate-300 font-bold" />
             </div>
             <button type="button" onclick="handleAddCouponCode()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">+ Create Coupon Code</button>
             <div id="adminCouponsList" class="space-y-1.5 pt-2"></div>
@@ -499,12 +636,14 @@
     </main>
   </div>
 
-  <!-- CBT EXAM MODAL -->
+  <!-- ======================================================================= -->
+  <!-- 3. FULL-SCREEN FIXED CBT EXAM MODAL                                     -->
+  <!-- ======================================================================= -->
   <div id="cbtModal" class="fixed inset-0 z-50 hidden bg-slate-50 w-screen h-screen overflow-hidden flex flex-col">
     <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-800">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span id="cbtWatermarkBadge" class="inline-block text-[10px] font-bold bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">Protected NORCET CBT Session</span>
+          <span id="cbtWatermarkBadge" class="inline-block text-[10px] font-bold bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full truncate max-w-full">Protected NORCET CBT Session</span>
           <span id="cbtSectionBadge" class="hidden text-[10px] font-extrabold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 px-2 py-0.5 rounded-full">🔒 Section 1/5 Locked</span>
         </div>
         <h3 id="cbtExamTitle" class="font-extrabold text-sm sm:text-base text-white truncate mt-0.5">CBT Test</h3>
@@ -516,10 +655,16 @@
         <button type="button" onclick="closeCbtModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">Exit</button>
       </div>
     </div>
+
+    <!-- Question Palette -->
     <div id="cbtPaletteRow" class="bg-white border-b border-slate-200 px-4 py-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+
+    <!-- Question Body -->
     <div class="flex-1 overflow-y-auto px-4 py-5 max-w-2xl w-full mx-auto">
       <div id="cbtQuestionCard" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4"></div>
     </div>
+
+    <!-- Bottom Controls -->
     <div class="bg-white border-t border-slate-200 px-4 py-3 shrink-0">
       <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-1.5">
@@ -533,7 +678,7 @@
     </div>
   </div>
 
-  <!-- CBT SUBMIT CONFIRMATION MODAL -->
+  <!-- CBT Submit Confirmation Popup -->
   <div id="cbtConfirmModal" class="fixed inset-0 z-[60] hidden bg-slate-950/75 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 text-xs">
       <h3 class="font-black text-base text-slate-900">📊 Final Exam Submission Summary</h3>
@@ -545,7 +690,9 @@
     </div>
   </div>
 
-  <!-- SCORECARD MODAL -->
+  <!-- ======================================================================= -->
+  <!-- 4. SCORECARD, AIR RANK, LEADERBOARD & AI SOLUTION MODAL                 -->
+  <!-- ======================================================================= -->
   <div id="scorecardModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl max-w-3xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -559,13 +706,17 @@
     </div>
   </div>
 
-  <!-- QUESTION MANAGER MODAL -->
+  <!-- ======================================================================= -->
+  <!-- 5. ADMIN QUESTION MANAGER MODAL (AI + MANUAL + IBQ IMAGE URL)           -->
+  <!-- ======================================================================= -->
   <div id="questionManagerModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-2.5">
         <h3 id="qmHeading" class="font-black text-sm text-slate-900">📋 Manage Test Questions</h3>
         <button type="button" onclick="closeQuestionManager()" class="px-3 py-1 rounded-xl bg-slate-100 font-bold">✕ Done</button>
       </div>
+
+      <!-- AI Append More Questions -->
       <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row gap-2">
         <input id="qmAiTopicInput" type="text" placeholder="Topic to append more AI MCQs..." class="flex-1 px-3 py-2 rounded-xl border border-indigo-300 bg-white" />
         <select id="qmAiCountSelect" class="px-2.5 py-2 rounded-xl border border-indigo-300 bg-white font-bold">
@@ -575,6 +726,8 @@
         </select>
         <button id="qmAiAppendBtn" type="button" onclick="handleAiAppendQuestionsToTest()" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-extrabold">✨ AI Add</button>
       </div>
+
+      <!-- Manual Add Question Form -->
       <form onsubmit="handleAddQuestionToTest(event)" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
         <input id="qmQuestionInput" type="text" required placeholder="Enter Clinical Question..." class="w-full px-3 py-2 rounded-xl border bg-white" />
         <input id="qmImageInput" type="url" placeholder="Optional Clinical Image URL (ECG / Cannula / Instrument)" class="w-full px-3 py-2 rounded-xl border bg-white" />
@@ -595,6 +748,7 @@
         </div>
         <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-extrabold">+ Add Question to Test</button>
       </form>
+
       <div id="qmQuestionsList" class="space-y-2"></div>
     </div>
   </div>
@@ -606,8 +760,8 @@
 
     const DEFAULT_DATA = {
       ticker: "AIIMS NORCET-10 Live CBT Series, Section-Locked Prelims Simulator & AI Doubt Solver Live!",
-      targetExamName: "AIIMS NORCET-10 Prelims",
-      targetExamDate: "2026-09-14",
+      targetExamName: "AIIMS NORCET-11 Prelims",
+      targetExamDate: "2027-04-11",
       proPrice: 299,
       discountPct: 0,
       proValidityDays: 90,
@@ -691,6 +845,7 @@
     let isStudentRegisterMode = false;
     let pendingStudentOtp = "";
 
+    // CBT Runtime Variables
     let activeCbtTest = null;
     let cbtQIndex = 0;
     let cbtAnswers = {};
@@ -708,7 +863,8 @@
       try {
         const raw = localStorage.getItem("aiimswallah_state_v2");
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-        return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
@@ -731,6 +887,7 @@
       window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
     }
 
+    // ---------------- FIREBASE CLOUD SYNC ----------------
     function getFirebaseBaseUrl() {
       return (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/+$/, "");
     }
@@ -743,24 +900,25 @@
       const url = getFirebaseBaseUrl();
       if (!url) return;
       try {
+        const payload = {
+          ticker: appState.ticker,
+          targetExamName: appState.targetExamName,
+          targetExamDate: appState.targetExamDate,
+          proPrice: appState.proPrice,
+          discountPct: appState.discountPct,
+          proValidityDays: appState.proValidityDays,
+          coupons: appState.coupons || [],
+          tests: appState.tests || [],
+          flashcards: appState.flashcards || [],
+          resources: appState.resources || [],
+          qotd: appState.qotd,
+          sales: appState.sales || [],
+          reports: appState.reports || []
+        };
         await fetch(`${url}/aiimswallah_cms.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ticker: appState.ticker,
-            targetExamName: appState.targetExamName,
-            targetExamDate: appState.targetExamDate,
-            proPrice: appState.proPrice,
-            discountPct: appState.discountPct,
-            proValidityDays: appState.proValidityDays,
-            coupons: appState.coupons || [],
-            tests: appState.tests || [],
-            flashcards: appState.flashcards || [],
-            resources: appState.resources || [],
-            qotd: appState.qotd,
-            sales: appState.sales || [],
-            reports: appState.reports || []
-          })
+          body: JSON.stringify(payload)
         });
       } catch (e) {}
     }
@@ -770,11 +928,29 @@
       if (!url) return;
       try {
         const res = await fetch(`${url}/aiimswallah_cms.json`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data === "object") {
-            appState = { ...appState, ...data };
-            localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          appState = { ...appState, ...data };
+          localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+        }
+        if (currentUser && currentUser.role === "student") {
+          const uRes = await fetch(`${url}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`);
+          if (uRes.ok) {
+            const uData = await uRes.json();
+            if (uData && typeof uData === "object") {
+              unlockedItems = { ...unlockedItems, ...uData };
+              localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
+            }
+          }
+          const sRes = await fetch(`${url}/aiimswallah_students/${emailToKey(currentUser.email)}.json`);
+          if (sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && sData.blocked) {
+              logoutUser();
+              showToast("Your account was removed by Admin.");
+              return;
+            }
           }
         }
         renderAll();
@@ -783,8 +959,9 @@
 
     async function syncUserUnlocksToCloud() {
       if (!currentUser || currentUser.role !== "student") return;
+      const url = getFirebaseBaseUrl();
       try {
-        await fetch(`${getFirebaseBaseUrl()}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`, {
+        await fetch(`${url}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(unlockedItems)
@@ -792,12 +969,17 @@
       } catch (e) {}
     }
 
+    // ---------------- STRICT AUTH & STUDENT REGISTRATION ----------------
     function switchAuthRole(role) {
       const isStu = role === "student";
       document.getElementById("studentAuthForm").classList.toggle("hidden", !isStu);
       document.getElementById("adminAuthForm").classList.toggle("hidden", isStu);
-      document.getElementById("btnRoleStudent").className = isStu ? "py-2.5 rounded-xl bg-white text-slate-900 shadow-xs transition" : "py-2.5 rounded-xl text-slate-500 hover:text-slate-800 transition";
-      document.getElementById("btnRoleAdmin").className = !isStu ? "py-2.5 rounded-xl bg-white text-slate-900 shadow-xs transition" : "py-2.5 rounded-xl text-slate-500 hover:text-slate-800 transition";
+      document.getElementById("btnRoleStudent").className = isStu
+        ? "py-2.5 rounded-xl bg-white text-slate-900 shadow-xs transition"
+        : "py-2.5 rounded-xl text-slate-500 hover:text-slate-800 transition";
+      document.getElementById("btnRoleAdmin").className = !isStu
+        ? "py-2.5 rounded-xl bg-white text-slate-900 shadow-xs transition"
+        : "py-2.5 rounded-xl text-slate-500 hover:text-slate-800 transition";
     }
 
     function toggleStudentRegister() {
@@ -811,7 +993,8 @@
     }
 
     function isValidTrustedEmail(email) {
-      return /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|yahoo\.in|outlook\.com|hotmail\.com|icloud\.com|rediffmail\.com|[a-zA-Z0-9.-]+\.(edu|ac\.in|org|gov\.in))$/i.test(email);
+      const pattern = /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|yahoo\.in|outlook\.com|hotmail\.com|icloud\.com|rediffmail\.com|[a-zA-Z0-9.-]+\.(edu|ac\.in|org|gov\.in))$/i;
+      return pattern.test(email);
     }
 
     async function handleStudentAuth(e) {
@@ -829,28 +1012,72 @@
         return;
       }
 
+      if (pass.length < 6) {
+        showToast("Password must be at least 6 characters!");
+        return;
+      }
+
+      // MODE 1: NEW STUDENT REGISTRATION WITH OTP
       if (isStudentRegisterMode) {
         if (!pendingStudentOtp) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "⏳ Checking Email...";
+          try {
+            const checkRes = await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`);
+            const existing = await checkRes.json();
+            if (existing && existing.blocked) {
+              showToast("This email is blocked by Admin!");
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Send Verification OTP →";
+              return;
+            }
+            if (existing && existing.verified) {
+              showToast("Email already registered! Please switch to Login.");
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Send Verification OTP →";
+              return;
+            }
+          } catch (err) {}
+
           pendingStudentOtp = String(Math.floor(100000 + Math.random() * 900000));
           document.getElementById("stuOtpBox").classList.remove("hidden");
           document.getElementById("stuOtpHint").textContent = `Verification OTP for ${email}: ${pendingStudentOtp}`;
+          submitBtn.disabled = false;
           submitBtn.textContent = "Verify OTP & Create Account ✓";
           showToast(`OTP Generated: ${pendingStudentOtp}`);
           return;
         }
+
         if (document.getElementById("stuOtpInput").value.trim() !== pendingStudentOtp) {
           showToast("Invalid 6-digit OTP!");
           return;
         }
-        const newStudent = { role: "student", name, email, passHash: btoa(pass), targetExam, verified: true, registeredViaOtp: true, blocked: false, joinedAt: new Date().toLocaleDateString("en-IN") };
+
+        const newStudent = {
+          role: "student",
+          name,
+          email,
+          passHash: btoa(pass),
+          targetExam,
+          verified: true,
+          registeredViaOtp: true,
+          blocked: false,
+          joinedAt: new Date().toLocaleDateString("en-IN")
+        };
+
         try {
-          await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newStudent) });
+          await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newStudent)
+          });
         } catch (err) {}
+
         const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
         localStudents[userKey] = newStudent;
         localStorage.setItem("aiimswallah_local_students", JSON.stringify(localStudents));
 
-        currentUser = { role: "student", name, email, targetExam, verified: true };
+        currentUser = { role: "student", name: newStudent.name, email: newStudent.email, targetExam: newStudent.targetExam, verified: true };
         localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
         pendingStudentOtp = "";
         enterAppShell();
@@ -859,31 +1086,52 @@
         return;
       }
 
+      // MODE 2: EXISTING STUDENT LOGIN (STRICT REGISTERED CHECK)
+      submitBtn.disabled = true;
+      submitBtn.textContent = "⏳ Verifying Account...";
       let studentRecord = null;
+
       try {
         const res = await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`);
-        if (res.ok) studentRecord = await res.json();
+        if (res.ok) {
+          studentRecord = await res.json();
+        }
       } catch (err) {}
+
       if (!studentRecord) {
         const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
         studentRecord = localStudents[userKey] || null;
       }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Login to Student App →";
+
       if (!studentRecord || !studentRecord.verified || !studentRecord.registeredViaOtp) {
         showToast("Account not registered! Click 'New Student? Verify Email →' first.");
         return;
       }
+
       if (studentRecord.blocked) {
         showToast("Your account was removed by Admin Faculty.");
         return;
       }
+
       if (studentRecord.passHash && studentRecord.passHash !== btoa(pass)) {
-        showToast("Incorrect password!");
+        showToast("Incorrect password! Please try again.");
         return;
       }
-      currentUser = { role: "student", name: studentRecord.name, email: studentRecord.email, targetExam: studentRecord.targetExam || "AIIMS NORCET-10", verified: true };
+
+      currentUser = {
+        role: "student",
+        name: studentRecord.name,
+        email: studentRecord.email,
+        targetExam: studentRecord.targetExam || "AIIMS NORCET-10",
+        verified: true
+      };
       localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
       enterAppShell();
       pullStateFromFirebase();
+      showToast(`Welcome back, ${currentUser.name}!`);
     }
 
     function handleAdminLogin(e) {
@@ -908,7 +1156,9 @@
       document.getElementById("switchPortalBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminPortalView").classList.toggle("hidden", !isAdmin);
       document.getElementById("studentPortalView").classList.toggle("hidden", isAdmin);
-      document.getElementById("headerUserSubtitle").textContent = isAdmin ? "Faculty CMS Mode • Live Cloud Sync" : `${currentUser.name} • ${currentUser.targetExam || "AIIMS NORCET"}`;
+      document.getElementById("headerUserSubtitle").textContent = isAdmin
+        ? "Faculty CMS Mode • Live Cloud Sync"
+        : `${currentUser.name} • ${currentUser.targetExam || "AIIMS NORCET"}`;
       renderAll();
     }
 
@@ -928,6 +1178,7 @@
       document.getElementById("authGateway").classList.remove("hidden");
     }
 
+    // ---------------- NAVIGATION TABS ----------------
     function switchStudentTab(tab) {
       ["home", "tests", "flashcards", "resources", "results", "ai"].forEach(t => {
         document.getElementById("stab-" + t).classList.toggle("hidden", t !== tab);
@@ -954,6 +1205,7 @@
       if (tab === "students") loadAdminStudentsAndSales();
     }
 
+    // ---------------- PAYMENTS, COUPONS & UNLOCKS ----------------
     function isItemUnlocked(itemId) {
       if (currentUser?.role === "admin") return true;
       const now = Date.now();
@@ -971,29 +1223,57 @@
 
     function applyStudentCoupon() {
       const code = document.getElementById("studentCouponInput").value.trim().toUpperCase();
+      if (!code) return;
       const found = (appState.coupons || []).find(c => c.code.toUpperCase() === code);
-      if (!found) { showToast("Invalid coupon code!"); return; }
+      if (!found) {
+        showToast("Invalid or expired coupon code!");
+        return;
+      }
       activeCoupon = found;
-      document.getElementById("activeCouponStatusText").textContent = `✅ Coupon ${found.code} applied! (${found.discountPct}% OFF)`;
+      document.getElementById("activeCouponStatusText").textContent = `✅ Coupon ${found.code} applied! (${found.discountPct}% OFF active)`;
       renderAll();
-      showToast(`Coupon ${found.code} applied!`);
+      showToast(`Coupon ${found.code} (${found.discountPct}% OFF) applied!`);
     }
 
     function buyProPass() {
-      triggerCheckout("pro_pass", "AIIMSWALLAH All-Access Pro Pass", getDiscountedAmount(Number(appState.proPrice || 299)), Number(appState.proValidityDays || 90));
+      const finalAmt = getDiscountedAmount(Number(appState.proPrice || 299));
+      triggerCheckout("pro_pass", "AIIMSWALLAH All-Access Pro Pass", finalAmt, Number(appState.proValidityDays || 90));
     }
 
     function unlockPaidTest(test) {
-      triggerCheckout(test.id, test.title, getDiscountedAmount(Number(test.price || 49)), Number(test.validityDays || 30));
+      if (!test) return;
+      const finalAmt = getDiscountedAmount(Number(test.price || 49));
+      triggerCheckout(test.id, test.title, finalAmt, Number(test.validityDays || 30));
+    }
+
+    function unlockPaidTestById(testId) {
+      const test = (appState.tests || []).find(t => t.id === testId);
+      if (test) unlockPaidTest(test);
+    }
+
+    function startCbtById(testId) {
+      const test = (appState.tests || []).find(t => t.id === testId);
+      if (test) startCbtTest(test);
     }
 
     function triggerCheckout(itemId, itemTitle, amount, validityDays) {
-      if (amount <= 0) { grantItemAccess(itemId, itemTitle, 0, validityDays); return; }
+      if (amount <= 0) {
+        grantItemAccess(itemId, itemTitle, 0, validityDays);
+        return;
+      }
       if (appState.razorpayKey && window.Razorpay) {
-        new window.Razorpay({
-          key: appState.razorpayKey, amount: amount * 100, currency: "INR", name: "AIIMSWALLAH", description: itemTitle,
-          handler: () => grantItemAccess(itemId, itemTitle, amount, validityDays)
-        }).open();
+        const rzp = new window.Razorpay({
+          key: appState.razorpayKey,
+          amount: amount * 100,
+          currency: "INR",
+          name: "AIIMSWALLAH",
+          description: itemTitle,
+          prefill: { name: currentUser?.name || "", email: currentUser?.email || "" },
+          handler: function () {
+            grantItemAccess(itemId, itemTitle, amount, validityDays);
+          }
+        });
+        rzp.open();
       } else {
         grantItemAccess(itemId, itemTitle, amount, validityDays);
       }
@@ -1003,18 +1283,36 @@
       unlockedItems[itemId] = Date.now() + validityDays * DAY_MS;
       localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
       syncUserUnlocksToCloud();
-      appState.sales = [{ id: "sale_" + Date.now(), studentName: currentUser?.name || "Student", studentEmail: currentUser?.email || "student@aiimswallah.in", itemTitle, amount: amountPaid, date: new Date().toLocaleDateString("en-IN") }, ...(appState.sales || [])];
-      saveAppState(`🎉 Unlocked "${itemTitle}"!`, true);
+
+      appState.sales = [
+        {
+          id: "sale_" + Date.now(),
+          studentName: currentUser?.name || "Student",
+          studentEmail: currentUser?.email || "student@aiimswallah.in",
+          itemTitle,
+          amount: amountPaid,
+          date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+        },
+        ...(appState.sales || [])
+      ];
+      saveAppState(`🎉 Unlocked "${itemTitle}" for ${validityDays} days!`, true);
     }
 
+    // ---------------- ADMIN TEST & QUESTION MANAGEMENT ----------------
     function syncTitleQuestionCount(title, count) {
       const clean = (title || "").replace(/^NORCET AI Special:\s*/i, "").trim();
-      return /\(\d+\s*MCQs?\)/i.test(clean) ? clean.replace(/\(\d+\s*MCQs?\)/i, `(${count} MCQs)`) : `${clean} (${count} MCQs)`;
+      if (/\(\d+\s*MCQs?\)/i.test(clean)) {
+        return clean.replace(/\(\d+\s*MCQs?\)/i, `(${count} MCQs)`);
+      }
+      return `${clean} (${count} MCQs)`;
     }
 
     function toggleAiGenPrice() {
       const isPaid = document.getElementById("aiGenAccessSelect").value === "paid";
-      document.getElementById("aiGenPriceInput").disabled = !isPaid;
+      const inp = document.getElementById("aiGenPriceInput");
+      inp.disabled = !isPaid;
+      inp.classList.toggle("bg-slate-800/50", !isPaid);
+      inp.classList.toggle("bg-slate-800", isPaid);
     }
 
     function toggleAdminTestPrice() {
@@ -1026,24 +1324,69 @@
     }
 
     async function generateNursingMcqsViaAi(topic, count) {
+      if (appState.geminiKey) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${appState.geminiKey}`;
+          const prompt = `Generate ${count} high-yield AIIMS NORCET nursing officer exam MCQs on "${topic}". Return strictly valid JSON array: [{"question":"...","options":["A","B","C","D"],"correct":0,"rationale":"..."}]`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const jsonMatch = raw.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch (e) {}
+      }
       return Array.from({ length: count }, (_, i) => ({
-        question: `[${topic}] Clinical Scenario #${i + 1}: Which nursing intervention is the highest priority?`,
-        options: ["Assess airway patency, SpO2 & vital signs immediately", "Document baseline findings first", "Re-evaluate after 60 minutes", "Delegate assessment to support staff"],
+        question: `[${topic}] Clinical Scenario #${i + 1}: A patient presents with acute clinical deterioration related to ${topic}. Which nursing intervention is the highest priority?`,
+        options: [
+          "Assess airway patency, SpO2, and hemodynamic stability immediately",
+          "Document baseline findings in routine nursing notes first",
+          "Re-evaluate the patient after 60 minutes",
+          "Delegate primary clinical assessment to support staff"
+        ],
         correct: 0,
-        rationale: `In AIIMS NORCET clinical judgment on ${topic}, immediate ABC assessment takes top priority.`
+        rationale: `In AIIMS NORCET clinical judgment on ${topic}, immediate ABC assessment and patient stabilization take top priority.`
       }));
     }
 
     async function handleAiGenerateTest() {
       const topic = document.getElementById("aiGenTopicInput").value.trim();
-      if (!topic) { showToast("Enter Nursing Topic!"); return; }
+      if (!topic) {
+        showToast("Please enter a Nursing Topic first!");
+        return;
+      }
       const subject = document.getElementById("aiGenSubjectInput").value.trim() || topic;
       const count = Number(document.getElementById("aiGenCountSelect").value || 15);
       const access = document.getElementById("aiGenAccessSelect").value;
       const price = access === "paid" ? Number(document.getElementById("aiGenPriceInput").value || 49) : 0;
+
+      const btn = document.getElementById("aiGenBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Generating MCQs...";
+
       const qs = await generateNursingMcqsViaAi(topic, count);
-      appState.tests.unshift({ id: "t_" + Date.now(), title: `AIIMS NORCET: ${topic} (${qs.length} MCQs)`, subject, access, sectionLocked: false, duration: Math.max(10, qs.length), marks: qs.length, price, validityDays: 30, questions: qs });
+      const newTest = {
+        id: "t_" + Date.now(),
+        title: `AIIMS NORCET: ${topic} (${qs.length} MCQs)`,
+        subject,
+        access,
+        sectionLocked: false,
+        duration: Math.max(10, qs.length),
+        marks: qs.length,
+        price,
+        validityDays: 30,
+        questions: qs
+      };
+      appState.tests.unshift(newTest);
       document.getElementById("aiGenTopicInput").value = "";
+      btn.disabled = false;
+      btn.textContent = "✨ Generate Complete Test & Sync Live";
       saveAppState(`Test created with ${qs.length} MCQs!`, true);
     }
 
@@ -1057,19 +1400,23 @@
       const item = {
         id: id || "t_" + Date.now(),
         title: qLen > 0 ? syncTitleQuestionCount(rawTitle, qLen) : rawTitle,
-        subject: document.getElementById("admTestSubject").value.trim() || "Full Syllabus (NORCET)",
+        subject: (document.getElementById("admTestSubject").value || "Full Syllabus (NORCET)").trim(),
         access,
-        sectionLocked: document.getElementById("admTestSectionLock").value === "section_locked",
+        sectionLocked: document.getElementById("admTestSectionLock")?.value === "section_locked",
         duration: Number(document.getElementById("admTestDuration").value),
         marks: Number(document.getElementById("admTestMarks").value),
         price: access === "paid" ? Number(document.getElementById("admTestPrice").value || 49) : 0,
         validityDays: access === "paid" ? Number(document.getElementById("admTestValidity").value || 30) : 365,
         questions: existing ? existing.questions : []
       };
-      if (id) appState.tests = appState.tests.map(t => (t.id === id ? item : t));
-      else appState.tests.unshift(item);
+      if (id) {
+        appState.tests = appState.tests.map(t => (t.id === id ? item : t));
+      } else {
+        appState.tests.unshift(item);
+        managingTestId = item.id;
+      }
       resetAdminTestForm();
-      saveAppState("Test saved!", true);
+      saveAppState("Test saved! Now add questions.", true);
       if (!id) openQuestionManager(item.id);
     }
 
@@ -1080,7 +1427,9 @@
       document.getElementById("admTestTitle").value = t.title;
       document.getElementById("admTestSubject").value = t.subject || "Full Syllabus (NORCET)";
       document.getElementById("admTestAccess").value = t.access;
-      document.getElementById("admTestSectionLock").value = t.sectionLocked ? "section_locked" : "open";
+      if (document.getElementById("admTestSectionLock")) {
+        document.getElementById("admTestSectionLock").value = t.sectionLocked ? "section_locked" : "open";
+      }
       toggleAdminTestPrice();
       document.getElementById("admTestPrice").value = t.price || 49;
       document.getElementById("admTestDuration").value = t.duration;
@@ -1102,23 +1451,33 @@
       saveAppState("Test deleted!", true);
     }
 
+    // Question Manager Modal
     function openQuestionManager(testId) {
       managingTestId = testId;
       document.getElementById("questionManagerModal").classList.remove("hidden");
       renderQuestionManager();
     }
-    function closeQuestionManager() { managingTestId = null; document.getElementById("questionManagerModal").classList.add("hidden"); }
+
+    function closeQuestionManager() {
+      managingTestId = null;
+      document.getElementById("questionManagerModal").classList.add("hidden");
+    }
+
     function renderQuestionManager() {
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test) return;
       document.getElementById("qmHeading").textContent = `📋 ${test.title} (${test.questions.length} MCQs)`;
       document.getElementById("qmQuestionsList").innerHTML = test.questions.map((q, idx) => `
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
-          <div><p class="font-bold text-slate-900">Q${idx + 1}. ${q.question}</p><p class="text-[11px] text-emerald-700 font-semibold">✓ ${q.options[q.correct]}</p></div>
-          <button type="button" onclick="deleteQuestionFromTest(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">Delete</button>
+          <div>
+            <p class="font-bold text-slate-900">Q${idx + 1}. ${q.question}</p>
+            <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ ${q.options[q.correct]}</p>
+          </div>
+          <button type="button" onclick="deleteQuestionFromTest(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0">Delete</button>
         </div>
       `).join("");
     }
+
     function handleAddQuestionToTest(e) {
       e.preventDefault();
       const test = appState.tests.find(t => t.id === managingTestId);
@@ -1126,60 +1485,110 @@
       test.questions.push({
         question: document.getElementById("qmQuestionInput").value.trim(),
         image: document.getElementById("qmImageInput").value.trim(),
-        options: [document.getElementById("qmOpt0").value.trim(), document.getElementById("qmOpt1").value.trim(), document.getElementById("qmOpt2").value.trim(), document.getElementById("qmOpt3").value.trim()],
+        options: [
+          document.getElementById("qmOpt0").value.trim(),
+          document.getElementById("qmOpt1").value.trim(),
+          document.getElementById("qmOpt2").value.trim(),
+          document.getElementById("qmOpt3").value.trim()
+        ],
         correct: Number(document.getElementById("qmCorrectSelect").value),
         rationale: document.getElementById("qmRationaleInput").value.trim() || "Apply ABC clinical priority."
       });
       test.title = syncTitleQuestionCount(test.title, test.questions.length);
+      test.marks = test.questions.length;
       e.target.reset();
       renderQuestionManager();
-      saveAppState("Question added!", true);
+      saveAppState("Question added & title count updated!", true);
     }
+
     async function handleAiAppendQuestionsToTest() {
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test) return;
       const topic = document.getElementById("qmAiTopicInput").value.trim() || test.subject || "Nursing";
       const count = Number(document.getElementById("qmAiCountSelect").value || 5);
+      const btn = document.getElementById("qmAiAppendBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳...";
       const added = await generateNursingMcqsViaAi(topic, count);
       test.questions.push(...added);
       test.title = syncTitleQuestionCount(test.title, test.questions.length);
+      test.marks = test.questions.length;
+      btn.disabled = false;
+      btn.textContent = "✨ AI Add";
       renderQuestionManager();
       saveAppState(`Added ${added.length} AI questions!`, true);
     }
+
     function deleteQuestionFromTest(idx) {
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test) return;
       test.questions.splice(idx, 1);
       test.title = syncTitleQuestionCount(test.title, test.questions.length);
+      test.marks = test.questions.length;
       renderQuestionManager();
       saveAppState("Question removed!", true);
     }
 
+    // ---------------- FLASHCARDS & RESOURCES CRUD ----------------
     function handleSaveFlashcard(e) {
       e.preventDefault();
-      appState.flashcards.unshift({ id: "fc_" + Date.now(), topic: document.getElementById("fcTopicInput").value.trim(), front: document.getElementById("fcFrontInput").value.trim(), back: document.getElementById("fcBackInput").value.trim() });
+      appState.flashcards.unshift({
+        id: "fc_" + Date.now(),
+        topic: document.getElementById("fcTopicInput").value.trim(),
+        front: document.getElementById("fcFrontInput").value.trim(),
+        back: document.getElementById("fcBackInput").value.trim()
+      });
       e.target.reset();
       saveAppState("Flashcard added live!", true);
     }
+
     async function handleAiGenerateFlashcards() {
       const topic = document.getElementById("aiFcTopicInput").value.trim();
-      if (!topic) { showToast("Enter topic!"); return; }
+      if (!topic) {
+        showToast("Enter topic for flashcards!");
+        return;
+      }
       const count = Number(document.getElementById("aiFcCountSelect").value || 5);
-      const cards = Array.from({ length: count }, (_, i) => ({ id: "fc_" + Date.now() + "_" + i, topic, front: `${topic} Pearl #${i + 1}: Key Clinical Rule / Antidote?`, back: `NORCET Rapid Revision Point #${i + 1} for ${topic}.` }));
+      const btn = document.getElementById("aiFcGenBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Generating...";
+      const cards = Array.from({ length: count }, (_, i) => ({
+        id: "fc_" + Date.now() + "_" + i,
+        topic,
+        front: `${topic} High-Yield Pearl #${i + 1}: Key Clinical Rule / Antidote / Normal Range?`,
+        back: `NORCET Rapid Revision Point #${i + 1} for ${topic}: Always verify vital parameters and patient safety protocols.`
+      }));
       appState.flashcards = [...cards, ...(appState.flashcards || [])];
       document.getElementById("aiFcTopicInput").value = "";
-      saveAppState(`${count} Flashcards generated!`, true);
+      btn.disabled = false;
+      btn.textContent = "✨ Generate Flashcards";
+      saveAppState(`${count} AI Flashcards generated!`, true);
     }
-    function deleteFlashcard(id) { appState.flashcards = appState.flashcards.filter(f => f.id !== id); saveAppState("Flashcard deleted!", true); }
+
+    function deleteFlashcard(id) {
+      appState.flashcards = appState.flashcards.filter(f => f.id !== id);
+      saveAppState("Flashcard deleted!", true);
+    }
 
     function handleSaveResource(e) {
       e.preventDefault();
-      appState.resources.unshift({ id: "res_" + Date.now(), title: document.getElementById("resTitleInput").value.trim(), type: document.getElementById("resTypeInput").value, tag: document.getElementById("resTagInput").value.trim(), url: document.getElementById("resUrlInput").value.trim() });
+      appState.resources.unshift({
+        id: "res_" + Date.now(),
+        title: document.getElementById("resTitleInput").value.trim(),
+        type: document.getElementById("resTypeInput").value,
+        tag: document.getElementById("resTagInput").value.trim(),
+        url: document.getElementById("resUrlInput").value.trim()
+      });
       e.target.reset();
-      saveAppState("Resource published!", true);
+      saveAppState("Resource published live!", true);
     }
-    function deleteResource(id) { appState.resources = appState.resources.filter(r => r.id !== id); saveAppState("Resource deleted!", true); }
 
+    function deleteResource(id) {
+      appState.resources = appState.resources.filter(r => r.id !== id);
+      saveAppState("Resource deleted!", true);
+    }
+
+    // ---------------- ADMIN SETTINGS, COUPONS & MODERATION ----------------
     function handleSaveAdminSettings(e) {
       e.preventDefault();
       appState.firebaseUrl = document.getElementById("setFirebaseUrl").value.trim() || DEFAULT_FIREBASE_URL;
@@ -1188,11 +1597,12 @@
       appState.proPrice = Number(document.getElementById("setProPrice").value || 299);
       appState.discountPct = Number(document.getElementById("setDiscountPct").value || 0);
       appState.proValidityDays = Number(document.getElementById("setProValidity").value || 90);
-      appState.targetExamName = document.getElementById("setTargetExamName").value.trim() || "AIIMS NORCET-10 Prelims";
-      appState.targetExamDate = document.getElementById("setTargetExamDate").value || "2026-09-14";
+      appState.targetExamName = document.getElementById("setTargetExamName").value.trim() || "AIIMS NORCET-11 Prelims";
+      appState.targetExamDate = document.getElementById("setTargetExamDate").value || "2027-04-11";
       appState.ticker = document.getElementById("setTickerInput").value.trim() || DEFAULT_DATA.ticker;
-      saveAppState("Settings saved!", true);
+      saveAppState("Settings saved & synced to Cloud!", true);
     }
+
     function handleAddCouponCode() {
       const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
       const pct = Number(document.getElementById("newCouponPct").value || 50);
@@ -1201,163 +1611,854 @@
       document.getElementById("newCouponCode").value = "";
       saveAppState(`Coupon ${code} created!`, true);
     }
-    function deleteCouponCode(code) { appState.coupons = (appState.coupons || []).filter(c => c.code !== code); saveAppState("Coupon deleted!", true); }
+
+    function deleteCouponCode(code) {
+      appState.coupons = (appState.coupons || []).filter(c => c.code !== code);
+      saveAppState("Coupon deleted!", true);
+    }
 
     async function loadAdminStudentsAndSales() {
       const sales = appState.sales || [];
-      document.getElementById("revTotalAmount").textContent = `₹${sales.reduce((s, x) => s + Number(x.amount || 0), 0)}`;
+      const totalRev = sales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+      document.getElementById("revTotalAmount").textContent = `₹${totalRev.toLocaleString("en-IN")}`;
       document.getElementById("revTotalSales").textContent = sales.length;
-      document.getElementById("adminSalesList").innerHTML = sales.length ? sales.map(s => `<div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between"><span><strong>${s.studentName}</strong> — ${s.itemTitle}</span><span class="font-black text-emerald-700">₹${s.amount}</span></div>`).join("") : `<p class="text-slate-500">No paid enrollments yet.</p>`;
+
+      document.getElementById("adminSalesList").innerHTML = sales.length
+        ? sales.map(s => `
+            <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between items-center">
+              <div>
+                <p class="font-bold text-slate-900">${s.studentName} (${s.studentEmail})</p>
+                <p class="text-[11px] text-slate-600">${s.itemTitle} • ${s.date}</p>
+              </div>
+              <span class="font-black text-emerald-700">₹${s.amount}</span>
+            </div>
+          `).join("")
+        : `<p class="text-slate-500">No paid enrollments yet.</p>`;
+
       const reports = appState.reports || [];
-      document.getElementById("adminReportsList").innerHTML = reports.length ? reports.map(r => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><p class="font-bold text-rose-900">${r.testTitle} — Q#${r.qNumber}</p><p>${r.question}</p></div>`).join("") : `<p class="text-slate-500">No reported questions.</p>`;
+      document.getElementById("adminReportsList").innerHTML = reports.length
+        ? reports.map(r => `
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+              <p class="font-bold text-rose-900">${r.testTitle} — Q#${r.qNumber}</p>
+              <p class="text-[11px] text-slate-700">${r.question} (Reported by ${r.by})</p>
+            </div>
+          `).join("")
+        : `<p class="text-slate-500">No reported questions.</p>`;
+
       try {
         const res = await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students.json`);
         const data = await res.json();
         const students = data ? Object.values(data).filter(s => s && !s.blocked) : [];
         document.getElementById("revTotalStudents").textContent = students.length;
-        document.getElementById("adminStudentsList").innerHTML = students.map(st => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><p class="font-bold">${st.name} (${st.email})</p></div><button type="button" onclick="removeStudentAccount('${st.email}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">🗑️ Remove</button></div>`).join("") || `<p class="text-slate-500">No registered students yet.</p>`;
+        document.getElementById("adminStudentsList").innerHTML = students.length
+          ? students.map(st => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-slate-900">${st.name} <span class="text-[10px] px-2 py-0.5 rounded-full ${st.verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${st.verified ? "Verified ✓" : "Unverified"}</span></p>
+                  <p class="text-[11px] text-slate-500">${st.email} • ${st.targetExam || "NORCET"}</p>
+                </div>
+                <button type="button" onclick="removeStudentAccount('${st.email}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">🗑️ Remove</button>
+              </div>
+            `).join("")
+          : `<p class="text-slate-500">No registered students synced yet.</p>`;
       } catch (e) {}
     }
+
     async function removeStudentAccount(email) {
-      await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students/${emailToKey(email)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ blocked: true }) });
-      showToast(`Removed ${email}`);
+      try {
+        await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students/${emailToKey(email)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ blocked: true })
+        });
+        showToast(`User ${email} removed & blocked!`);
+        loadAdminStudentsAndSales();
+      } catch (e) {}
+    }
+
+    function clearReportedIssues() {
+      appState.reports = [];
+      saveAppState("Cleared reported issues!", true);
       loadAdminStudentsAndSales();
     }
-    function clearReportedIssues() { appState.reports = []; saveAppState("Cleared!", true); loadAdminStudentsAndSales(); }
+
+    // ---------------- CBT EXAM ENGINE (SECTION LOCK + MARK REVIEW + CLEAR) ----------------
+    function normalizeTestQuestions(test) {
+      return (test.questions || []).map(q => ({
+        question: q.question || "",
+        image: q.image || "",
+        options: Array.isArray(q.options) && q.options.length === 4 ? q.options : ["Option A", "Option B", "Option C", "Option D"],
+        correct: Number(q.correct || 0),
+        rationale: q.rationale || "Apply ABC nursing priority."
+      }));
+    }
 
     function startCbtTest(test) {
-      if (!test.questions || !test.questions.length) { showToast("No questions in this test!"); return; }
-      activeCbtTest = test;
+      if (!test.questions || !test.questions.length) {
+        showToast("Is test mein abhi questions add nahi hue hain!");
+        return;
+      }
+      activeCbtTest = { ...test, questions: normalizeTestQuestions(test) };
       cbtQIndex = 0;
       cbtAnswers = {};
       cbtMarkedReview = {};
-      const totalQs = test.questions.length;
+      const totalQs = activeCbtTest.questions.length;
       cbtSectionLockedMode = !!test.sectionLocked && totalQs >= 4;
       cbtTotalSections = cbtSectionLockedMode ? Math.min(5, Math.max(2, Math.ceil(totalQs / 5))) : 1;
       cbtSectionSize = Math.ceil(totalQs / cbtTotalSections);
       cbtCurrentSection = 0;
       cbtSecondsLeft = Math.max(1, Number(test.duration || 30)) * 60;
       cbtSectionSecondsLeft = Math.max(30, Math.floor(cbtSecondsLeft / cbtTotalSections));
-      document.getElementById("cbtSectionBadge").classList.toggle("hidden", !cbtSectionLockedMode);
+
+      const secBadge = document.getElementById("cbtSectionBadge");
+      if (secBadge) {
+        secBadge.classList.toggle("hidden", !cbtSectionLockedMode);
+        secBadge.textContent = `🔒 Section 1/${cbtTotalSections} Locked`;
+      }
       document.getElementById("cbtExamTitle").textContent = test.title;
+      document.getElementById("cbtWatermarkBadge").textContent = `${currentUser?.name || "Student"} (${currentUser?.email || "Verified"})`;
       document.getElementById("cbtModal").classList.remove("hidden");
       renderCbtQuestion();
+
       clearInterval(cbtInterval);
       cbtInterval = setInterval(() => {
-        cbtSecondsLeft--;
-        const m = Math.floor(Math.max(0, cbtSecondsLeft) / 60);
-        const s = Math.max(0, cbtSecondsLeft) % 60;
-        document.getElementById("cbtTimerDisplay").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-        if (cbtSecondsLeft <= 0) { clearInterval(cbtInterval); submitCbtExam(); }
+        if (cbtSectionLockedMode) {
+          cbtSectionSecondsLeft--;
+          const m = Math.floor(Math.max(0, cbtSectionSecondsLeft) / 60);
+          const s = Math.max(0, cbtSectionSecondsLeft) % 60;
+          document.getElementById("cbtTimerDisplay").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+          if (cbtSectionSecondsLeft <= 0) {
+            if (cbtCurrentSection < cbtTotalSections - 1) {
+              cbtCurrentSection++;
+              cbtQIndex = cbtCurrentSection * cbtSectionSize;
+              cbtSectionSecondsLeft = Math.max(30, Math.floor((Math.max(1, Number(test.duration || 30)) * 60) / cbtTotalSections));
+              if (secBadge) secBadge.textContent = `🔒 Section ${cbtCurrentSection + 1}/${cbtTotalSections} Locked`;
+              showToast(`Section ${cbtCurrentSection} locked! Moving to Section ${cbtCurrentSection + 1}...`);
+              renderCbtQuestion();
+            } else {
+              clearInterval(cbtInterval);
+              submitCbtExam();
+            }
+          }
+        } else {
+          cbtSecondsLeft--;
+          const m = Math.floor(Math.max(0, cbtSecondsLeft) / 60);
+          const s = Math.max(0, cbtSecondsLeft) % 60;
+          document.getElementById("cbtTimerDisplay").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+          if (cbtSecondsLeft <= 0) {
+            clearInterval(cbtInterval);
+            submitCbtExam();
+          }
+        }
       }, 1000);
     }
+
     function renderCbtQuestion() {
       if (!activeCbtTest) return;
       const qs = activeCbtTest.questions;
+      const secStart = cbtSectionLockedMode ? cbtCurrentSection * cbtSectionSize : 0;
+      const secEnd = cbtSectionLockedMode ? Math.min(qs.length - 1, (cbtCurrentSection + 1) * cbtSectionSize - 1) : qs.length - 1;
+      if (cbtQIndex < secStart) cbtQIndex = secStart;
+      if (cbtQIndex > secEnd) cbtQIndex = secEnd;
+
       const q = qs[cbtQIndex];
-      document.getElementById("cbtPaletteRow").innerHTML = qs.map((_, idx) => `<button type="button" onclick="cbtQIndex=${idx};renderCbtQuestion()" class="w-8 h-8 rounded-xl text-xs font-extrabold shrink-0 ${idx === cbtQIndex ? "bg-indigo-600 text-white" : cbtMarkedReview[idx] ? "bg-purple-600 text-white" : cbtAnswers[idx] !== undefined ? "bg-emerald-500 text-white" : "bg-slate-100"}">${idx + 1}</button>`).join("");
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("cbtPaletteRow").innerHTML = qs.map((_, idx) => {
+        const answered = cbtAnswers[idx] !== undefined;
+        const marked = !!cbtMarkedReview[idx];
+        const active = idx === cbtQIndex;
+        const lockedOtherSec = cbtSectionLockedMode && (idx < secStart || idx > secEnd);
+        return `
+          <button type="button" ${lockedOtherSec ? "disabled" : `onclick="jumpCbtQuestion(${idx})"`} class="w-8 h-8 rounded-xl text-xs font-extrabold transition shrink-0 ${
+            lockedOtherSec
+              ? "bg-slate-200/60 text-slate-400 cursor-not-allowed opacity-50"
+              : active
+                ? "bg-indigo-600 text-white ring-2 ring-indigo-300"
+                : marked
+                  ? "bg-purple-600 text-white"
+                  : answered
+                    ? "bg-emerald-500 text-white"
+                    : "bg-slate-100 text-slate-700"
+          }">${lockedOtherSec ? "🔒" : idx + 1}</button>
+        `;
+      }).join("");
+
       document.getElementById("cbtQuestionCard").innerHTML = `
-        <p class="text-xs font-bold text-slate-500">Question ${cbtQIndex + 1} of ${qs.length}</p>
-        <p class="font-extrabold text-sm sm:text-base text-slate-900">${q.question}</p>
-        <div class="space-y-2">${q.options.map((opt, idx) => `<button type="button" onclick="cbtAnswers[cbtQIndex]=${idx};renderCbtQuestion()" class="w-full text-left p-3.5 rounded-2xl border text-xs font-bold ${cbtAnswers[cbtQIndex] === idx ? "border-indigo-600 bg-indigo-50" : "border-slate-200"}">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}</div>
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>Question ${cbtQIndex + 1} of ${qs.length}</span>
+          <span class="text-emerald-700">+1.0 / -0.33</span>
+        </div>
+        ${q.image ? `<img src="${q.image}" alt="Clinical IBQ" class="w-full max-h-56 object-contain rounded-2xl border border-slate-200 bg-slate-50" />` : ""}
+        <p class="font-extrabold text-sm sm:text-base text-slate-900 leading-relaxed">${q.question}</p>
+        <div class="space-y-2.5">
+          ${q.options.map((opt, idx) => `
+            <button type="button" onclick="selectCbtOption(${idx})" class="w-full text-left p-3.5 rounded-2xl border text-xs sm:text-sm font-bold transition flex items-center gap-3 ${
+              cbtAnswers[cbtQIndex] === idx
+                ? "border-indigo-600 bg-indigo-50 text-indigo-950"
+                : "border-slate-200 hover:border-slate-400 bg-white"
+            }">
+              <span class="w-7 h-7 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
+                cbtAnswers[cbtQIndex] === idx ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"
+              }">${letters[idx]}</span>
+              <span>${opt}</span>
+            </button>
+          `).join("")}
+        </div>
       `;
     }
-    function clearCbtResponse() { delete cbtAnswers[cbtQIndex]; delete cbtMarkedReview[cbtQIndex]; renderCbtQuestion(); }
-    function markReviewAndNext() { cbtMarkedReview[cbtQIndex] = true; navCbtQuestion(1); }
-    function navCbtQuestion(step) { const next = cbtQIndex + step; if (next >= 0 && next < activeCbtTest.questions.length) { cbtQIndex = next; renderCbtQuestion(); } }
-    function closeCbtModal() { clearInterval(cbtInterval); activeCbtTest = null; document.getElementById("cbtModal").classList.add("hidden"); }
-    function openCbtSubmitConfirm() { confirmAndSubmitCbt(); }
-    function confirmAndSubmitCbt() { submitCbtExam(); }
-    function submitCbtExam() {
+
+    function selectCbtOption(idx) {
+      cbtAnswers[cbtQIndex] = idx;
+      renderCbtQuestion();
+    }
+
+    function clearCbtResponse() {
+      delete cbtAnswers[cbtQIndex];
+      delete cbtMarkedReview[cbtQIndex];
+      renderCbtQuestion();
+    }
+
+    function markReviewAndNext() {
+      cbtMarkedReview[cbtQIndex] = true;
+      navCbtQuestion(1);
+      renderCbtQuestion();
+    }
+
+    function navCbtQuestion(step) {
+      if (!activeCbtTest) return;
+      const qs = activeCbtTest.questions;
+      const secStart = cbtSectionLockedMode ? cbtCurrentSection * cbtSectionSize : 0;
+      const secEnd = cbtSectionLockedMode ? Math.min(qs.length - 1, (cbtCurrentSection + 1) * cbtSectionSize - 1) : qs.length - 1;
+      const next = cbtQIndex + step;
+      if (next >= secStart && next <= secEnd) {
+        cbtQIndex = next;
+        renderCbtQuestion();
+      } else if (cbtSectionLockedMode && step > 0 && cbtCurrentSection < cbtTotalSections - 1) {
+        showToast("Is section ke saare questions complete ho gaye! Submit ya agle section ka wait karein.");
+      }
+    }
+
+    function jumpCbtQuestion(idx) {
+      if (!activeCbtTest) return;
+      const secStart = cbtSectionLockedMode ? cbtCurrentSection * cbtSectionSize : 0;
+      const secEnd = cbtSectionLockedMode ? Math.min(activeCbtTest.questions.length - 1, (cbtCurrentSection + 1) * cbtSectionSize - 1) : activeCbtTest.questions.length - 1;
+      if (idx < secStart || idx > secEnd) return;
+      cbtQIndex = idx;
+      renderCbtQuestion();
+    }
+
+    function closeCbtModal() {
+      clearInterval(cbtInterval);
+      activeCbtTest = null;
+      document.getElementById("cbtModal").classList.add("hidden");
+    }
+
+    function openCbtSubmitConfirm() {
+      if (!activeCbtTest) return;
+      const total = activeCbtTest.questions.length;
+      const answered = Object.keys(cbtAnswers).length;
+      const marked = Object.keys(cbtMarkedReview).length;
+      const unanswered = Math.max(0, total - answered);
+      document.getElementById("cbtConfirmStats").innerHTML = `
+        <div class="p-2.5 rounded-2xl bg-emerald-50 text-emerald-900 font-black"><span class="block text-[10px]">ANSWERED</span>${answered}</div>
+        <div class="p-2.5 rounded-2xl bg-purple-50 text-purple-900 font-black"><span class="block text-[10px]">REVIEW</span>${marked}</div>
+        <div class="p-2.5 rounded-2xl bg-slate-100 text-slate-800 font-black"><span class="block text-[10px]">UNANSWERED</span>${unanswered}</div>
+      `;
+      document.getElementById("cbtConfirmModal").classList.remove("hidden");
+    }
+
+    function confirmAndSubmitCbt() {
+      document.getElementById("cbtConfirmModal").classList.add("hidden");
+      submitCbtExam();
+    }
+
+    function detectNursingTopic(qText) {
+      const s = (qText || "").toLowerCase();
+      if (s.includes("ecg") || s.includes("heart") || s.includes("cardiac")) return "Cardiology";
+      if (s.includes("cpr") || s.includes("airway") || s.includes("icu")) return "Critical Care";
+      if (s.includes("antidote") || s.includes("drug") || s.includes("heparin")) return "Pharmacology";
+      if (s.includes("abg") || s.includes("potassium") || s.includes("cannula")) return "Fundamentals";
+      return "Medical-Surgical";
+    }
+
+    async function submitCbtExam() {
       if (!activeCbtTest) return;
       clearInterval(cbtInterval);
       const qs = activeCbtTest.questions;
-      let correct = 0, wrong = 0;
+      const total = qs.length;
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+      const topicStats = {};
+
       const reviewItems = qs.map((q, idx) => {
         const chosen = cbtAnswers[idx];
-        if (chosen !== undefined) { if (chosen === q.correct) correct++; else wrong++; }
-        return { ...q, chosen, status: chosen === undefined ? "unanswered" : chosen === q.correct ? "correct" : "wrong" };
+        const topic = detectNursingTopic(q.question);
+        if (!topicStats[topic]) topicStats[topic] = { total: 0, correct: 0 };
+        topicStats[topic].total++;
+
+        let status = "unanswered";
+        if (chosen === undefined) {
+          unanswered++;
+        } else if (chosen === q.correct) {
+          correct++;
+          topicStats[topic].correct++;
+          status = "correct";
+        } else {
+          wrong++;
+          status = "wrong";
+        }
+        return { ...q, chosen, status, topic };
       });
-      const netScore = Number((correct - wrong * 0.33).toFixed(2));
-      const accuracy = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
-      const rec = { id: "res_" + Date.now(), title: activeCbtTest.title, netScore, total: qs.length, correct, wrong, unanswered: qs.length - correct - wrong, accuracy, percentile: 88.5, norcetQualified: true, airRank: 1, totalCandidates: 1, reviewItems, date: new Date().toLocaleDateString("en-IN") };
-      appState.results = [rec, ...(appState.results || [])];
+
+      const netScore = Number((correct * 1 - wrong * 0.33).toFixed(2));
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+      const rawPct = total > 0 ? Math.max(0, Math.round((netScore / total) * 100)) : 0;
+      const percentile = Math.min(99.9, Number((50 + rawPct * 0.49).toFixed(1)));
+      const norcetQualified = percentile >= 50 && netScore > 0;
+
+      const strongTopics = [];
+      const weakTopics = [];
+      Object.entries(topicStats).forEach(([topic, st]) => {
+        const acc = Math.round((st.correct / st.total) * 100);
+        if (acc >= 70) strongTopics.push({ topic, acc });
+        else weakTopics.push({ topic, acc });
+      });
+
+      const record = {
+        id: "res_" + Date.now(),
+        testId: activeCbtTest.id,
+        title: activeCbtTest.title,
+        netScore,
+        total,
+        correct,
+        wrong,
+        unanswered,
+        accuracy,
+        percentile,
+        norcetQualified,
+        airRank: 1,
+        totalCandidates: 1,
+        leaderboardTop: [],
+        strongTopics,
+        weakTopics,
+        reviewItems,
+        date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+      };
+
+      // Sync Live All-India Leaderboard
+      try {
+        const lbUrl = `${getFirebaseBaseUrl()}/aiimswallah_leaderboard/${activeCbtTest.id}.json`;
+        const lbRes = await fetch(lbUrl);
+        const lbObj = (await lbRes.json()) || {};
+        const key = emailToKey(currentUser?.email || "guest");
+        lbObj[key] = {
+          name: currentUser?.name || "Student",
+          email: currentUser?.email || "guest",
+          score: netScore,
+          accuracy
+        };
+        await fetch(lbUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(lbObj)
+        });
+        const sorted = Object.values(lbObj).sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
+        record.airRank = Math.max(1, sorted.findIndex(x => x.email === (currentUser?.email || "guest")) + 1);
+        record.totalCandidates = sorted.length;
+        record.leaderboardTop = sorted.slice(0, 10);
+      } catch (e) {}
+
+      // Save wrong questions into Mistake Notebook Vault
+      const wrongQs = reviewItems.filter(r => r.status === "wrong");
+      if (wrongQs.length) {
+        appState.mistakeVault = appState.mistakeVault || [];
+        wrongQs.forEach(wq => {
+          if (!appState.mistakeVault.some(m => m.question === wq.question)) {
+            appState.mistakeVault.unshift({
+              question: wq.question,
+              image: wq.image || "",
+              options: wq.options,
+              correct: wq.correct,
+              rationale: wq.rationale || ""
+            });
+          }
+        });
+        appState.mistakeVault = appState.mistakeVault.slice(0, 60);
+      }
+
+      appState.results = [record, ...(appState.results || [])];
       saveAppState(null, false);
       closeCbtModal();
-      openScorecard(rec);
+      openScorecard(record);
     }
-    function openScorecard(rec) {
-      document.getElementById("scorecardTitle").textContent = `🏆 ${rec.title}`;
-      document.getElementById("scorecardSummaryGrid").innerHTML = `<div class="p-3 rounded-2xl bg-amber-400 font-black">AIR #${rec.airRank}</div><div class="p-3 rounded-2xl bg-slate-900 text-white font-black">${rec.netScore}/${rec.total}</div><div class="p-3 rounded-2xl bg-emerald-50 font-black">Accuracy: ${rec.accuracy}%</div><div class="p-3 rounded-2xl bg-indigo-50 font-black">✅ ${rec.correct} • ❌ ${rec.wrong}</div>`;
-      document.getElementById("scorecardReviewList").innerHTML = (rec.reviewItems || []).map((item, idx) => `<div class="p-3 rounded-2xl border bg-slate-50"><p class="font-bold">Q${idx + 1}. ${item.question}</p><p class="text-emerald-700 font-bold">✓ ${item.options[item.correct]}</p><p class="text-slate-600">${item.rationale}</p></div>`).join("");
+
+    function openScorecard(record) {
+      window._currentScorecard = record;
+      document.getElementById("scorecardTitle").textContent = `🏆 ${record.title} — Scorecard`;
+      document.getElementById("scorecardSummaryGrid").innerHTML = `
+        <div class="p-3 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 shadow-xs">
+          <span class="block text-[10px] font-black uppercase">🏆 All-India Rank</span>
+          <span class="text-lg sm:text-xl font-black">AIR #${record.airRank || 1}</span>
+          <span class="block text-[10px] font-bold">of ${record.totalCandidates || 1} Students</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900 text-white">
+          <span class="block text-[10px] text-slate-400 font-bold uppercase">Net Score & %ile</span>
+          <span class="text-lg sm:text-xl font-black text-emerald-400">${record.netScore} / ${record.total}</span>
+          <span class="block text-[10px] font-bold text-cyan-300">${record.percentile || 50}%ile • ${record.norcetQualified ? "✅ Mains Qualified" : "⚠️ Below 50%ile"}</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+          <span class="block text-[10px] font-bold uppercase">Correct / Wrong</span>
+          <span class="text-base sm:text-lg font-black">✅ ${record.correct} • ❌ ${record.wrong}</span>
+          <span class="block text-[10px] font-bold text-emerald-700">Accuracy: ${record.accuracy}%</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950">
+          <span class="block text-[10px] font-bold uppercase">Unanswered</span>
+          <span class="text-lg sm:text-xl font-black">${record.unanswered}</span>
+          <span class="block text-[10px] font-bold text-indigo-700">+1 / -0.33 Rule</span>
+        </div>
+      `;
+
+      const topList = record.leaderboardTop && record.leaderboardTop.length
+        ? record.leaderboardTop
+        : [{ name: currentUser?.name || "You", score: record.netScore, accuracy: record.accuracy }];
+
+      document.getElementById("scorecardLeaderboardBox").innerHTML = `
+        <p class="font-extrabold text-amber-300">🇮🇳 Live All-India Toppers Leaderboard</p>
+        ${topList.map((row, idx) => `
+          <div class="flex justify-between px-2.5 py-1.5 rounded-xl bg-slate-800">
+            <span>#${idx + 1} ${row.name}</span>
+            <span class="font-bold text-emerald-300">${row.score} pts (${row.accuracy}%)</span>
+          </div>
+        `).join("")}
+      `;
+
+      document.getElementById("scorecardTopicsBox").innerHTML = `
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <p class="font-extrabold text-emerald-900 mb-1">💪 Strong Topics</p>
+          ${(record.strongTopics || []).length ? record.strongTopics.map(s => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">${s.topic} (${s.acc}%)</span>`).join("") : "Attempt more questions to unlock!"}
+        </div>
+        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+          <p class="font-extrabold text-rose-900 mb-1">⚠️ Weak Topics (Revise)</p>
+          ${(record.weakTopics || []).length ? record.weakTopics.map(w => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white font-bold">${w.topic} (${w.acc}%)</span>`).join("") : "No weak topics!"}
+        </div>
+      `;
+
+      document.getElementById("scorecardReviewList").innerHTML = (record.reviewItems || []).map((item, idx) => `
+        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-extrabold text-slate-900">Q${idx + 1}. ${item.question}</span>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="explainSolutionQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">✨ AI Explain</button>
+              <button type="button" onclick="reportQuestionIssue(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">🚩 Report</button>
+            </div>
+          </div>
+          <p class="text-emerald-800 font-bold">✓ Correct: ${item.options[item.correct]}</p>
+          <p class="text-slate-600">${item.rationale}</p>
+          <div id="aiSolBox_${idx}" class="hidden p-2.5 rounded-xl bg-white border border-indigo-200 text-indigo-950 whitespace-pre-line"></div>
+        </div>
+      `).join("");
+
       document.getElementById("scorecardModal").classList.remove("hidden");
     }
 
+    function explainSolutionQuestion(idx) {
+      const rec = window._currentScorecard;
+      if (!rec || !rec.reviewItems[idx]) return;
+      const item = rec.reviewItems[idx];
+      const box = document.getElementById("aiSolBox_" + idx);
+      box.classList.remove("hidden");
+      box.textContent = `⚡ Quick Answer: ${item.options[item.correct]}\n🩺 Clinical Rationale: ${item.rationale}\n🎯 NORCET Exam Pearl: Always prioritize Airway, Breathing, Circulation (ABC) and patient safety first.`;
+    }
+
+    function reportQuestionIssue(idx) {
+      const rec = window._currentScorecard;
+      if (!rec || !rec.reviewItems[idx]) return;
+      const item = rec.reviewItems[idx];
+      appState.reports = [
+        {
+          testTitle: rec.title,
+          qNumber: idx + 1,
+          question: item.question,
+          by: currentUser?.email || "Student"
+        },
+        ...(appState.reports || [])
+      ];
+      saveAppState("Question reported to Admin Faculty!", true);
+    }
+
+    // ---------------- MISTAKE NOTEBOOK, QOTD, COUNTDOWN & CLINICAL TOOLS ----------------
     function startMistakeNotebookCbt() {
       const vault = appState.mistakeVault || [];
-      if (!vault.length) { showToast("No wrong questions saved yet!"); return; }
-      startCbtTest({ id: "mistake_vault", title: `🔁 Mistake Notebook (${vault.length} MCQs)`, duration: 15, questions: vault });
+      if (!vault.length) {
+        showToast("Abhi tak koi wrong question saved nahi hai! Pehle koi Mock Test attempt karein.");
+        return;
+      }
+      startCbtTest({
+        id: "mistake_vault_cbt",
+        title: `🔁 My Mistake Notebook Re-Attempt (${vault.length} Wrong MCQs)`,
+        subject: "Mistake Revision",
+        access: "free",
+        duration: Math.max(5, vault.length * 1),
+        marks: vault.length,
+        questions: vault
+      });
     }
+
+    function updateExamCountdownDisplay() {
+      const nameEl = document.getElementById("examCountdownTitle");
+      const boxEl = document.getElementById("examCountdownBoxes");
+      if (!nameEl || !boxEl) return;
+      nameEl.textContent = appState.targetExamName || "AIIMS NORCET-11 Prelims";
+      const targetMs = new Date((appState.targetExamDate || "2027-04-11") + "T09:00:00").getTime();
+      const diff = Math.max(0, targetMs - Date.now());
+      const days = Math.floor(diff / DAY_MS);
+      const hrs = Math.floor((diff % DAY_MS) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      boxEl.innerHTML = `
+        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15"><span class="block text-base font-black text-amber-300">${days}</span><span class="text-[10px] text-slate-300">DAYS</span></div>
+        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15"><span class="block text-base font-black text-cyan-300">${hrs}</span><span class="text-[10px] text-slate-300">HRS</span></div>
+        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15"><span class="block text-base font-black text-emerald-300">${mins}</span><span class="text-[10px] text-slate-300">MIN</span></div>
+      `;
+    }
+
+    function renderHomeQotd() {
+      const card = document.getElementById("homeQotdCard");
+      const q = appState.qotd || DEFAULT_DATA.qotd;
+      if (!card || !q) return;
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Daily NORCET Question of the Day</span>
+          <span class="text-[11px] font-bold text-slate-400">Free Practice</span>
+        </div>
+        <p class="font-extrabold text-sm text-slate-900">${q.question}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${q.options.map((opt, idx) => `
+            <button type="button" onclick="checkHomeQotd(${idx})" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-500 text-xs font-bold transition">
+              ${["A", "B", "C", "D"][idx]}. ${opt}
+            </button>
+          `).join("")}
+        </div>
+        <div id="homeQotdFeedback" class="hidden p-3 rounded-2xl text-xs font-semibold"></div>
+      `;
+    }
+
+    function checkHomeQotd(idx) {
+      const q = appState.qotd || DEFAULT_DATA.qotd;
+      const fb = document.getElementById("homeQotdFeedback");
+      const ok = idx === q.correct;
+      fb.classList.remove("hidden");
+      fb.className = `p-3 rounded-2xl text-xs font-semibold ${ok ? "bg-emerald-50 text-emerald-950 border border-emerald-200" : "bg-rose-50 text-rose-950 border border-rose-200"}`;
+      fb.innerHTML = `${ok ? "✅ Correct!" : "❌ Incorrect (Ans: " + ["A", "B", "C", "D"][q.correct] + ")"} — ${q.rationale}`;
+    }
+
     function switchClinTool(tool) {
-      ["abg", "iv", "burn"].forEach(k => document.getElementById("clinTool" + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle("hidden", k !== tool));
+      ["abg", "iv", "burn"].forEach(k => {
+        const box = document.getElementById("clinTool" + k.charAt(0).toUpperCase() + k.slice(1));
+        const btn = document.getElementById("btnTool" + k.charAt(0).toUpperCase() + k.slice(1));
+        if (box) box.classList.toggle("hidden", k !== tool);
+        if (btn) {
+          btn.className = k === tool
+            ? "px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold"
+            : "px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold";
+        }
+      });
     }
+
     function interpretAbgValues() {
       const ph = Number(document.getElementById("abgPh").value);
       const paco2 = Number(document.getElementById("abgPaco2").value);
       const hco3 = Number(document.getElementById("abgHco3").value);
-      document.getElementById("abgOutputBox").textContent = `🩺 pH: ${ph}, PaCO₂: ${paco2}, HCO₃⁻: ${hco3} — ${ph < 7.35 ? (paco2 > 45 ? "Respiratory Acidosis" : "Metabolic Acidosis") : ph > 7.45 ? (paco2 < 35 ? "Respiratory Alkalosis" : "Metabolic Alkalosis") : "Normal / Compensated"}`;
+      let disorder = "Normal Acid-Base Balance";
+      if (ph < 7.35) {
+        if (paco2 > 45 && hco3 >= 22 && hco3 <= 26) disorder = "Uncompensated Respiratory Acidosis";
+        else if (paco2 > 45 && hco3 > 26) disorder = "Partially Compensated Respiratory Acidosis";
+        else if (hco3 < 22 && paco2 >= 35 && paco2 <= 45) disorder = "Uncompensated Metabolic Acidosis";
+        else if (hco3 < 22 && paco2 < 35) disorder = "Partially Compensated Metabolic Acidosis";
+        else disorder = "Mixed Respiratory & Metabolic Acidosis";
+      } else if (ph > 7.45) {
+        if (paco2 < 35 && hco3 >= 22 && hco3 <= 26) disorder = "Uncompensated Respiratory Alkalosis";
+        else if (paco2 < 35 && hco3 < 22) disorder = "Partially Compensated Respiratory Alkalosis";
+        else if (hco3 > 26 && paco2 >= 35 && paco2 <= 45) disorder = "Uncompensated Metabolic Alkalosis";
+        else if (hco3 > 26 && paco2 > 45) disorder = "Partially Compensated Metabolic Alkalosis";
+        else disorder = "Mixed Respiratory & Metabolic Alkalosis";
+      } else if (paco2 < 35 || paco2 > 45 || hco3 < 22 || hco3 > 26) {
+        disorder = "Fully Compensated Acid-Base Disorder";
+      }
+      document.getElementById("abgOutputBox").textContent = `🩺 Result: ${disorder} (pH: ${ph}, PaCO₂: ${paco2}, HCO₃⁻: ${hco3})`;
     }
+
     function calculateIvDrip() {
       const vol = Number(document.getElementById("ivVol").value || 0);
       const hrs = Number(document.getElementById("ivHrs").value || 1);
       const factor = Number(document.getElementById("ivFactor").value || 15);
-      document.getElementById("ivOutputBox").textContent = `💧 Flow Rate: ${Math.round((vol * factor) / (hrs * 60))} drops/min (${Math.round(vol / hrs)} mL/hr)`;
+      const mlHr = hrs > 0 ? Math.round(vol / hrs) : 0;
+      const gttMin = hrs > 0 ? Math.round((vol * factor) / (hrs * 60)) : 0;
+      document.getElementById("ivOutputBox").textContent = `💧 Flow Rate: ${gttMin} drops/min (${mlHr} mL/hr)`;
     }
+
     function calculateParklandBurn() {
-      const total = Math.round(4 * Number(document.getElementById("burnWt").value || 0) * Number(document.getElementById("burnTbsa").value || 0));
-      document.getElementById("burnOutputBox").textContent = `🔥 Total 24-Hr RL: ${total} mL (First 8h: ${Math.round(total / 2)} mL)`;
+      const wt = Number(document.getElementById("burnWt").value || 0);
+      const tbsa = Number(document.getElementById("burnTbsa").value || 0);
+      const total = Math.round(4 * wt * tbsa);
+      const half = Math.round(total / 2);
+      document.getElementById("burnOutputBox").textContent = `🔥 Total 24-Hr Ringer Lactate: ${total.toLocaleString("en-IN")} mL (First 8 hrs: ${half.toLocaleString("en-IN")} mL @ ${Math.round(half / 8)} mL/hr • Next 16 hrs: ${half.toLocaleString("en-IN")} mL @ ${Math.round(half / 16)} mL/hr)`;
     }
-    function handleStudentAiDoubt(e) {
+
+    function getSmartOfflineNursingAnswer(query) {
+      const q = (query || "").toLowerCase();
+      if (q.includes("antidote")) {
+        if (q.includes("vit k") || q.includes("vitamin k") || q.includes("warfarin") || q.includes("coumadin")) {
+          return "🩺 NORCET Pharmacology Pearl (Vitamin K & Warfarin):\n• Important Concept: Vitamin K (Phytonadione) is itself the specific antidote for Warfarin (Coumadin) toxicity (monitored via PT/INR; normal INR: 0.8–1.2, therapeutic on Warfarin: 2.0–3.0).\n• What if Vitamin K overdose/thrombosis occurs? Vitamin K has no direct chemical antidote; anticoagulation with Heparin or LMWH is used if excessive clotting occurs.\n• Nursing Priority: Administer IV Vitamin K slowly (risk of anaphylaxis) and keep Fresh Frozen Plasma (FFP) ready for life-threatening bleeding.";
+        }
+        if (q.includes("heparin")) {
+          return "🩺 Antidote for Heparin Toxicity:\n• Specific Antidote: Protamine Sulfate (1 mg neutralizes ~100 units of unfractionated heparin).\n• Lab Monitoring: aPTT (Normal: 25–35 sec; Therapeutic: 1.5–2.5× control).\n• Priority Action: Stop heparin infusion immediately if active bleeding or aPTT > 100 sec.";
+        }
+        if (q.includes("mgso4") || q.includes("magnesium")) {
+          return "🩺 Antidote for Magnesium Sulfate (MgSO₄) Toxicity:\n• Specific Antidote: 10% Calcium Gluconate (10 mL IV slowly over 3–10 minutes).\n• Early Toxicity Signs (BURP): Blood pressure drop, Urine output < 30 mL/hr, Respiratory rate < 12/min, Patellar reflex absent.\n• Priority Action: Stop MgSO₄ infusion immediately and check deep tendon reflexes.";
+        }
+        if (q.includes("morphine") || q.includes("opioid") || q.includes("fentanyl")) {
+          return "🩺 Antidote for Opioid / Morphine Toxicity:\n• Specific Antidote: Naloxone (Narcan) 0.4–2 mg IV/IM.\n• Hallmark Triad: Respiratory depression (RR < 12/min), pinpoint pupils, and coma.\n• Nursing Tip: Naloxone has a shorter half-life than morphine—monitor closely for recurrent respiratory depression.";
+        }
+        if (q.includes("paracetamol") || q.includes("acetaminophen")) {
+          return "🩺 Antidote for Paracetamol (Acetaminophen) Toxicity:\n• Specific Antidote: N-Acetylcysteine (NAC) — most effective within 8–10 hours of ingestion.\n• Target Organ: Hepatotoxicity (monitor AST, ALT, bilirubin, and PT/INR).";
+        }
+        if (q.includes("digoxin")) {
+          return "🩺 Antidote for Digoxin Toxicity:\n• Specific Antidote: Digoxin Immune Fab (Digibind).\n• Classic Signs: Yellow-green vision (xanthopsia), nausea/vomiting, bradycardia (hold if HR < 60 bpm in adults).\n• Key Risk Factor: Hypokalemia (K⁺ < 3.5 mEq/L) precipitates digoxin toxicity.";
+        }
+        if (q.includes("benzodiazepine") || q.includes("diazepam") || q.includes("midazolam")) {
+          return "🩺 Antidote for Benzodiazepine Overdose:\n• Specific Antidote: Flumazenil (Romazicon) IV.\n• Warning: Use cautiously in patients on chronic benzodiazepines or TCA co-ingestion due to seizure risk.";
+        }
+        if (q.includes("organophosphate") || q.includes("atropine") || q.includes("poison")) {
+          return "🩺 Antidote for Organophosphate Poisoning:\n• Specific Antidotes: Atropine Sulfate (blocks muscarinic SLUDGE symptoms) + Pralidoxime / 2-PAM (reactivates cholinesterase).\n• Endpoint of Atropinization: Drying of tracheobronchial secretions and heart rate > 80–100 bpm.";
+        }
+        if (q.includes("iron")) {
+          return "🩺 Antidote for Iron Toxicity:\n• Specific Antidote: Deferoxamine (Desferal) IV/IM chelation therapy.\n• Expected Side Effect: Vin rosé (reddish-pink) urine indicates successful iron chelation.";
+        }
+        return "🩺 High-Yield NORCET Antidotes Quick List:\n• Warfarin → Vitamin K (Phytonadione)\n• Heparin → Protamine Sulfate\n• MgSO₄ → 10% Calcium Gluconate\n• Opioids/Morphine → Naloxone\n• Paracetamol → N-Acetylcysteine (NAC)\n• Benzodiazepines → Flumazenil\n• Digoxin → Digibind (Digoxin Immune Fab)\n• Organophosphates → Atropine + Pralidoxime (2-PAM)\n• Iron → Deferoxamine";
+      }
+      if (q.includes("potassium") || q.includes("k+") || q.includes("hyperkalemia") || q.includes("hypokalemia")) {
+        return "🩺 Serum Potassium (K⁺) Clinical Guide:\n• Normal Range: 3.5 – 5.0 mEq/L.\n• Hyperkalemia (> 5.0): Tall peaked T waves, widened QRS. Priority: 10% Calcium Gluconate IV (cardioprotective), Regular Insulin + D50W, Kayexalate.\n• Hypokalemia (< 3.5): Flattened T wave, ST depression, prominent U wave. Never give KCl as IV push!";
+      }
+      if (q.includes("gcs") || q.includes("glasgow")) {
+        return "🩺 Glasgow Coma Scale (GCS) Breakdown:\n• Eye Opening (E): 1 to 4 | Verbal Response (V): 1 to 5 | Motor Response (M): 1 to 6.\n• Total Score: Minimum 3 (Deep Coma) to Maximum 15 (Fully Alert).\n• Critical NORCET Rule: GCS ≤ 8 requires immediate Endotracheal Intubation ('Less than 8, Intubate').";
+      }
+      return `🩺 NORCET Clinical Breakdown for "${query}":\n• Key Concept: Identify the underlying physiological alteration and correlate with diagnostic lab/vital parameters.\n• Priority Nursing Action: Follow ABC (Airway, Breathing, Circulation) and Maslow's physiological needs before psychosocial care or documentation.\n• Tip: Add your Gemini API Key in Admin Settings for unlimited custom AI explanations on any topic!`;
+    }
+
+    async function handleStudentAiDoubt(e) {
       e.preventDefault();
-      const q = document.getElementById("stuDoubtInput").value.trim().toLowerCase();
+      const query = document.getElementById("stuDoubtInput").value.trim();
+      if (!query) return;
       const box = document.getElementById("stuDoubtReplyBox");
+      const btn = document.getElementById("stuDoubtBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Thinking...";
       box.classList.remove("hidden");
-      if (q.includes("vit k") || q.includes("warfarin")) box.textContent = "🩺 Vitamin K (Phytonadione) is the specific antidote for Warfarin toxicity. For excessive Vitamin K / thrombosis, Heparin/LMWH is used.";
-      else if (q.includes("heparin")) box.textContent = "🩺 Specific Antidote for Heparin: Protamine Sulfate (1 mg per 100 units of heparin).";
-      else if (q.includes("mgso4")) box.textContent = "🩺 Specific Antidote for MgSO₄ Toxicity: 10% Calcium Gluconate (10 mL IV slowly).";
-      else box.textContent = `🩺 NORCET Clinical Answer for "${document.getElementById("stuDoubtInput").value}": Prioritize Airway, Breathing, Circulation (ABC) and patient safety first.`;
+      box.textContent = "Generating AIIMS NORCET clinical explanation...";
+
+      const apiKey = (appState.geminiKey || "").trim();
+      if (apiKey) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: "You are an expert AIIMS NORCET Nursing Officer educator. Give an accurate, direct Quick Answer, Clinical Rationale, and High-Yield NORCET Exam Pearl in concise bullet points." }]
+              },
+              contents: [{ parts: [{ text: query }] }]
+            })
+          });
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) {
+            box.textContent = reply;
+            btn.disabled = false;
+            btn.textContent = "Get Instant AI Explanation →";
+            return;
+          }
+        } catch (err) {}
+      }
+      box.textContent = getSmartOfflineNursingAnswer(query);
+      btn.disabled = false;
+      btn.textContent = "Get Instant AI Explanation →";
     }
 
+    // ---------------- MASTER RENDER ----------------
     function renderAll() {
-      const targetMs = new Date((appState.targetExamDate || "2026-09-14") + "T09:00:00").getTime();
-      const days = Math.max(0, Math.floor((targetMs - Date.now()) / DAY_MS));
-      document.getElementById("examCountdownBoxes").innerHTML = `<div class="px-3 py-1.5 rounded-xl bg-white/10"><span class="block text-base font-black text-amber-300">${days}</span><span class="text-[10px]">DAYS LEFT</span></div>`;
-      const q = appState.qotd || DEFAULT_DATA.qotd;
-      document.getElementById("homeQotdCard").innerHTML = `<span class="text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Daily NORCET Question</span><p class="font-extrabold text-sm">${q.question}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, idx) => `<button type="button" onclick="showToast('${idx === q.correct ? "✅ Correct!" : "❌ Incorrect"}')" class="text-left px-3.5 py-2 rounded-xl border text-xs font-bold">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}</div>`;
+      updateExamCountdownDisplay();
+      renderHomeQotd();
+      const mvEl = document.getElementById("mistakeVaultCountText");
+      if (mvEl) mvEl.textContent = `${(appState.mistakeVault || []).length} wrong questions saved for re-attempt`;
+      document.getElementById("liveTickerText").textContent = appState.ticker || DEFAULT_DATA.ticker;
 
-      document.getElementById("studentTestGrid").innerHTML = (appState.tests || []).map(t => {
+      // Pro Pass Pricing
+      const basePro = Number(appState.proPrice || 299);
+      const finalPro = getDiscountedAmount(basePro);
+      document.getElementById("proOriginalPriceText").textContent = finalPro < basePro ? `₹${basePro}` : "₹999";
+      document.getElementById("proFinalPriceText").textContent = finalPro === 0 ? "FREE" : `₹${finalPro}`;
+      document.getElementById("proValidityBadge").textContent = `Valid for ${appState.proValidityDays || 90} Days`;
+      const proBtn = document.getElementById("buyProPassBtn");
+      if (unlockedItems.pro_pass && unlockedItems.pro_pass > Date.now()) {
+        proBtn.textContent = "✓ Pro Pass Active";
+        proBtn.className = "w-full px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs";
+      }
+
+      // Subject Filter Tabs for Student Tests
+      const subjects = ["ALL", ...new Set((appState.tests || []).map(t => t.subject || "Full Syllabus (NORCET)"))];
+      document.getElementById("studentSubjectFilterBar").innerHTML = subjects.map(sub => `
+        <button type="button" onclick="selectedSubjectFilter='${sub.replace(/'/g, "\\'")}';renderAll()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
+          selectedSubjectFilter === sub ? "bg-indigo-700 text-white" : "bg-white text-slate-700 border border-slate-200"
+        }">${sub === "ALL" ? "All Subjects (" + (appState.tests || []).length + ")" : sub}</button>
+      `).join("");
+
+      const filteredTests = (appState.tests || []).filter(t => selectedSubjectFilter === "ALL" || (t.subject || "Full Syllabus (NORCET)") === selectedSubjectFilter);
+      document.getElementById("studentTestGrid").innerHTML = filteredTests.map(t => {
         const unlocked = t.access === "free" || isItemUnlocked(t.id);
-        return `<div class="bg-white rounded-3xl p-4 border border-slate-200 flex flex-col justify-between"><div><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${t.access === "free" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${t.access === "free" ? "✓ FREE" : unlocked ? "✓ UNLOCKED" : `🔒 LOCKED • ₹${t.price}`}</span><h4 class="font-extrabold text-sm mt-2">${t.title}</h4></div><button type="button" onclick='${unlocked ? `startCbtTest(${JSON.stringify(t).replace(/'/g, "&#39;")})` : `unlockPaidTest(${JSON.stringify(t).replace(/'/g, "&#39;")})`}' class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs text-white ${unlocked ? "bg-slate-900" : "bg-emerald-600"}">${unlocked ? "Start Full-Screen CBT →" : `Unlock Test (₹${t.price})`}</button></div>`;
+        const finalPrice = getDiscountedAmount(Number(t.price || 49));
+        return `
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                  t.access === "free"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : unlocked
+                      ? "bg-indigo-100 text-indigo-800"
+                      : "bg-amber-100 text-amber-900"
+                }">
+                  ${t.access === "free" ? "✓ FREE" : unlocked ? "✓ UNLOCKED" : `🔒 LOCKED • ₹${finalPrice} (${t.validityDays || 30}d)`}
+                </span>
+                ${t.sectionLocked ? `<span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">🔒 Section-Locked</span>` : ""}
+              </div>
+              <h4 class="font-extrabold text-sm text-slate-900">${t.title}</h4>
+              <p class="text-xs text-slate-500 mt-1">⏱️ ${t.duration} Mins • 📋 ${(t.questions || []).length} MCQs</p>
+            </div>
+            <button type="button" onclick="${unlocked ? `startCbtById('${t.id}')` : `unlockPaidTestById('${t.id}')`}" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs text-white transition ${
+              unlocked ? "bg-slate-900 hover:bg-slate-800" : "bg-emerald-600 hover:bg-emerald-700"
+            }">
+              ${unlocked ? "Start Full-Screen CBT →" : `Unlock Test Series (₹${finalPrice})`}
+            </button>
+          </div>
+        `;
       }).join("");
 
+      // Student Flashcards
       document.getElementById("studentFlashcardGrid").innerHTML = (appState.flashcards || []).map(fc => `
         <div onclick="this.querySelector('.fc-inner').classList.toggle('rotate-y-180')" class="perspective h-44 cursor-pointer">
           <div class="fc-inner preserve-3d relative w-full h-full">
-            <div class="backface-hidden absolute inset-0 bg-white rounded-3xl p-4 border border-slate-200 flex flex-col justify-between"><span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full self-start">${fc.topic}</span><p class="font-extrabold text-xs">${fc.front}</p><span class="text-[10px] text-slate-400">Tap to flip ↻</span></div>
-            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 text-white rounded-3xl p-4 flex flex-col justify-between"><span class="text-[10px] font-extrabold text-amber-300">ANSWER</span><p class="text-xs">${fc.back}</p><span class="text-[10px] text-slate-400">Tap to flip back ↺</span></div>
+            <div class="backface-hidden absolute inset-0 bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
+              <span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full self-start">${fc.topic}</span>
+              <p class="font-extrabold text-xs sm:text-sm text-slate-900">${fc.front}</p>
+              <span class="text-[10px] text-slate-400 font-bold">Tap to flip ↻</span>
+            </div>
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 text-white rounded-3xl p-4 flex flex-col justify-between">
+              <span class="text-[10px] font-extrabold text-amber-300">ANSWER / PEARL</span>
+              <p class="text-xs font-semibold leading-relaxed">${fc.back}</p>
+              <span class="text-[10px] text-slate-400">Tap to flip back ↺</span>
+            </div>
           </div>
         </div>
       `).join("");
 
-      document.getElementById("studentResourceGrid").innerHTML = (appState.resources || []).map(r => `<a href="${r.url}" target="_blank" class="bg-white rounded-3xl p-4 border flex justify-between items-center"><div><span class="text-[10px] font-bold text-teal-700">${r.type}</span><h4 class="font-extrabold text-sm">${r.title}</h4></div><span>↗</span></a>`).join("");
-      document.getElementById("studentResultsList").innerHTML = (appState.results || []).map((rec, idx) => `<div class="bg-white rounded-3xl p-4 border flex justify-between items-center"><div><h4 class="font-extrabold text-sm">${rec.title}</h4><p class="text-xs text-slate-500">Score: ${rec.netScore}/${rec.total}</p></div><button type="button" onclick='openScorecard(appState.results[${idx}])' class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs">Scorecard →</button></div>`).join("");
+      // Student Resources
+      document.getElementById("studentResourceGrid").innerHTML = (appState.resources || []).map(r => `
+        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="bg-white rounded-3xl p-4 border border-slate-200 hover:border-teal-500 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800">${r.type} • ${r.tag}</span>
+            <h4 class="font-extrabold text-sm text-slate-900 mt-1">${r.title}</h4>
+          </div>
+          <span class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center font-black text-teal-700 shrink-0">↗</span>
+        </a>
+      `).join("");
 
-      document.getElementById("adminTestsList").innerHTML = (appState.tests || []).map(t => `<div class="bg-white rounded-3xl p-4 border space-y-2"><h4 class="font-extrabold text-sm">${t.title}</h4><div class="flex gap-2"><button type="button" onclick="openQuestionManager('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs">📋 Questions (${(t.questions || []).length})</button><button type="button" onclick="deleteAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button></div></div>`).join("");
-      document.getElementById("adminFlashcardsList").innerHTML = (appState.flashcards || []).map(fc => `<div class="bg-white rounded-2xl p-3.5 border flex justify-between text-xs"><div><p class="font-bold">${fc.front}</p><p class="text-slate-500">${fc.back}</p></div><button type="button" onclick="deleteFlashcard('${fc.id}')" class="text-rose-600 font-bold">Delete</button></div>`).join("");
-      document.getElementById("adminResourcesList").innerHTML = (appState.resources || []).map(r => `<div class="bg-white rounded-2xl p-3.5 border flex justify-between text-xs"><p class="font-bold">${r.title}</p><button type="button" onclick="deleteResource('${r.id}')" class="text-rose-600 font-bold">Delete</button></div>`).join("");
+      // Student Results History
+      document.getElementById("studentResultsList").innerHTML = (appState.results || []).length
+        ? appState.results.map((rec, idx) => `
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900">${rec.title}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">Score: <strong>${rec.netScore}/${rec.total}</strong> • Accuracy: <strong>${rec.accuracy}%</strong> • ${rec.percentile || 50}%ile • ${rec.date}</p>
+              </div>
+              <button type="button" onclick='openScorecard(appState.results[${idx}])' class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold text-xs self-start sm:self-center">View Scorecard & AIR →</button>
+            </div>
+          `).join("")
+        : `<div class="bg-white rounded-3xl p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300">Attempt any CBT Mock Test to view your All-India Rank & Percentile here!</div>`;
+
+      // Admin Lists
+      document.getElementById("adminTestsList").innerHTML = (appState.tests || []).map(t => `
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${t.access === "free" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${t.access === "free" ? "FREE" : "₹" + t.price} • ${t.subject || "NORCET"}</span>
+            ${t.sectionLocked ? `<span class="text-[10px] font-bold text-indigo-700">🔒 Section-Locked</span>` : ""}
+          </div>
+          <h4 class="font-extrabold text-sm text-slate-900">${t.title}</h4>
+          <p class="text-xs text-slate-500">⏱️ ${t.duration}m • 📋 ${(t.questions || []).length} MCQs</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="openQuestionManager('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold text-xs">📋 Questions (${(t.questions || []).length})</button>
+            <button type="button" onclick="editAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs">Edit</button>
+            <button type="button" onclick="deleteAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminFlashcardsList").innerHTML = (appState.flashcards || []).map(fc => `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-start justify-between gap-2 text-xs">
+          <div>
+            <span class="text-[10px] font-bold text-teal-700">${fc.topic}</span>
+            <p class="font-extrabold text-slate-900 mt-0.5">${fc.front}</p>
+            <p class="text-slate-600 mt-0.5">${fc.back}</p>
+          </div>
+          <button type="button" onclick="deleteFlashcard('${fc.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0">Delete</button>
+        </div>
+      `).join("");
+
+      document.getElementById("adminResourcesList").innerHTML = (appState.resources || []).map(r => `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="text-[10px] font-bold text-indigo-700">${r.type} • ${r.tag}</span>
+            <p class="font-extrabold text-slate-900">${r.title}</p>
+          </div>
+          <button type="button" onclick="deleteResource('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0">Delete</button>
+        </div>
+      `).join("");
+
+      document.getElementById("adminCouponsList").innerHTML = (appState.coupons || []).map(c => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="font-black text-indigo-900">${c.code} (${c.discountPct}% OFF)</span>
+          <button type="button" onclick="deleteCouponCode('${c.code}')" class="text-rose-600 font-bold">Delete</button>
+        </div>
+      `).join("");
+
+      // Populate Admin Settings Inputs
+      document.getElementById("setFirebaseUrl").value = appState.firebaseUrl || DEFAULT_FIREBASE_URL;
+      document.getElementById("setRazorpayKey").value = appState.razorpayKey || "";
+      document.getElementById("setGeminiKey").value = appState.geminiKey || "";
+      document.getElementById("setProPrice").value = appState.proPrice || 299;
+      document.getElementById("setDiscountPct").value = appState.discountPct || 0;
+      document.getElementById("setProValidity").value = appState.proValidityDays || 90;
+      document.getElementById("setTargetExamName").value = appState.targetExamName || "AIIMS NORCET-11 Prelims";
+      document.getElementById("setTargetExamDate").value = appState.targetExamDate || "2027-04-11";
+      document.getElementById("setTickerInput").value = appState.ticker || DEFAULT_DATA.ticker;
     }
 
-    if (currentUser) { enterAppShell(); pullStateFromFirebase(); }
+    // Boot App
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    setInterval(() => {
+      if (currentUser && !document.getElementById("stab-home").classList.contains("hidden")) {
+        updateExamCountdownDisplay();
+      }
+    }, 30000);
+    if (currentUser) {
+      enterAppShell();
+      pullStateFromFirebase();
+    }
   </script>
 </body>
 </html>
