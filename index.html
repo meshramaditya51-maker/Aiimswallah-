@@ -13,7 +13,6 @@
   <link rel="shortcut icon" href="/icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icon-512.png" />
   <script>
-    // Ensure iPhone Safari always receives a pure PNG apple-touch-icon
     window.addEventListener("DOMContentLoaded", function () {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -109,7 +108,7 @@
         <div id="stuRegExtraFields" class="hidden space-y-2.5">
           <input id="stuNameInput" type="text" placeholder="Full Name (e.g., Priya Sharma)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
           <select id="stuExamInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-            <option value="AIIMS NORCET-10">Target: AIIMS NORCET-10</option>
+            <option value="AIIMS NORCET-11">Target: AIIMS NORCET-11</option>
             <option value="RRB Staff Nurse">Target: RRB Staff Nurse</option>
             <option value="ESIC Nursing Officer">Target: ESIC Nursing Officer</option>
             <option value="JIPMER / PGIMER">Target: JIPMER / PGIMER</option>
@@ -182,7 +181,7 @@
     <main id="studentPortalView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
       <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 text-xs font-bold text-amber-950">
         <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">LIVE</span>
-        <p id="liveTickerText" class="truncate">AIIMS NORCET-10 Special Mock Series & Rapid Revision PDFs Live Now!</p>
+        <p id="liveTickerText" class="truncate">AIIMS NORCET-11 Special Mock Series & Rapid Revision PDFs Live Now!</p>
       </div>
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -660,7 +659,7 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const DEFAULT_DATA = {
-      ticker: "AIIMS NORCET-10 Live CBT Series, Section-Locked Prelims Simulator & AI Doubt Solver Live!",
+      ticker: "AIIMS NORCET-11 Live CBT Series, Section-Locked Prelims Simulator & AI Doubt Solver Live!",
       targetExamName: "AIIMS NORCET-11 Prelims",
       targetExamDate: "2027-04-11",
       proPrice: 299,
@@ -917,7 +916,10 @@
 
     async function resendFirebaseVerificationEmail() {
       const fbKey = (appState.firebaseApiKey || "").trim();
-      if (!fbKey || !pendingVerifyIdToken) return;
+      if (!fbKey || !pendingVerifyIdToken) {
+        showToast("Enter your email & password and submit first to resend link!");
+        return;
+      }
       try {
         await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${fbKey}`, {
           method: "POST",
@@ -1104,7 +1106,7 @@
           return;
         }
 
-        let studentProfile = { name, targetExam: "AIIMS NORCET-10" };
+        let studentProfile = { name, targetExam: "AIIMS NORCET-11" };
         try {
           const profRes = await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`);
           const profData = await profRes.json();
@@ -1126,7 +1128,7 @@
           role: "student",
           name: studentProfile.name || name,
           email,
-          targetExam: studentProfile.targetExam || "AIIMS NORCET-10",
+          targetExam: studentProfile.targetExam || "AIIMS NORCET-11",
           verified: true
         };
         localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
@@ -2148,15 +2150,6 @@
         btn.disabled = false;
         btn.textContent = "✨ AI Explain";
       }
-    }
-
-    function explainSolutionQuestion(idx) {
-      const rec = window._currentScorecard;
-      if (!rec || !rec.reviewItems[idx]) return;
-      const item = rec.reviewItems[idx];
-      const box = document.getElementById("aiSolBox_" + idx);
-      box.classList.remove("hidden");
-      box.textContent = `⚡ Quick Answer: ${item.options[item.correct]}\n🩺 Clinical Rationale: ${item.rationale}\n🎯 NORCET Exam Pearl: Always prioritize Airway, Breathing, Circulation (ABC) and patient safety first.`;
     }
 
     function reportQuestionIssue(idx) {
