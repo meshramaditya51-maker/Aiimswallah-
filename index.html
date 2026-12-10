@@ -584,6 +584,30 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
+                <label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label>
+                <input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label>
+                <input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Pro Price (₹)</label>
+                <input id="setProPrice" type="number" value="299" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Discount (%)</label>
+                <input id="setDiscountPct" type="number" min="0" max="100" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label>
+                <input id="setProValidity" type="number" min="1" value="90" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
                 <label class="font-bold text-slate-600 block mb-1">Target Exam Name</label>
                 <input id="setTargetExamName" type="text" placeholder="AIIMS NORCET-11 Prelims" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
@@ -596,7 +620,7 @@
               <label class="font-bold text-slate-600 block mb-1">Live Announcement Ticker</label>
               <input id="setTickerInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             </div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-900 text-white font-extrabold">Save Settings & Sync Cloud ☁️</button>
+            <button id="saveAdminSettingsBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-white font-extrabold">Save Settings & Sync Cloud ☁️</button>
           </form>
         </div>
 
@@ -826,7 +850,6 @@
     let isStudentRegisterMode = false;
     let pendingVerifyIdToken = "";
 
-    // CBT Runtime Variables
     let activeCbtTest = null;
     let cbtQIndex = 0;
     let cbtAnswers = {};
@@ -844,8 +867,7 @@
       try {
         const raw = localStorage.getItem("aiimswallah_state_v2");
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-        const parsed = JSON.parse(raw);
-        return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+        return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...JSON.parse(raw) };
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
@@ -857,7 +879,7 @@
       } catch (e) {}
       renderAll();
       if (toastMsg) showToast(toastMsg);
-      if (syncCloud) pushStateToFirebase();
+      if (syncCloud) pushStateToFirebase(false);
     }
 
     function showToast(msg) {
@@ -877,9 +899,11 @@
       return (email || "").toLowerCase().replace(/[^a-z0-9]/g, "_");
     }
 
-    async function pushStateToFirebase() {
+    async function pushStateToFirebase(notifyResult = false) {
       const url = getFirebaseBaseUrl();
-      if (!url) return;
+      if (!url) return false;
+      const badge = document.getElementById("cloudSyncBadge");
+      if (badge) badge.textContent = "⏳ Syncing...";
       try {
         const payload = {
           ticker: appState.ticker,
@@ -888,6 +912,8 @@
           proPrice: appState.proPrice,
           discountPct: appState.discountPct,
           proValidityDays: appState.proValidityDays,
+          firebaseApiKey: appState.firebaseApiKey || "",
+          razorpayKey: appState.razorpayKey || "",
           coupons: appState.coupons || [],
           tests: appState.tests || [],
           flashcards: appState.flashcards || [],
@@ -896,12 +922,24 @@
           sales: appState.sales || [],
           reports: appState.reports || []
         };
-        await fetch(`${url}/aiimswallah_cms.json`, {
+        const res = await fetch(`${url}/aiimswallah_cms.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-      } catch (e) {}
+        if (!res.ok) {
+          if (badge) badge.textContent = "⚠️ Local Only";
+          if (notifyResult) showToast(`Cloud Sync Failed (HTTP ${res.status}): Check Firebase Rules!`);
+          return false;
+        }
+        if (badge) badge.textContent = "☁️ Synced";
+        if (notifyResult) showToast("✅ Saved & Synced to Firebase Cloud!");
+        return true;
+      } catch (e) {
+        if (badge) badge.textContent = "⚠️ Offline";
+        if (notifyResult) showToast("Network Error: Saved locally on device.");
+        return false;
+      }
     }
 
     async function pullStateFromFirebase() {
@@ -1667,19 +1705,26 @@
     }
 
     // ---------------- ADMIN SETTINGS, COUPONS & MODERATION ----------------
-    function handleSaveAdminSettings(e) {
+    async function handleSaveAdminSettings(e) {
       e.preventDefault();
-      appState.firebaseUrl = document.getElementById("setFirebaseUrl").value.trim() || DEFAULT_FIREBASE_URL;
-      appState.firebaseApiKey = document.getElementById("setFirebaseApiKey").value.trim();
-      appState.razorpayKey = document.getElementById("setRazorpayKey").value.trim();
-      appState.geminiKey = document.getElementById("setGeminiKey").value.trim();
-      appState.proPrice = Number(document.getElementById("setProPrice").value || 299);
-      appState.discountPct = Number(document.getElementById("setDiscountPct").value || 0);
-      appState.proValidityDays = Number(document.getElementById("setProValidity").value || 90);
-      appState.targetExamName = document.getElementById("setTargetExamName").value.trim() || "AIIMS NORCET-11 Prelims";
-      appState.targetExamDate = document.getElementById("setTargetExamDate").value || "2027-04-11";
-      appState.ticker = document.getElementById("setTickerInput").value.trim() || DEFAULT_DATA.ticker;
-      saveAppState("Settings saved & synced to Cloud!", true);
+      const getVal = (id, fallback = "") => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : fallback;
+      };
+      appState.firebaseUrl = getVal("setFirebaseUrl", DEFAULT_FIREBASE_URL) || DEFAULT_FIREBASE_URL;
+      appState.firebaseApiKey = getVal("setFirebaseApiKey", appState.firebaseApiKey || "");
+      appState.razorpayKey = getVal("setRazorpayKey", appState.razorpayKey || "");
+      appState.geminiKey = getVal("setGeminiKey", appState.geminiKey || "");
+      appState.proPrice = Number(getVal("setProPrice", "299") || 299);
+      appState.discountPct = Number(getVal("setDiscountPct", "0") || 0);
+      appState.proValidityDays = Number(getVal("setProValidity", "90") || 90);
+      appState.targetExamName = getVal("setTargetExamName", "AIIMS NORCET-11 Prelims") || "AIIMS NORCET-11 Prelims";
+      appState.targetExamDate = getVal("setTargetExamDate", "2027-04-11") || "2027-04-11";
+      appState.ticker = getVal("setTickerInput", DEFAULT_DATA.ticker) || DEFAULT_DATA.ticker;
+
+      localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+      renderAll();
+      await pushStateToFirebase(true);
     }
 
     function handleAddCouponCode() {
