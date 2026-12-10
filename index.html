@@ -1218,7 +1218,7 @@
     async function generateNursingMcqsViaAi(topic, count) {
       if (appState.geminiKey) {
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${appState.geminiKey}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${appState.geminiKey}`;
           const prompt = `Generate ${count} high-yield AIIMS NORCET nursing officer exam MCQs on "${topic}". Return strictly valid JSON array: [{"question":"...","options":["A","B","C","D"],"correct":0,"rationale":"..."}]`;
           const res = await fetch(url, {
             method: "POST",
@@ -2063,41 +2063,81 @@
       const ph = Number(document.getElementById("abgPh").value);
       const paco2 = Number(document.getElementById("abgPaco2").value);
       const hco3 = Number(document.getElementById("abgHco3").value);
-      let primary = "Normal Acid-Base Balance";
+      let disorder = "Normal Acid-Base Balance";
       if (ph < 7.35) {
-        if (paco2 > 45 && hco3 >= 22 && hco3 <= 26) primary = "Uncompensated Respiratory Acidosis";
-        else if (paco2 > 45 && hco3 > 26) primary = "Partially Compensated Respiratory Acidosis";
-        else if (hco3 < 22 && paco2 >= 35 && paco2 <= 45) primary = "Uncompensated Metabolic Acidosis";
-        else if (hco3 < 22 && paco2 < 35) primary = "Partially Compensated Metabolic Acidosis";
-        else primary = "Mixed Respiratory & Metabolic Acidosis";
+        if (paco2 > 45 && hco3 >= 22 && hco3 <= 26) disorder = "Uncompensated Respiratory Acidosis";
+        else if (paco2 > 45 && hco3 > 26) disorder = "Partially Compensated Respiratory Acidosis";
+        else if (hco3 < 22 && paco2 >= 35 && paco2 <= 45) disorder = "Uncompensated Metabolic Acidosis";
+        else if (hco3 < 22 && paco2 < 35) disorder = "Partially Compensated Metabolic Acidosis";
+        else disorder = "Mixed Respiratory & Metabolic Acidosis";
       } else if (ph > 7.45) {
-        if (paco2 < 35 && hco3 >= 22 && hco3 <= 26) primary = "Uncompensated Respiratory Alkalosis";
-        else if (paco2 < 35 && hco3 < 22) primary = "Partially Compensated Respiratory Alkalosis";
-        else if (hco3 > 26 && paco2 >= 35 && paco2 <= 45) primary = "Uncompensated Metabolic Alkalosis";
-        else if (hco3 > 26 && paco2 > 45) primary = "Partially Compensated Metabolic Alkalosis";
-        else primary = "Mixed Respiratory & Metabolic Alkalosis";
-      } else if (paco2 > 45 || paco2 < 35 || hco3 > 26 || hco3 < 22) {
-        primary = "Fully Compensated Acid-Base Disorder (Check pH side of 7.40)";
+        if (paco2 < 35 && hco3 >= 22 && hco3 <= 26) disorder = "Uncompensated Respiratory Alkalosis";
+        else if (paco2 < 35 && hco3 < 22) disorder = "Partially Compensated Respiratory Alkalosis";
+        else if (hco3 > 26 && paco2 >= 35 && paco2 <= 45) disorder = "Uncompensated Metabolic Alkalosis";
+        else if (hco3 > 26 && paco2 > 45) disorder = "Partially Compensated Metabolic Alkalosis";
+        else disorder = "Mixed Respiratory & Metabolic Alkalosis";
+      } else if (paco2 < 35 || paco2 > 45 || hco3 < 22 || hco3 > 26) {
+        disorder = "Fully Compensated Acid-Base Disorder";
       }
-      document.getElementById("abgOutputBox").textContent = `🩺 Result: ${primary} (pH ${ph}, PaCO₂ ${paco2} mmHg, HCO₃⁻ ${hco3} mEq/L)`;
+      document.getElementById("abgOutputBox").textContent = `🩺 Result: ${disorder} (pH: ${ph}, PaCO₂: ${paco2}, HCO₃⁻: ${hco3})`;
     }
 
     function calculateIvDrip() {
       const vol = Number(document.getElementById("ivVol").value || 0);
       const hrs = Number(document.getElementById("ivHrs").value || 1);
       const factor = Number(document.getElementById("ivFactor").value || 15);
-      const mlPerHr = Math.round(vol / Math.max(0.1, hrs));
-      const gttPerMin = Math.round((vol * factor) / (Math.max(0.1, hrs) * 60));
-      document.getElementById("ivOutputBox").textContent = `💧 Flow Rate: ${gttPerMin} drops/min (${mlPerHr} mL/hr)`;
+      const mlHr = hrs > 0 ? Math.round(vol / hrs) : 0;
+      const gttMin = hrs > 0 ? Math.round((vol * factor) / (hrs * 60)) : 0;
+      document.getElementById("ivOutputBox").textContent = `💧 Flow Rate: ${gttMin} drops/min (${mlHr} mL/hr)`;
     }
 
     function calculateParklandBurn() {
       const wt = Number(document.getElementById("burnWt").value || 0);
       const tbsa = Number(document.getElementById("burnTbsa").value || 0);
-      const total24 = Math.round(4 * wt * tbsa);
-      const first8 = Math.round(total24 / 2);
-      const next16 = total24 - first8;
-      document.getElementById("burnOutputBox").textContent = `🔥 Total 24-Hr Ringer Lactate: ${total24.toLocaleString()} mL (First 8 hrs: ${first8.toLocaleString()} mL @ ${Math.round(first8 / 8)} mL/hr • Next 16 hrs: ${next16.toLocaleString()} mL @ ${Math.round(next16 / 16)} mL/hr)`;
+      const total = Math.round(4 * wt * tbsa);
+      const half = Math.round(total / 2);
+      document.getElementById("burnOutputBox").textContent = `🔥 Total 24-Hr Ringer Lactate: ${total.toLocaleString("en-IN")} mL (First 8 hrs: ${half.toLocaleString("en-IN")} mL @ ${Math.round(half / 8)} mL/hr • Next 16 hrs: ${half.toLocaleString("en-IN")} mL @ ${Math.round(half / 16)} mL/hr)`;
+    }
+
+    function getSmartOfflineNursingAnswer(query) {
+      const q = (query || "").toLowerCase();
+      if (q.includes("antidote")) {
+        if (q.includes("vit k") || q.includes("vitamin k") || q.includes("warfarin") || q.includes("coumadin")) {
+          return "🩺 NORCET Pharmacology Pearl (Vitamin K & Warfarin):\n• Important Concept: Vitamin K (Phytonadione) is itself the specific antidote for Warfarin (Coumadin) toxicity (monitored via PT/INR; normal INR: 0.8–1.2, therapeutic on Warfarin: 2.0–3.0).\n• What if Vitamin K overdose/thrombosis occurs? Vitamin K has no direct chemical antidote; anticoagulation with Heparin or LMWH is used if excessive clotting occurs.\n• Nursing Priority: Administer IV Vitamin K slowly (risk of anaphylaxis) and keep Fresh Frozen Plasma (FFP) ready for life-threatening bleeding.";
+        }
+        if (q.includes("heparin")) {
+          return "🩺 Antidote for Heparin Toxicity:\n• Specific Antidote: Protamine Sulfate (1 mg neutralizes ~100 units of unfractionated heparin).\n• Lab Monitoring: aPTT (Normal: 25–35 sec; Therapeutic: 1.5–2.5× control).\n• Priority Action: Stop heparin infusion immediately if active bleeding or aPTT > 100 sec.";
+        }
+        if (q.includes("mgso4") || q.includes("magnesium")) {
+          return "🩺 Antidote for Magnesium Sulfate (MgSO₄) Toxicity:\n• Specific Antidote: 10% Calcium Gluconate (10 mL IV slowly over 3–10 minutes).\n• Early Toxicity Signs (BURP): Blood pressure drop, Urine output < 30 mL/hr, Respiratory rate < 12/min, Patellar reflex absent.\n• Priority Action: Stop MgSO₄ infusion immediately and check deep tendon reflexes.";
+        }
+        if (q.includes("morphine") || q.includes("opioid") || q.includes("fentanyl")) {
+          return "🩺 Antidote for Opioid / Morphine Toxicity:\n• Specific Antidote: Naloxone (Narcan) 0.4–2 mg IV/IM.\n• Hallmark Triad: Respiratory depression (RR < 12/min), pinpoint pupils, and coma.\n• Nursing Tip: Naloxone has a shorter half-life than morphine—monitor closely for recurrent respiratory depression.";
+        }
+        if (q.includes("paracetamol") || q.includes("acetaminophen")) {
+          return "🩺 Antidote for Paracetamol (Acetaminophen) Toxicity:\n• Specific Antidote: N-Acetylcysteine (NAC) — most effective within 8–10 hours of ingestion.\n• Target Organ: Hepatotoxicity (monitor AST, ALT, bilirubin, and PT/INR).";
+        }
+        if (q.includes("digoxin")) {
+          return "🩺 Antidote for Digoxin Toxicity:\n• Specific Antidote: Digoxin Immune Fab (Digibind).\n• Classic Signs: Yellow-green vision (xanthopsia), nausea/vomiting, bradycardia (hold if HR < 60 bpm in adults).\n• Key Risk Factor: Hypokalemia (K⁺ < 3.5 mEq/L) precipitates digoxin toxicity.";
+        }
+        if (q.includes("benzodiazepine") || q.includes("diazepam") || q.includes("midazolam")) {
+          return "🩺 Antidote for Benzodiazepine Overdose:\n• Specific Antidote: Flumazenil (Romazicon) IV.\n• Warning: Use cautiously in patients on chronic benzodiazepines or TCA co-ingestion due to seizure risk.";
+        }
+        if (q.includes("organophosphate") || q.includes("atropine") || q.includes("poison")) {
+          return "🩺 Antidote for Organophosphate Poisoning:\n• Specific Antidotes: Atropine Sulfate (blocks muscarinic SLUDGE symptoms) + Pralidoxime / 2-PAM (reactivates cholinesterase).\n• Endpoint of Atropinization: Drying of tracheobronchial secretions and heart rate > 80–100 bpm.";
+        }
+        if (q.includes("iron")) {
+          return "🩺 Antidote for Iron Toxicity:\n• Specific Antidote: Deferoxamine (Desferal) IV/IM chelation therapy.\n• Expected Side Effect: Vin rosé (reddish-pink) urine indicates successful iron chelation.";
+        }
+        return "🩺 High-Yield NORCET Antidotes Quick List:\n• Warfarin → Vitamin K (Phytonadione)\n• Heparin → Protamine Sulfate\n• MgSO₄ → 10% Calcium Gluconate\n• Opioids/Morphine → Naloxone\n• Paracetamol → N-Acetylcysteine (NAC)\n• Benzodiazepines → Flumazenil\n• Digoxin → Digibind (Digoxin Immune Fab)\n• Organophosphates → Atropine + Pralidoxime (2-PAM)\n• Iron → Deferoxamine";
+      }
+      if (q.includes("potassium") || q.includes("k+") || q.includes("hyperkalemia") || q.includes("hypokalemia")) {
+        return "🩺 Serum Potassium (K⁺) Clinical Guide:\n• Normal Range: 3.5 – 5.0 mEq/L.\n• Hyperkalemia (> 5.0): Tall peaked T waves, widened QRS. Priority: 10% Calcium Gluconate IV (cardioprotective), Regular Insulin + D50W, Kayexalate.\n• Hypokalemia (< 3.5): Flattened T wave, ST depression, prominent U wave. Never give KCl as IV push!";
+      }
+      if (q.includes("gcs") || q.includes("glasgow")) {
+        return "🩺 Glasgow Coma Scale (GCS) Breakdown:\n• Eye Opening (E): 1 to 4 | Verbal Response (V): 1 to 5 | Motor Response (M): 1 to 6.\n• Total Score: Minimum 3 (Deep Coma) to Maximum 15 (Fully Alert).\n• Critical NORCET Rule: GCS ≤ 8 requires immediate Endotracheal Intubation ('Less than 8, Intubate').";
+      }
+      return `🩺 NORCET Clinical Breakdown for "${query}":\n• Key Concept: Identify the underlying physiological alteration and correlate with diagnostic lab/vital parameters.\n• Priority Nursing Action: Follow ABC (Airway, Breathing, Circulation) and Maslow's physiological needs before psychosocial care or documentation.\n• Tip: Add your Gemini API Key in Admin Settings for unlimited custom AI explanations on any topic!`;
     }
 
     async function handleStudentAiDoubt(e) {
@@ -2111,14 +2151,18 @@
       box.classList.remove("hidden");
       box.textContent = "Generating AIIMS NORCET clinical explanation...";
 
-      if (appState.geminiKey) {
+      const apiKey = (appState.geminiKey || "").trim();
+      if (apiKey) {
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${appState.geminiKey}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `As an AIIMS NORCET Nursing Faculty, give a concise Quick Answer, Clinical Rationale, and Nursing Priority for: ${query}` }] }]
+              systemInstruction: {
+                parts: [{ text: "You are an expert AIIMS NORCET Nursing Officer educator. Give an accurate, direct Quick Answer, Clinical Rationale, and High-Yield NORCET Exam Pearl in concise bullet points." }]
+              },
+              contents: [{ parts: [{ text: query }] }]
             })
           });
           const data = await res.json();
@@ -2131,7 +2175,7 @@
           }
         } catch (err) {}
       }
-      box.textContent = `🩺 NORCET Clinical Breakdown for "${query}":\n• Priority Assessment: Always check Airway, Breathing, Circulation (ABC) and baseline vital signs first.\n• Nursing Action: Intervene immediately on life-threatening signs and notify the treating physician.\n• Exam Tip: Eliminate options that delay care or delegate unstable patient assessment.`;
+      box.textContent = getSmartOfflineNursingAnswer(query);
       btn.disabled = false;
       btn.textContent = "Get Instant AI Explanation →";
     }
