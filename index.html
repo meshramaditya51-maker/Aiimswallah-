@@ -13,7 +13,7 @@
   <link rel="shortcut icon" href="/icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icon-512.png" />
   <script>
-    // Ensure iPhone Safari always receives a pure PNG apple-touch-icon even if uploaded image is JPG/WebP
+    // Ensure iPhone Safari always receives a pure PNG apple-touch-icon
     window.addEventListener("DOMContentLoaded", function () {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -69,19 +69,17 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 1. AUTH GATEWAY (STUDENT EMAIL OTP + SECRET ADMIN LOGIN)                -->
+  <!-- 1. AUTH GATEWAY (REAL GMAIL VERIFICATION + STRICT ADMIN LOGIN)          -->
   <!-- ======================================================================= -->
   <section id="authGateway" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-teal-950">
     <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-2">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0b1736] via-[#13295c] to-[#0a142e] border border-amber-400/50 shadow-xl flex items-center justify-center relative overflow-hidden">
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.28),transparent_65%)]"></div>
           <svg class="w-10 h-10 relative z-10" viewBox="0 0 64 64" fill="none">
             <rect x="28" y="6" width="8" height="18" rx="2" fill="#fbbf24"/>
             <rect x="23" y="11" width="18" height="8" rx="2" fill="#f59e0b"/>
             <path d="M14 50L25 26L33 44L41 28L51 50" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M18 39C28 45 40 39 50 24" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-            <path d="M44 23H51V30" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <h1 class="text-2xl font-black tracking-tight text-slate-900">
@@ -90,7 +88,6 @@
         <p class="text-xs font-semibold text-slate-500">AIIMS NORCET, RRB, ESIC & Nursing Officer Academy</p>
       </div>
 
-      <!-- Role Toggle -->
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-extrabold">
         <button id="btnRoleStudent" type="button" onclick="switchAuthRole('student')" class="py-2.5 rounded-xl bg-white text-slate-900 shadow-xs transition">
           🎓 Student Portal
@@ -100,9 +97,9 @@
         </button>
       </div>
 
-      <!-- Student Login / Live OTP Register -->
+      <!-- Student Login / Real Gmail Verification Form -->
       <form id="studentAuthForm" onsubmit="handleStudentAuth(event)" class="space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <span id="stuAuthModeTitle" class="text-xs font-extrabold text-slate-800">Student Login</span>
           <button type="button" id="toggleStuRegBtn" onclick="toggleStudentRegister()" class="text-xs font-bold text-indigo-600 hover:underline">
             New Student? Verify Email →
@@ -122,9 +119,9 @@
         <input id="stuEmailInput" type="email" required placeholder="Enter Registered Gmail / Email ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
         <input id="stuPassInput" type="password" required minlength="6" placeholder="Password (min 6 characters)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
 
-        <div id="stuOtpBox" class="hidden space-y-2 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 text-xs">
-          <p id="stuOtpHint" class="font-bold text-emerald-900 leading-relaxed">📩 Real verification link sent to your Gmail inbox! Open your email, click the verification link, and then tap below:</p>
-          <button type="button" onclick="resendFirebaseVerificationEmail()" class="text-[11px] font-extrabold text-indigo-700 hover:underline">↻ Resend Verification Link to Email</button>
+        <div id="stuOtpBox" class="hidden space-y-2 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+          <p id="stuOtpHint" class="text-[11px] font-bold text-emerald-950 leading-relaxed">📩 Check your Gmail Inbox for verification link.</p>
+          <button type="button" onclick="resendFirebaseVerificationEmail()" class="text-[11px] font-extrabold text-indigo-700 hover:underline">↻ Resend Gmail Verification Link</button>
         </div>
 
         <button id="stuAuthSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-md transition">
@@ -145,14 +142,13 @@
   </section>
 
   <!-- ======================================================================= -->
-  <!-- 2. MAIN APP SHELL (HEADER + STUDENT VIEW + ADMIN CMS VIEW)              -->
+  <!-- 2. MAIN APP SHELL (STUDENT PORTAL + ADMIN CMS)                          -->
   <!-- ======================================================================= -->
   <div id="mainAppShell" class="hidden min-h-screen flex flex-col">
-    <!-- Sticky Top Header -->
     <header class="sticky top-0 z-40 bg-[#0b1736] text-white border-b border-slate-800 shadow-lg">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0b1736] via-[#173373] to-[#091229] border border-amber-400/60 flex items-center justify-center shrink-0 shadow-inner">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0b1736] via-[#173373] to-[#091229] border border-amber-400/60 flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
               <rect x="28" y="6" width="8" height="18" rx="2" fill="#fbbf24"/>
               <rect x="23" y="11" width="18" height="8" rx="2" fill="#f59e0b"/>
@@ -173,7 +169,7 @@
 
         <div class="flex items-center gap-2 shrink-0">
           <button id="switchPortalBtn" type="button" onclick="toggleAdminStudentPortal()" class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
-            ⚙️ Admin CMS
+            📱 Student Preview
           </button>
           <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition">
             Logout
@@ -182,17 +178,13 @@
       </div>
     </header>
 
-    <!-- ===================================================================== -->
-    <!-- A. STUDENT DASHBOARD VIEW                                             -->
-    <!-- ===================================================================== -->
+    <!-- STUDENT DASHBOARD VIEW -->
     <main id="studentPortalView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
-      <!-- Live Exam Ticker -->
       <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 text-xs font-bold text-amber-950">
         <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">LIVE</span>
         <p id="liveTickerText" class="truncate">AIIMS NORCET-10 Special Mock Series & Rapid Revision PDFs Live Now!</p>
       </div>
 
-      <!-- Student Navigation Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <button onclick="switchStudentTab('home')" id="stabBtn-home" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-xs">🏠 Home & Pro Pass</button>
         <button onclick="switchStudentTab('tests')" id="stabBtn-tests" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">📝 CBT Mock Tests</button>
@@ -202,22 +194,20 @@
         <button onclick="switchStudentTab('ai')" id="stabBtn-ai" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">✨ AI Tutor & Tools</button>
       </div>
 
-      <!-- TAB: HOME & PRO PASS -->
+      <!-- HOME & PRO PASS -->
       <section id="stab-home" class="space-y-5">
-        <!-- Live Target Exam Countdown Banner -->
         <div class="bg-slate-900 text-white rounded-3xl p-4 sm:p-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">⏳ Live Exam Countdown</span>
-            <h3 id="examCountdownTitle" class="font-black text-sm sm:text-base mt-0.5">AIIMS NORCET-10 Target Exam</h3>
+            <h3 id="examCountdownTitle" class="font-black text-sm sm:text-base mt-0.5">AIIMS NORCET-11 Prelims</h3>
           </div>
           <div id="examCountdownBoxes" class="flex items-center gap-2 text-center"></div>
         </div>
 
-        <!-- Pro Pass Hero Card -->
         <div class="bg-gradient-to-br from-[#0b1736] via-indigo-950 to-teal-950 rounded-3xl p-5 sm:p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">AIIMSWALLAH PRO PASS</span>
-            <h2 id="heroWelcomeHeading" class="text-xl sm:text-2xl font-black">Crack AIIMS NORCET in First Attempt 🎯</h2>
+            <h2 class="text-xl sm:text-2xl font-black">Crack AIIMS NORCET in First Attempt 🎯</h2>
             <p class="text-xs text-slate-300 max-w-lg">Unlock all Paid CBT Mock Tests, Section-Locked Prelims Simulator, All-India Rank Leaderboard, and 24/7 AI Clinical Doubt Solver.</p>
           </div>
           <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center shrink-0 space-y-2">
@@ -232,7 +222,6 @@
           </div>
         </div>
 
-        <!-- Promo / Coupon Code Redeem Box -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p class="font-extrabold text-xs text-slate-900">🎟️ Have a Promo / Scholarship Coupon Code?</p>
@@ -244,10 +233,8 @@
           </div>
         </div>
 
-        <!-- Daily Free NORCET Question of the Day (QOTD) -->
         <div id="homeQotdCard" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3"></div>
 
-        <!-- Smart Wrong-Questions Re-Attempt Vault (Mistake Notebook) -->
         <div class="bg-gradient-to-r from-rose-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <span class="text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/30 px-2.5 py-0.5 rounded-full">🔁 Toppers Revision Secret</span>
@@ -260,18 +247,17 @@
         </div>
       </section>
 
-      <!-- TAB: CBT MOCK TESTS (SUBJECT-WISE FOLDERS) -->
+      <!-- CBT MOCK TESTS -->
       <section id="stab-tests" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 class="font-black text-base text-slate-900">📝 CBT Mock Test Series</h3>
           <span class="text-xs font-bold text-slate-500">+1.0 Correct • -0.33 Negative Marking</span>
         </div>
-        <!-- Subject Filter Pills -->
         <div id="studentSubjectFilterBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="studentTestGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- TAB: FLIP FLASHCARDS -->
+      <!-- FLIP FLASHCARDS -->
       <section id="stab-flashcards" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="font-black text-base text-slate-900">🃏 High-Yield Nursing Flip Flashcards</h3>
@@ -280,21 +266,20 @@
         <div id="studentFlashcardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- TAB: PDF NOTES & VIDEO CLASSES -->
+      <!-- PDF NOTES & VIDEO CLASSES -->
       <section id="stab-resources" class="hidden space-y-4">
         <h3 class="font-black text-base text-slate-900">📚 Rapid Revision PDF Notes & Video Lectures</h3>
         <div id="studentResourceGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
       </section>
 
-      <!-- TAB: MY RANKS & RESULTS -->
+      <!-- MY RANKS & RESULTS -->
       <section id="stab-results" class="hidden space-y-4">
         <h3 class="font-black text-base text-slate-900">🏆 My Exam Attempts, Percentiles & All-India Ranks</h3>
         <div id="studentResultsList" class="space-y-3"></div>
       </section>
 
-      <!-- TAB: AI TUTOR & CLINICAL CALCULATORS -->
+      <!-- AI TUTOR & CLINICAL CALCULATORS -->
       <section id="stab-ai" class="hidden max-w-3xl mx-auto space-y-5">
-        <!-- Built-in Nursing Clinical Calculators & ABG Interpreter -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -308,39 +293,20 @@
             </div>
           </div>
 
-          <!-- Tool 1: Live ABG Interpreter -->
           <div id="clinToolAbg" class="space-y-3 text-xs">
             <div class="grid grid-cols-3 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">pH (7.35–7.45)</label>
-                <input id="abgPh" type="number" step="0.01" value="7.28" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">PaCO₂ (35–45)</label>
-                <input id="abgPaco2" type="number" step="0.1" value="52" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">HCO₃⁻ (22–26)</label>
-                <input id="abgHco3" type="number" step="0.1" value="24" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-              </div>
+              <div><label class="font-bold text-slate-600 block mb-1">pH (7.35–7.45)</label><input id="abgPh" type="number" step="0.01" value="7.28" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">PaCO₂ (35–45)</label><input id="abgPaco2" type="number" step="0.1" value="52" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">HCO₃⁻ (22–26)</label><input id="abgHco3" type="number" step="0.1" value="24" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
             </div>
             <button type="button" onclick="interpretAbgValues()" class="px-4 py-2 rounded-xl bg-teal-700 text-white font-extrabold">Interpret ABG Now →</button>
-            <div id="abgOutputBox" class="p-3 rounded-2xl bg-teal-50 border border-teal-200 font-bold text-teal-950">
-              🩺 Result: Uncompensated Respiratory Acidosis (pH &lt; 7.35, PaCO₂ &gt; 45, normal HCO₃⁻)
-            </div>
+            <div id="abgOutputBox" class="p-3 rounded-2xl bg-teal-50 border border-teal-200 font-bold text-teal-950">🩺 Result: Uncompensated Respiratory Acidosis (pH &lt; 7.35, PaCO₂ &gt; 45, normal HCO₃⁻)</div>
           </div>
 
-          <!-- Tool 2: IV Drip Rate Calculator -->
           <div id="clinToolIv" class="hidden space-y-3 text-xs">
             <div class="grid grid-cols-3 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Volume (mL)</label>
-                <input id="ivVol" type="number" value="1000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Time (Hours)</label>
-                <input id="ivHrs" type="number" step="0.5" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-              </div>
+              <div><label class="font-bold text-slate-600 block mb-1">Volume (mL)</label><input id="ivVol" type="number" value="1000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Time (Hours)</label><input id="ivHrs" type="number" step="0.5" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
               <div>
                 <label class="font-bold text-slate-600 block mb-1">Drop Factor</label>
                 <select id="ivFactor" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
@@ -351,31 +317,19 @@
               </div>
             </div>
             <button type="button" onclick="calculateIvDrip()" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-extrabold">Calculate Flow Rate →</button>
-            <div id="ivOutputBox" class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-indigo-950">
-              💧 Flow Rate: 31 drops/min (125 mL/hr)
-            </div>
+            <div id="ivOutputBox" class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-indigo-950">💧 Flow Rate: 31 drops/min (125 mL/hr)</div>
           </div>
 
-          <!-- Tool 3: Parkland Burn Resuscitation -->
           <div id="clinToolBurn" class="hidden space-y-3 text-xs">
             <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Patient Weight (kg)</label>
-                <input id="burnWt" type="number" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Total Burn Area (% TBSA)</label>
-                <input id="burnTbsa" type="number" max="100" value="36" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-              </div>
+              <div><label class="font-bold text-slate-600 block mb-1">Patient Weight (kg)</label><input id="burnWt" type="number" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Total Burn Area (% TBSA)</label><input id="burnTbsa" type="number" max="100" value="36" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" /></div>
             </div>
             <button type="button" onclick="calculateParklandBurn()" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-extrabold">Calculate RL Fluid →</button>
-            <div id="burnOutputBox" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 font-bold text-amber-950">
-              🔥 Total 24-Hr Ringer Lactate: 8,640 mL (First 8 hrs: 4,320 mL @ 540 mL/hr • Next 16 hrs: 4,320 mL @ 270 mL/hr)
-            </div>
+            <div id="burnOutputBox" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 font-bold text-amber-950">🔥 Total 24-Hr Ringer Lactate: 8,640 mL</div>
           </div>
         </div>
 
-        <!-- 24/7 AI Nursing Doubt Solver -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
           <div>
             <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">✨ Gemini AI Clinical Educator</span>
@@ -383,31 +337,23 @@
           </div>
           <form onsubmit="handleStudentAiDoubt(event)" class="space-y-3">
             <textarea id="stuDoubtInput" rows="3" required placeholder="Ask any NORCET clinical scenario, antidote, drug dose, or ECG question..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-xs font-medium"></textarea>
-            <button id="stuDoubtBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">
-              Get Instant AI Explanation →
-            </button>
+            <button id="stuDoubtBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">Get Instant AI Explanation →</button>
           </form>
           <div id="stuDoubtReplyBox" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed"></div>
         </div>
       </section>
     </main>
 
-    <!-- ===================================================================== -->
-    <!-- B. ADMIN CMS CONTROL PANEL VIEW                                       -->
-    <!-- ===================================================================== -->
+    <!-- ADMIN CMS CONTROL PANEL VIEW -->
     <main id="adminPortalView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
-      <!-- Admin Top Action Bar -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="font-black text-base text-slate-900">⚙️ AIIMSWALLAH Live Faculty CMS</h2>
           <p class="text-xs text-slate-500">Saare changes Firebase Realtime Cloud par sync hote hain — bina Play Store update ke live!</p>
         </div>
-        <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">
-          Save & Sync Cloud Now ☁️
-        </button>
+        <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">Save & Sync Cloud Now ☁️</button>
       </div>
 
-      <!-- Admin Sub-Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <button onclick="switchAdminTab('tests')" id="atabBtn-tests" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-indigo-900 text-white">📝 Mock Tests & AI Creator</button>
         <button onclick="switchAdminTab('flashcards')" id="atabBtn-flashcards" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🃏 Flashcards</button>
@@ -419,7 +365,6 @@
       <!-- ADMIN TAB 1: MOCK TESTS & AI CREATOR -->
       <section id="atab-tests" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 space-y-4">
-          <!-- 1-Click AI Test Generator -->
           <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white rounded-3xl p-4 space-y-3 shadow-md">
             <h3 class="font-extrabold text-sm">✨ 1-Click AI Test & Question Generator</h3>
             <input id="aiGenTopicInput" type="text" placeholder="Topic (e.g., CPR, Gynaecology, Anatomy)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 text-xs text-white" />
@@ -437,12 +382,9 @@
               </select>
               <input id="aiGenPriceInput" type="number" value="49" disabled placeholder="₹ Price" class="px-2.5 py-2 rounded-xl bg-slate-800/50 border border-indigo-400/30 font-bold" />
             </div>
-            <button id="aiGenBtn" type="button" onclick="handleAiGenerateTest()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
-              ✨ Generate Complete Test & Sync Live
-            </button>
+            <button id="aiGenBtn" type="button" onclick="handleAiGenerateTest()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">✨ Generate Complete Test & Sync Live</button>
           </div>
 
-          <!-- Manual Test Form -->
           <form onsubmit="handleSaveAdminTest(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <h3 id="admTestFormHeading" class="font-extrabold text-sm text-slate-900">➕ Create Manual Mock Test</h3>
@@ -450,7 +392,7 @@
             </div>
             <input id="admTestId" type="hidden" />
             <input id="admTestTitle" type="text" required placeholder="Test Title (e.g., AIIMS NORCET Grand Test 01)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-            <input id="admTestSubject" type="text" required value="Full Syllabus (NORCET)" placeholder="Subject Folder (e.g., Fundamental of Nursing)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input id="admTestSubject" type="text" required value="Full Syllabus (NORCET)" placeholder="Subject Folder" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             <div class="grid grid-cols-2 gap-2">
               <select id="admTestAccess" onchange="toggleAdminTestPrice()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
                 <option value="free">Free Test</option>
@@ -470,19 +412,15 @@
               <input id="admTestMarks" type="number" value="100" required placeholder="Marks" class="px-3 py-2 rounded-xl border border-slate-300" />
               <input id="admTestValidity" type="number" value="30" placeholder="Validity Days" class="px-3 py-2 rounded-xl border border-slate-300" />
             </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">
-              Save Test & Add Questions
-            </button>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">Save Test & Add Questions</button>
           </form>
         </div>
-
         <div id="adminTestsList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
-      <!-- ADMIN TAB 2: FLASHCARDS (MANUAL + AI GENERATOR) -->
+      <!-- ADMIN TAB 2: FLASHCARDS -->
       <section id="atab-flashcards" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 space-y-4">
-          <!-- AI Flashcard Generator -->
           <div class="bg-gradient-to-br from-teal-900 to-slate-900 text-white rounded-3xl p-4 space-y-2.5 text-xs">
             <h3 class="font-extrabold text-sm">✨ 1-Click AI Flashcard Generator</h3>
             <input id="aiFcTopicInput" type="text" placeholder="Topic (e.g., Antidotes, Cranial Nerves, Lab Values)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-teal-400/30 text-white" />
@@ -492,12 +430,9 @@
                 <option value="10">10 Cards</option>
                 <option value="15">15 Cards</option>
               </select>
-              <button id="aiFcGenBtn" type="button" onclick="handleAiGenerateFlashcards()" class="flex-1 py-2 rounded-xl bg-amber-400 text-slate-950 font-black">
-                ✨ Generate Flashcards
-              </button>
+              <button id="aiFcGenBtn" type="button" onclick="handleAiGenerateFlashcards()" class="flex-1 py-2 rounded-xl bg-amber-400 text-slate-950 font-black">✨ Generate Flashcards</button>
             </div>
           </div>
-
           <form onsubmit="handleSaveFlashcard(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900">➕ Add Manual Flashcard</h3>
             <input id="fcTopicInput" type="text" required placeholder="Subject / Topic (e.g., Pharmacology)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -514,7 +449,7 @@
         <div class="lg:col-span-5">
           <form onsubmit="handleSaveResource(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900">📚 Add PDF Note or Video Lecture</h3>
-            <input id="resTitleInput" type="text" required placeholder="Title (e.g., Acid-Base & ABG Rapid Chart)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <input id="resTitleInput" type="text" required placeholder="Title" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             <div class="grid grid-cols-2 gap-2">
               <select id="resTypeInput" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
                 <option value="PDF Note">📄 PDF Note</option>
@@ -529,9 +464,8 @@
         <div id="adminResourcesList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
-      <!-- ADMIN TAB 4: STUDENTS, REPORTED QUESTIONS & REVENUE TRACKER -->
+      <!-- ADMIN TAB 4: STUDENTS & REVENUE -->
       <section id="atab-students" class="hidden space-y-5">
-        <!-- Revenue Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div class="bg-gradient-to-br from-emerald-600 to-teal-800 text-white rounded-3xl p-4 shadow-xs">
             <span class="text-[10px] font-extrabold uppercase opacity-80">💰 Total Revenue Collected</span>
@@ -546,14 +480,10 @@
             <p id="revTotalStudents" class="text-2xl font-black text-indigo-700 mt-1">0</p>
           </div>
         </div>
-
-        <!-- Recent Purchases Ledger -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
           <h3 class="font-extrabold text-sm text-slate-900">💳 Recent Purchases & Course Unlocks</h3>
           <div id="adminSalesList" class="space-y-2 text-xs"></div>
         </div>
-
-        <!-- Reported Question Alerts -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sm text-slate-900">🚩 Student Reported Questions</h3>
@@ -561,76 +491,44 @@
           </div>
           <div id="adminReportsList" class="space-y-2 text-xs"></div>
         </div>
-
-        <!-- Registered Students & Unverified Removal -->
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
           <h3 class="font-extrabold text-sm text-slate-900">👥 Registered Students & Unverified User Moderation</h3>
           <div id="adminStudentsList" class="space-y-2 text-xs"></div>
         </div>
       </section>
 
-      <!-- ADMIN TAB 5: FIREBASE, RAZORPAY, COUPONS & SETTINGS -->
+      <!-- ADMIN TAB 5: SETTINGS & COUPONS -->
       <section id="atab-settings" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7">
           <form onsubmit="handleSaveAdminSettings(event)" class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900">☁️ Cloud Sync, Razorpay, Exam Countdown & Pricing</h3>
-            <div>
-              <label class="font-bold text-slate-600 block mb-1">Firebase Realtime Database URL</label>
-              <input id="setFirebaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-600 block mb-1">Firebase Web API Key (For Real Gmail Inbox Verification)</label>
-              <input id="setFirebaseApiKey" type="text" placeholder="AIzaSy... (From Firebase Project Settings)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <h3 class="font-extrabold text-sm text-slate-900">☁️ Cloud Sync, Firebase Auth, Razorpay & Pricing</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="font-bold text-slate-600 block mb-1">Firebase Realtime Database URL</label><input id="setFirebaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Firebase Web API Key (Real Gmail OTP)</label><input id="setFirebaseApiKey" type="text" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label>
-                <input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label>
-                <input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
+              <div><label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label><input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label><input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Pro Price (₹)</label>
-                <input id="setProPrice" type="number" value="299" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Discount (%)</label>
-                <input id="setDiscountPct" type="number" min="0" max="100" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label>
-                <input id="setProValidity" type="number" min="1" value="90" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
+              <div><label class="font-bold text-slate-600 block mb-1">Pro Price (₹)</label><input id="setProPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Discount (%)</label><input id="setDiscountPct" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label><input id="setProValidity" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Target Exam Name</label>
-                <input id="setTargetExamName" type="text" placeholder="AIIMS NORCET-11 Prelims" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Target Exam Date</label>
-                <input id="setTargetExamDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
+              <div><label class="font-bold text-slate-600 block mb-1">Target Exam Name</label><input id="setTargetExamName" type="text" placeholder="AIIMS NORCET-11 Prelims" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Target Exam Date</label><input id="setTargetExamDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
-            <div>
-              <label class="font-bold text-slate-600 block mb-1">Live Announcement Ticker</label>
-              <input id="setTickerInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-            </div>
-            <button id="saveAdminSettingsBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-white font-extrabold">Save Settings & Sync Cloud ☁️</button>
+            <div><label class="font-bold text-slate-600 block mb-1">Live Announcement Ticker</label><input id="setTickerInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-900 text-white font-extrabold">Save Settings & Sync Cloud ☁️</button>
           </form>
         </div>
-
-        <!-- Promo / Coupon Code Generator -->
         <div class="lg:col-span-5 space-y-3">
           <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3 text-xs">
             <h3 class="font-extrabold text-sm text-slate-900">🎟️ Promo & Scholarship Coupon Generator</h3>
             <div class="grid grid-cols-2 gap-2">
               <input id="newCouponCode" type="text" placeholder="Code (e.g. NORCET50)" class="px-3 py-2 rounded-xl border border-slate-300 uppercase font-bold" />
-              <input id="newCouponPct" type="number" min="5" max="100" value="50" placeholder="% Off (100 = Free)" class="px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              <input id="newCouponPct" type="number" min="5" max="100" value="50" placeholder="% Off" class="px-3 py-2 rounded-xl border border-slate-300 font-bold" />
             </div>
             <button type="button" onclick="handleAddCouponCode()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">+ Create Coupon Code</button>
             <div id="adminCouponsList" class="space-y-1.5 pt-2"></div>
@@ -641,13 +539,13 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 3. FULL-SCREEN FIXED CBT EXAM MODAL                                     -->
+  <!-- 3. FULL-SCREEN CBT EXAM SIMULATOR                                       -->
   <!-- ======================================================================= -->
   <div id="cbtModal" class="fixed inset-0 z-50 hidden bg-slate-50 w-screen h-screen overflow-hidden flex flex-col">
     <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-800">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span id="cbtWatermarkBadge" class="inline-block text-[10px] font-bold bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full truncate max-w-full">Protected NORCET CBT Session</span>
+          <span id="cbtWatermarkBadge" class="inline-block text-[10px] font-bold bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">Protected NORCET CBT Session</span>
           <span id="cbtSectionBadge" class="hidden text-[10px] font-extrabold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 px-2 py-0.5 rounded-full">🔒 Section 1/5 Locked</span>
         </div>
         <h3 id="cbtExamTitle" class="font-extrabold text-sm sm:text-base text-white truncate mt-0.5">CBT Test</h3>
@@ -659,16 +557,10 @@
         <button type="button" onclick="closeCbtModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">Exit</button>
       </div>
     </div>
-
-    <!-- Question Palette -->
     <div id="cbtPaletteRow" class="bg-white border-b border-slate-200 px-4 py-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
-
-    <!-- Question Body -->
     <div class="flex-1 overflow-y-auto px-4 py-5 max-w-2xl w-full mx-auto">
       <div id="cbtQuestionCard" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4"></div>
     </div>
-
-    <!-- Bottom Controls -->
     <div class="bg-white border-t border-slate-200 px-4 py-3 shrink-0">
       <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-1.5">
@@ -682,7 +574,7 @@
     </div>
   </div>
 
-  <!-- CBT Submit Confirmation Popup -->
+  <!-- CBT Submit Confirmation Modal -->
   <div id="cbtConfirmModal" class="fixed inset-0 z-[60] hidden bg-slate-950/75 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 text-xs">
       <h3 class="font-black text-base text-slate-900">📊 Final Exam Submission Summary</h3>
@@ -695,18 +587,23 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 4. SCORECARD, AIR RANK, LEADERBOARD & AI SOLUTION MODAL                 -->
+  <!-- 4. SCORECARD, AIR RANK, LEADERBOARD & AI SOLUTION (FULL-SCREEN)         -->
   <!-- ======================================================================= -->
-  <div id="scorecardModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-3">
-    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="scorecardTitle" class="font-black text-base text-slate-900">🏆 Scorecard & Rank Analysis</h3>
-        <button type="button" onclick="document.getElementById('scorecardModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">✕ Close</button>
+  <div id="scorecardModal" class="fixed inset-0 z-50 hidden bg-slate-50 w-screen h-screen overflow-hidden flex flex-col">
+    <div class="bg-[#0b1736] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b border-slate-800 shadow-md">
+      <div class="min-w-0">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">📊 Complete Performance & Solution Analysis</span>
+        <h3 id="scorecardTitle" class="font-black text-sm sm:text-base text-white truncate mt-0.5">🏆 Scorecard & Rank Analysis</h3>
       </div>
-      <div id="scorecardSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
-      <div id="scorecardLeaderboardBox" class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-1.5 text-xs"></div>
-      <div id="scorecardTopicsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
-      <div id="scorecardReviewList" class="space-y-2.5 text-xs"></div>
+      <button type="button" onclick="document.getElementById('scorecardModal').classList.add('hidden')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-white text-xs font-extrabold shrink-0 transition">✕ Close Scorecard</button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-4 py-5">
+      <div class="max-w-4xl mx-auto space-y-4 pb-8">
+        <div id="scorecardSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+        <div id="scorecardLeaderboardBox" class="p-4 rounded-2xl bg-slate-900 text-white space-y-1.5 text-xs"></div>
+        <div id="scorecardTopicsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+        <div id="scorecardReviewList" class="space-y-3 text-xs"></div>
+      </div>
     </div>
   </div>
 
@@ -947,11 +844,12 @@
       if (!url) return;
       try {
         const res = await fetch(`${url}/aiimswallah_cms.json`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && typeof data === "object") {
-          appState = { ...appState, ...data };
-          localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            appState = { ...appState, ...data };
+            localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+          }
         }
         if (currentUser && currentUser.role === "student") {
           const uRes = await fetch(`${url}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`);
@@ -1055,7 +953,6 @@
 
       submitBtn.disabled = true;
 
-      // MODE 1: REAL FIREBASE EMAIL VERIFICATION (NO DUMMY CODE)
       if (isStudentRegisterMode) {
         if (!pendingVerifyIdToken) {
           submitBtn.textContent = "⏳ Sending Real Verification Email...";
@@ -1069,7 +966,6 @@
             if (!signUpRes.ok) {
               const errMsg = signUpData?.error?.message || "Signup failed";
               if (errMsg === "EMAIL_EXISTS") {
-                // Account already exists in Firebase Auth: sign in & resend verification email!
                 const retrySignIn = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${fbApiKey}`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -1103,7 +999,6 @@
               body: JSON.stringify({ requestType: "VERIFY_EMAIL", idToken: pendingVerifyIdToken })
             });
 
-            // Save pending student profile in Firebase RTDB
             await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
@@ -1132,7 +1027,6 @@
           }
         }
 
-        // Step 2: Check with Google Firebase if student actually clicked the Gmail link
         submitBtn.textContent = "⏳ Checking Gmail Verification Status...";
         try {
           const lookupRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${fbApiKey}`, {
@@ -1149,7 +1043,6 @@
             return;
           }
 
-          // Mark verified in RTDB
           await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -1172,7 +1065,6 @@
         }
       }
 
-      // MODE 2: EXISTING STUDENT REAL FIREBASE LOGIN
       submitBtn.textContent = "⏳ Verifying Gmail & Password...";
       try {
         const signInRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${fbApiKey}`, {
@@ -1193,7 +1085,6 @@
           return;
         }
 
-        // Check emailVerified flag from Google Firebase
         const lookupRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${fbApiKey}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2072,7 +1963,6 @@
         date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
       };
 
-      // Sync Live All-India Leaderboard
       try {
         const lbUrl = `${getFirebaseBaseUrl()}/aiimswallah_leaderboard/${activeCbtTest.id}.json`;
         const lbRes = await fetch(lbUrl);
@@ -2095,7 +1985,6 @@
         record.leaderboardTop = sorted.slice(0, 10);
       } catch (e) {}
 
-      // Save wrong questions into Mistake Notebook Vault
       const wrongQs = reviewItems.filter(r => r.status === "wrong");
       if (wrongQs.length) {
         appState.mistakeVault = appState.mistakeVault || [];
@@ -2159,19 +2048,28 @@
         `).join("")}
       `;
 
+      const strongHtml = (record.strongTopics || []).length
+        ? record.strongTopics.map(s => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">${s.topic} (${s.acc}%)</span>`).join("")
+        : `<span class="text-emerald-800">Keep practicing!</span>`;
+      const weakHtml = (record.weakTopics || []).length
+        ? record.weakTopics.map(w => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white font-bold">${w.topic} (${w.acc}%)</span>`).join("")
+        : `<span class="text-rose-800">No weak topics!</span>`;
+
       document.getElementById("scorecardTopicsBox").innerHTML = `
-        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-          <p class="font-extrabold text-emerald-900 mb-1">💪 Strong Topics</p>
-          ${(record.strongTopics || []).length ? record.strongTopics.map(s => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">${s.topic} (${s.acc}%)</span>`).join("") : "Attempt more questions to unlock!"}
-        </div>
-        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
-          <p class="font-extrabold text-rose-900 mb-1">⚠️ Weak Topics (Revise)</p>
-          ${(record.weakTopics || []).length ? record.weakTopics.map(w => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white font-bold">${w.topic} (${w.acc}%)</span>`).join("") : "No weak topics!"}
-        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><p class="font-extrabold text-emerald-900 mb-1">💪 Strong Topics</p>${strongHtml}</div>
+        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200"><p class="font-extrabold text-rose-900 mb-1">⚠️ Weak Topics (Revise)</p>${weakHtml}</div>
       `;
 
-      document.getElementById("scorecardReviewList").innerHTML = (record.reviewItems || []).map((item, idx) => `
-        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
+      document.getElementById("scorecardReviewList").innerHTML = (record.reviewItems || []).map((item, idx) => {
+        const letters = ["A", "B", "C", "D"];
+        const hasChosen = item.chosen !== undefined && item.chosen !== null;
+        const isCorrect = hasChosen && item.chosen === item.correct;
+        const yourAnsText = hasChosen
+          ? `${letters[item.chosen]}. ${item.options[item.chosen]}`
+          : "Not Attempted (Skipped)";
+        const correctAnsText = `${letters[item.correct]}. ${item.options[item.correct]}`;
+        return `
+        <div class="p-3.5 rounded-2xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/30" : hasChosen ? "border-rose-200 bg-rose-50/30" : "border-slate-200 bg-slate-50"} space-y-2">
           <div class="flex items-start justify-between gap-2">
             <span class="font-extrabold text-slate-900">Q${idx + 1}. ${item.question}</span>
             <div class="flex gap-1.5 shrink-0">
@@ -2179,11 +2077,19 @@
               <button type="button" onclick="reportQuestionIssue(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">🚩 Report</button>
             </div>
           </div>
-          <p class="text-emerald-800 font-bold">✓ Correct: ${item.options[item.correct]}</p>
-          <p class="text-slate-600">${item.rationale}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="px-3 py-2 rounded-xl border ${isCorrect ? "bg-emerald-50 border-emerald-300 text-emerald-900" : hasChosen ? "bg-rose-50 border-rose-300 text-rose-900" : "bg-slate-100 border-slate-200 text-slate-600"} font-bold">
+              ${isCorrect ? "✅ Your Answer:" : hasChosen ? "❌ Your Answer:" : "⚪ Your Answer:"} ${yourAnsText}
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">
+              🎯 Correct Answer: ${correctAnsText}
+            </div>
+          </div>
+          <p class="text-slate-600"><strong>🩺 Rationale:</strong> ${item.rationale}</p>
           <div id="aiSolBox_${idx}" class="hidden p-2.5 rounded-xl bg-white border border-indigo-200 text-indigo-950 whitespace-pre-line"></div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       document.getElementById("scorecardModal").classList.remove("hidden");
     }
