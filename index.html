@@ -1146,25 +1146,24 @@
     async function generateNursingMcqsViaAi(topic, count) {
       const apiKey = (appState.geminiKey || "").trim();
       if (apiKey) {
-        try {
-          const prompt = `Generate ${count} completely unique, non-repeating AIIMS NORCET nursing MCQs on "${topic}". Each question must test a different clinical concept, drug, lab value, or nursing priority. Return ONLY a valid JSON array of objects with keys: "question", "options" (array of 4 distinct strings), "correct" (0-3 integer), "rationale".`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          if (data?.error) {
-            showToast("Gemini API Key issue: Using built-in 20-Scenario Nursing Engine!");
-          } else {
+        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
+        for (const model of models) {
+          try {
+            const prompt = `Generate ${count} completely unique, non-repeating AIIMS NORCET nursing MCQs on "${topic}". Each question must test a different clinical concept, drug, lab value, or nursing priority. Return ONLY a valid JSON array of objects with keys: "question", "options" (array of 4 distinct strings), "correct" (0-3 integer), "rationale".`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
             const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
             const jsonMatch = raw.match(/\[[\s\S]*\]/);
             if (jsonMatch) {
               const parsed = JSON.parse(jsonMatch[0]);
               if (Array.isArray(parsed) && parsed.length > 0) return parsed;
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
       }
 
       const t = topic.trim();
@@ -1507,18 +1506,24 @@
       const apiKey = (appState.geminiKey || "").trim();
       let cards = null;
       if (apiKey) {
-        try {
-          const prompt = `Generate ${count} high-yield AIIMS NORCET nursing flashcards on "${topic}". Return ONLY a JSON array of objects with "topic", "front", "back".`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const match = raw.match(/\[[\s\S]*\]/);
-          if (match) cards = JSON.parse(match[0]).map((c, i) => ({ id: "fc_" + Date.now() + "_" + i, topic: c.topic || topic, front: c.front, back: c.back }));
-        } catch (e) {}
+        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
+        for (const model of models) {
+          try {
+            const prompt = `Generate ${count} high-yield AIIMS NORCET nursing flashcards on "${topic}". Return ONLY a JSON array of objects with "topic", "front", "back".`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const match = raw.match(/\[[\s\S]*\]/);
+            if (match) {
+              cards = JSON.parse(match[0]).map((c, i) => ({ id: "fc_" + Date.now() + "_" + i, topic: c.topic || topic, front: c.front, back: c.back }));
+              break;
+            }
+          } catch (e) {}
+        }
       }
       if (!cards || !cards.length) {
         const angles = [
@@ -1738,21 +1743,24 @@
       const correctStr = item.options[item.correct];
 
       if (apiKey) {
-        try {
-          const prompt = `You are an AIIMS NORCET nursing faculty. Explain this MCQ concisely in Hinglish/English:\nQuestion: ${item.question}\nOptions: ${item.options.join(" | ")}\nStudent Selected: ${chosenStr}\nCorrect Answer: ${correctStr}\nGive: 1) Why correct option is right, 2) Why other options are wrong, 3) 1 NORCET Exam Pearl.`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (aiText) {
-            box.textContent = aiText.trim();
-            if (btn) btn.disabled = false;
-            return;
-          }
-        } catch (e) {}
+        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
+        for (const model of models) {
+          try {
+            const prompt = `You are an AIIMS NORCET nursing faculty. Explain this MCQ concisely in Hinglish/English:\nQuestion: ${item.question}\nOptions: ${item.options.join(" | ")}\nStudent Selected: ${chosenStr}\nCorrect Answer: ${correctStr}\nGive: 1) Why correct option is right, 2) Why other options are wrong, 3) 1 NORCET Exam Pearl.`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (aiText) {
+              box.textContent = aiText.trim();
+              if (btn) btn.disabled = false;
+              return;
+            }
+          } catch (e) {}
+        }
       }
 
       box.textContent = `🩺 Clinical Breakdown:\n• Correct Option (${correctStr}): ${item.rationale}\n• Your Selection (${chosenStr}): ${item.status === "correct" ? "Bilkul sahi selection! Aapka clinical concept clear hai." : "Is option se pehle primary patient safety / ABC assessment zaroori hai."}\n• 🎯 NORCET Exam Pearl: Always prioritize physiological stability (Airway, Breathing, Circulation) before documentation or routine care.`;
@@ -1798,7 +1806,7 @@
       const apiKey = (appState.geminiKey || "").trim();
       let apiErrorMsg = "";
       if (apiKey) {
-        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
         for (const model of models) {
           try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
@@ -1807,7 +1815,7 @@
               body: JSON.stringify({
                 contents: [{
                   parts: [{
-                    text: `You are a senior AIIMS NORCET Nursing Faculty. Give a clear, accurate, point-wise answer (definition, key values/components, and NORCET exam pearl) for this student question:\n"${rawQ}"`
+                    text: `You are a senior AIIMS NORCET Nursing Faculty. Give a clear, accurate, point-wise answer (definition, mechanism/uses, key values/components, and NORCET exam pearl) for this student question:\n"${rawQ}"`
                   }]
                 }]
               })
