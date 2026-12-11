@@ -88,8 +88,8 @@
         <input id="stuPassInput" type="password" required minlength="6" placeholder="Password (min 6 characters)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
 
         <div id="stuOtpBox" class="hidden space-y-1.5 bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
-          <p id="stuOtpHint" class="text-[11px] font-bold text-emerald-900">Enter 6-digit verification OTP sent to your email:</p>
-          <input id="stuOtpInput" type="text" maxlength="6" placeholder="6-Digit OTP" class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-white text-center font-black tracking-widest text-sm" />
+          <p id="stuOtpHint" class="text-[11px] font-bold text-emerald-900">📩 We have sent a 6-digit verification code to your email inbox:</p>
+          <input id="stuOtpInput" type="text" maxlength="6" placeholder="Enter 6-Digit Email OTP" class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-white text-center font-black tracking-widest text-sm" />
         </div>
 
         <button id="stuAuthSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-md transition">
@@ -643,6 +643,14 @@
               <div><label class="font-bold text-slate-600 block mb-1">Help & Support WhatsApp (with 91)</label><input id="setSupportWhatsapp" type="text" placeholder="919876543210" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
               <div><label class="font-bold text-slate-600 block mb-1">Help & Support Email</label><input id="setSupportEmail" type="email" placeholder="support@aiimswallah.in" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
+            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+              <p class="font-extrabold text-indigo-950">📩 Real Gmail / Email OTP Setup (Free via EmailJS.com)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="setEmailjsService" type="text" placeholder="Service ID (service_...)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white" />
+                <input id="setEmailjsTemplate" type="text" placeholder="Template ID (template_...)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white" />
+                <input id="setEmailjsKey" type="text" placeholder="Public Key (user_...)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white" />
+              </div>
+            </div>
             <div><label class="font-bold text-slate-600 block mb-1">Live Announcement Ticker</label><input id="setTickerInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             <button type="submit" class="w-full py-3 rounded-xl bg-indigo-900 text-white font-extrabold">Save Settings & Sync Cloud ☁️</button>
           </form>
@@ -825,6 +833,9 @@
       geminiKey: "",
       supportWhatsapp: "919999999999",
       supportEmail: "support@aiimswallah.in",
+      emailjsServiceId: "",
+      emailjsTemplateId: "",
+      emailjsPublicKey: "",
       folderBatches: {
         "Critical Care & Emergency": { price: 149, validityDays: 90 },
         "MPSC Nursing Exam": { price: 199, validityDays: 90 },
@@ -1015,6 +1026,9 @@
             razorpayKey: appState.razorpayKey || "",
             supportWhatsapp: appState.supportWhatsapp || "919999999999",
             supportEmail: appState.supportEmail || "support@aiimswallah.in",
+            emailjsServiceId: appState.emailjsServiceId || "",
+            emailjsTemplateId: appState.emailjsTemplateId || "",
+            emailjsPublicKey: appState.emailjsPublicKey || "",
             folderBatches: appState.folderBatches || {},
             coupons: appState.coupons || [],
             ibqs: appState.ibqs || [],
@@ -1109,18 +1123,56 @@
       }
 
       if (isStudentRegisterMode) {
+        const hasRealEmailOtp = !!(appState.emailjsServiceId && appState.emailjsTemplateId && appState.emailjsPublicKey);
+        if (!hasRealEmailOtp) {
+          showToast("⚠️ Email OTP service not active yet! Admin must configure EmailJS keys in Settings.");
+          return;
+        }
         if (!pendingStudentOtp) {
           pendingStudentOtp = String(Math.floor(100000 + Math.random() * 900000));
-          document.getElementById("stuOtpBox").classList.remove("hidden");
-          document.getElementById("stuOtpHint").textContent = `Verification OTP for ${email}: ${pendingStudentOtp}`;
-          submitBtn.textContent = "Verify OTP & Create Account ✓";
-          showToast(`OTP Generated: ${pendingStudentOtp}`);
-          return;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "⏳ Sending Real OTP to Inbox...";
+          try {
+            const mailRes = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                service_id: appState.emailjsServiceId.trim(),
+                template_id: appState.emailjsTemplateId.trim(),
+                user_id: appState.emailjsPublicKey.trim(),
+                template_params: {
+                  to_email: email,
+                  to_name: name,
+                  otp_code: pendingStudentOtp,
+                  app_name: "AIIMSWALLAH"
+                }
+              })
+            });
+            submitBtn.disabled = false;
+            if (!mailRes.ok) {
+              pendingStudentOtp = "";
+              submitBtn.textContent = "Send Verification OTP →";
+              showToast("Could not send OTP email. Check EmailJS settings!");
+              return;
+            }
+            document.getElementById("stuOtpBox").classList.remove("hidden");
+            document.getElementById("stuOtpHint").textContent = `📩 6-digit OTP sent to ${email} (Check Inbox & Spam folder):`;
+            submitBtn.textContent = "Verify Email OTP & Create Account ✓";
+            showToast(`Real OTP sent to ${email}!`);
+            return;
+          } catch (err) {
+            submitBtn.disabled = false;
+            pendingStudentOtp = "";
+            submitBtn.textContent = "Send Verification OTP →";
+            showToast("Network error while sending OTP email!");
+            return;
+          }
         }
         if (document.getElementById("stuOtpInput").value.trim() !== pendingStudentOtp) {
-          showToast("Invalid 6-digit OTP!");
+          showToast("Incorrect 6-digit OTP from email!");
           return;
         }
+
         const newStudent = { role: "student", name, email, passHash: btoa(pass), targetExam, verified: true, registeredViaOtp: true, blocked: false, joinedAt: new Date().toLocaleDateString("en-IN") };
         try {
           await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newStudent) });
@@ -1134,7 +1186,7 @@
         pendingStudentOtp = "";
         enterAppShell();
         pullStateFromFirebase();
-        showToast("Email Verified & Account Created!");
+        showToast("Student Account Created & Verified!");
         return;
       }
 
@@ -1821,6 +1873,9 @@
       appState.targetExamDate = document.getElementById("setTargetExamDate").value || "2027-04-11";
       appState.supportWhatsapp = (document.getElementById("setSupportWhatsapp")?.value || "919999999999").replace(/[^0-9]/g, "") || "919999999999";
       appState.supportEmail = (document.getElementById("setSupportEmail")?.value || "support@aiimswallah.in").trim();
+      appState.emailjsServiceId = (document.getElementById("setEmailjsService")?.value || "").trim();
+      appState.emailjsTemplateId = (document.getElementById("setEmailjsTemplate")?.value || "").trim();
+      appState.emailjsPublicKey = (document.getElementById("setEmailjsKey")?.value || "").trim();
       appState.ticker = document.getElementById("setTickerInput").value.trim() || DEFAULT_DATA.ticker;
       saveAppState("Settings saved!", true);
     }
@@ -2359,6 +2414,12 @@
       if (swInp && !swInp.value) swInp.value = appState.supportWhatsapp || "919999999999";
       const seInp = document.getElementById("setSupportEmail");
       if (seInp && !seInp.value) seInp.value = appState.supportEmail || "support@aiimswallah.in";
+      const ejsS = document.getElementById("setEmailjsService");
+      if (ejsS && !ejsS.value) ejsS.value = appState.emailjsServiceId || "";
+      const ejsT = document.getElementById("setEmailjsTemplate");
+      if (ejsT && !ejsT.value) ejsT.value = appState.emailjsTemplateId || "";
+      const ejsK = document.getElementById("setEmailjsKey");
+      if (ejsK && !ejsK.value) ejsK.value = appState.emailjsPublicKey || "";
       const tkInp = document.getElementById("setTickerInput");
       if (tkInp) tkInp.value = appState.ticker || DEFAULT_DATA.ticker;
 
