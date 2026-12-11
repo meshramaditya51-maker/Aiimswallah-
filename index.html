@@ -1743,30 +1743,67 @@
       const total = Math.round(4 * Number(document.getElementById("burnWt").value || 0) * Number(document.getElementById("burnTbsa").value || 0));
       document.getElementById("burnOutputBox").textContent = `🔥 Total 24-Hr RL: ${total} mL (First 8h: ${Math.round(total / 2)} mL)`;
     }
+
     async function handleStudentAiDoubt(e) {
       e.preventDefault();
       const rawQ = document.getElementById("stuDoubtInput").value.trim();
+      if (!rawQ) return;
       const q = rawQ.toLowerCase();
       const box = document.getElementById("stuDoubtReplyBox");
+      const btn = document.getElementById("stuDoubtBtn");
       box.classList.remove("hidden");
-      box.textContent = "⏳ Thinking...";
+      box.textContent = "⏳ Searching Clinical Knowledge & AI Tutor...";
+      if (btn) btn.disabled = true;
+
       const apiKey = (appState.geminiKey || "").trim();
+      let apiErrorMsg = "";
       if (apiKey) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `Answer this nursing exam doubt concisely for AIIMS NORCET: ${rawQ}` }] }] })
-          });
-          const data = await res.json();
-          const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (ans) { box.textContent = ans.trim(); return; }
-        } catch (err) {}
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        for (const model of models) {
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: `You are a senior AIIMS NORCET Nursing Faculty. Give a clear, accurate, point-wise answer (definition, key values/components, and NORCET exam pearl) for this student question:\n"${rawQ}"`
+                  }]
+                }]
+              })
+            });
+            const data = await res.json();
+            const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (ans) {
+              box.textContent = ans.trim();
+              if (btn) btn.disabled = false;
+              return;
+            }
+            if (data?.error?.message) apiErrorMsg = data.error.message;
+          } catch (err) {}
+        }
       }
-      if (q.includes("warfarin")) box.textContent = "🩺 Vitamin K (Phytonadione) is the specific antidote for Warfarin toxicity.";
-      else if (q.includes("heparin")) box.textContent = "🩺 Specific Antidote for Heparin: Protamine Sulfate (1 mg per 100 units of heparin).";
-      else if (q.includes("mgso4")) box.textContent = "🩺 Specific Antidote for MgSO₄ Toxicity: 10% Calcium Gluconate (10 mL IV slowly).";
-      else box.textContent = `🩺 NORCET Clinical Answer for "${rawQ}": Prioritize Airway, Breathing, Circulation (ABC) and patient safety first.`;
+
+      const knowledgeBase = [
+        { keys: ["pqli", "physical quality of life"], ans: "🩺 PQLI (Physical Quality of Life Index):\n• Definition: A composite health & social indicator developed by Morris D. Morris (1979) to measure well-being of a population.\n• 3 Components:\n  1. Infant Mortality Rate (IMR)\n  2. Life Expectancy at Age 1 Year\n  3. Basic Literacy Rate (at age 15+)\n• Scale: 0 to 100 (0 = worst, 100 = best).\n• 🎯 NORCET Pearl: PQLI does NOT include Per Capita Income / GDP (whereas HDI includes income)." },
+        { keys: ["hdi", "human development index"], ans: "🩺 HDI (Human Development Index):\n• 3 Dimensions: Health (Life expectancy at birth), Education (Mean & expected years of schooling), and Standard of Living (GNI per capita).\n• Scale: 0 to 1.0." },
+        { keys: ["apgar"], ans: "🩺 APGAR Score (Dr. Virginia Apgar):\n• Assessed at 1 minute and 5 minutes after birth.\n• 5 Criteria (0–2 each, Max = 10): Appearance (Skin color), Pulse (>100 bpm = 2), Grimace (Reflex irritability), Activity (Muscle tone), Respiration (Strong cry = 2).\n• Interpretation: 7–10 Normal, 4–6 Moderate depression, 0–3 Severe distress." },
+        { keys: ["gcs", "glasgow"], ans: "🩺 Glasgow Coma Scale (GCS):\n• Components: Eye opening (E1–E4), Verbal response (V1–V5), Motor response (M1–M6).\n• Score Range: Minimum 3 (deep coma) to Maximum 15 (fully awake).\n• 🎯 NORCET Pearl: GCS ≤ 8 requires immediate endotracheal intubation." },
+        { keys: ["parkland"], ans: "🩺 Parkland Burn Resuscitation Formula:\n• Formula: 4 mL × Body Weight (kg) × %TBSA burned (using Ringer's Lactate).\n• Schedule: Give 50% in the first 8 hours (from time of burn) and remaining 50% over the next 16 hours." },
+        { keys: ["warfarin"], ans: "🩺 Warfarin (Coumadin) Clinical Summary:\n• Specific Antidote: Vitamin K (Phytonadione).\n• Monitoring Lab: PT / INR (Therapeutic target: 2.0 – 3.0)." },
+        { keys: ["heparin"], ans: "🩺 Heparin Clinical Summary:\n• Specific Antidote: Protamine Sulfate (1 mg neutralizes ~100 units of heparin).\n• Monitoring Lab: aPTT (Therapeutic target: 1.5 – 2.5× control)." },
+        { keys: ["mgso4", "magnesium"], ans: "🩺 Magnesium Sulfate (MgSO₄) in Eclampsia:\n• Specific Antidote: 10% Calcium Gluconate (10 mL IV over 3–10 min).\n• Toxicity Signs: Absent patellar reflex (earliest), RR < 12/min, Urine output < 30 mL/hr." },
+        { keys: ["cpr", "bls"], ans: "🩺 Adult BLS / CPR Guidelines (AHA):\n• Compression-to-Ventilation Ratio: 30:2 (1 or 2 rescuers).\n• Compression Rate: 100–120/min • Depth: 5–6 cm (2–2.4 inches).\n• Shockable Rhythms: VF & Pulseless VT." },
+        { keys: ["bmw", "biomedical"], ans: "🩺 Biomedical Waste (BMW) Segregation Rules:\n• Yellow Bin: Human anatomical waste, soiled cotton/gauze, expired medicines.\n• Red Bin: Contaminated recyclable plastics (IV tubing, syringes without needles, Foley catheter).\n• White Container: Metallic sharps (needles, blades, stylets).\n• Blue Box: Broken glass ampoules & metallic implants." }
+      ];
+
+      const matched = knowledgeBase.find(item => item.keys.some(k => q.includes(k)));
+      if (matched) {
+        box.textContent = matched.ans;
+      } else {
+        box.textContent = `🩺 Topic: "${rawQ}"\n• Key Concept: ${apiErrorMsg ? `Gemini API Notice (${apiErrorMsg}) — ` : ""}Please check your Gemini AI API Key in Admin → Settings for unlimited live AI explanations on any medical/nursing term.\n• Quick Tip: You can also test ABG, IV Drip Rate, and Parkland Burn numericals in the calculator panel above!`;
+      }
+      if (btn) btn.disabled = false;
     }
 
     function renderAll() {
@@ -1786,7 +1823,6 @@
       const q = appState.qotd || DEFAULT_DATA.qotd;
       document.getElementById("homeQotdCard").innerHTML = `<span class="text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Daily NORCET Question</span><p class="font-extrabold text-sm">${q.question}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, idx) => `<button type="button" onclick="showToast('${idx === q.correct ? "✅ Correct!" : "❌ Incorrect"}')" class="text-left px-3.5 py-2 rounded-xl border text-xs font-bold">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}</div>`;
 
-      // Folder / Subject Filter Tabs + Single-Fee Folder Batch Banner
       const allTests = appState.tests || [];
       const uniqueSubjects = ["ALL", ...Array.from(new Set(allTests.map(t => (t.subject || "Full Syllabus (NORCET)").trim())))];
       if (!uniqueSubjects.includes(selectedSubjectFilter)) selectedSubjectFilter = "ALL";
