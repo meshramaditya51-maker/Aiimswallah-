@@ -1334,933 +1334,160 @@
     }
 
     async function generateNursingMcqsViaAi(topic, count) {
-      if (appState.geminiKey) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${appState.geminiKey}`;
-          const prompt = `Generate ${count} high-yield AIIMS NORCET nursing officer exam MCQs on "${topic}". Return strictly valid JSON array: [{"question":"...","options":["A","B","C","D"],"correct":0,"rationale":"..."}]`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const jsonMatch = raw.match(/\[[\s\S]*\]/);
-          if (jsonMatch) {
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (Array.isArray(parsed) && parsed.length) return parsed;
-          }
-        } catch (e) {}
-      }
-      return Array.from({ length: count }, (_, i) => ({
-        question: `[${topic}] Clinical Scenario #${i + 1}: A patient presents with acute clinical deterioration related to ${topic}. Which nursing intervention is the highest priority?`,
-        options: [
-          "Assess airway patency, SpO2, and hemodynamic stability immediately",
-          "Document baseline findings in routine nursing notes first",
-          "Re-evaluate the patient after 60 minutes",
-          "Delegate primary clinical assessment to support staff"
-        ],
-        correct: 0,
-        rationale: `In AIIMS NORCET clinical judgment on ${topic}, immediate ABC assessment and patient stabilization take top priority.`
-      }));
-    }
-
-    async function handleAiGenerateTest() {
-      const topic = document.getElementById("aiGenTopicInput").value.trim();
-      if (!topic) {
-        showToast("Please enter a Nursing Topic first!");
-        return;
-      }
-      const subject = document.getElementById("aiGenSubjectInput").value.trim() || topic;
-      const count = Number(document.getElementById("aiGenCountSelect").value || 15);
-      const access = document.getElementById("aiGenAccessSelect").value;
-      const price = access === "paid" ? Number(document.getElementById("aiGenPriceInput").value || 49) : 0;
-
-      const btn = document.getElementById("aiGenBtn");
-      btn.disabled = true;
-      btn.textContent = "⏳ Generating MCQs...";
-
-      const qs = await generateNursingMcqsViaAi(topic, count);
-      const newTest = {
-        id: "t_" + Date.now(),
-        title: `AIIMS NORCET: ${topic} (${qs.length} MCQs)`,
-        subject,
-        access,
-        sectionLocked: false,
-        duration: Math.max(10, qs.length),
-        marks: qs.length,
-        price,
-        validityDays: 30,
-        questions: qs
-      };
-      appState.tests.unshift(newTest);
-      document.getElementById("aiGenTopicInput").value = "";
-      btn.disabled = false;
-      btn.textContent = "✨ Generate Complete Test & Sync Live";
-      saveAppState(`Test created with ${qs.length} MCQs!`, true);
-    }
-
-    function handleSaveAdminTest(e) {
-      e.preventDefault();
-      const id = document.getElementById("admTestId").value;
-      const access = document.getElementById("admTestAccess").value;
-      const existing = id ? appState.tests.find(t => t.id === id) : null;
-      const qLen = existing ? existing.questions.length : 0;
-      const rawTitle = document.getElementById("admTestTitle").value.trim();
-      const item = {
-        id: id || "t_" + Date.now(),
-        title: qLen > 0 ? syncTitleQuestionCount(rawTitle, qLen) : rawTitle,
-        subject: (document.getElementById("admTestSubject").value || "Full Syllabus (NORCET)").trim(),
-        access,
-        sectionLocked: document.getElementById("admTestSectionLock")?.value === "section_locked",
-        duration: Number(document.getElementById("admTestDuration").value),
-        marks: Number(document.getElementById("admTestMarks").value),
-        price: access === "paid" ? Number(document.getElementById("admTestPrice").value || 49) : 0,
-        validityDays: access === "paid" ? Number(document.getElementById("admTestValidity").value || 30) : 365,
-        questions: existing ? existing.questions : []
-      };
-      if (id) {
-        appState.tests = appState.tests.map(t => (t.id === id ? item : t));
-      } else {
-        appState.tests.unshift(item);
-        managingTestId = item.id;
-      }
-      resetAdminTestForm();
-      saveAppState("Test saved! Now add questions.", true);
-      if (!id) openQuestionManager(item.id);
-    }
-
-    function editAdminTest(id) {
-      const t = appState.tests.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById("admTestId").value = t.id;
-      document.getElementById("admTestTitle").value = t.title;
-      document.getElementById("admTestSubject").value = t.subject || "Full Syllabus (NORCET)";
-      document.getElementById("admTestAccess").value = t.access;
-      if (document.getElementById("admTestSectionLock")) {
-        document.getElementById("admTestSectionLock").value = t.sectionLocked ? "section_locked" : "open";
-      }
-      toggleAdminTestPrice();
-      document.getElementById("admTestPrice").value = t.price || 49;
-      document.getElementById("admTestDuration").value = t.duration;
-      document.getElementById("admTestMarks").value = t.marks;
-      document.getElementById("admTestValidity").value = t.validityDays || 30;
-      document.getElementById("admTestFormHeading").textContent = "✏️ Edit Mock Test";
-      document.getElementById("admTestCancelBtn").classList.remove("hidden");
-    }
-
-    function resetAdminTestForm() {
-      document.getElementById("admTestId").value = "";
-      document.getElementById("admTestTitle").value = "";
-      document.getElementById("admTestFormHeading").textContent = "➕ Create Manual Mock Test";
-      document.getElementById("admTestCancelBtn").classList.add("hidden");
-    }
-
-    function deleteAdminTest(id) {
-      appState.tests = appState.tests.filter(t => t.id !== id);
-      saveAppState("Test deleted!", true);
-    }
-
-    // Question Manager Modal
-    function openQuestionManager(testId) {
-      managingTestId = testId;
-      document.getElementById("questionManagerModal").classList.remove("hidden");
-      renderQuestionManager();
-    }
-
-    function closeQuestionManager() {
-      managingTestId = null;
-      document.getElementById("questionManagerModal").classList.add("hidden");
-    }
-
-    function renderQuestionManager() {
-      const test = appState.tests.find(t => t.id === managingTestId);
-      if (!test) return;
-      document.getElementById("qmHeading").textContent = `📋 ${test.title} (${test.questions.length} MCQs)`;
-      document.getElementById("qmQuestionsList").innerHTML = test.questions.map((q, idx) => `
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
-          <div>
-            <p class="font-bold text-slate-900">Q${idx + 1}. ${q.question}</p>
-            <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ ${q.options[q.correct]}</p>
-          </div>
-          <button type="button" onclick="deleteQuestionFromTest(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold shrink-0">Delete</button>
-        </div>
-      `).join("");
-    }
-
-    function handleAddQuestionToTest(e) {
-      e.preventDefault();
-      const test = appState.tests.find(t => t.id === managingTestId);
-      if (!test) return;
-      test.questions.push({
-        question: document.getElementById("qmQuestionInput").value.trim(),
-        image: document.getElementById("qmImageInput").value.trim(),
-        options: [
-          document.getElementById("qmOpt0").value.trim(),
-          document.getElementById("qmOpt1").value.trim(),
-          document.getElementById("qmOpt2").value.trim(),
-          document.getElementById("qmOpt3").value.trim()
-        ],
-        correct: Number(document.getElementById("qmCorrectSelect").value),
-        rationale: document.getElementById("qmRationaleInput").value.trim() || "Apply ABC clinical priority."
-      });
-      test.title = syncTitleQuestionCount(test.title, test.questions.length);
-      test.marks = test.questions.length;
-      e.target.reset();
-      renderQuestionManager();
-      saveAppState("Question added & title count updated!", true);
-    }
-
-    async function handleAiAppendQuestionsToTest() {
-      const test = appState.tests.find(t => t.id === managingTestId);
-      if (!test) return;
-      const topic = document.getElementById("qmAiTopicInput").value.trim() || test.subject || "Nursing";
-      const count = Number(document.getElementById("qmAiCountSelect").value || 5);
-      const btn = document.getElementById("qmAiAppendBtn");
-      btn.disabled = true;
-      btn.textContent = "⏳...";
-      const added = await generateNursingMcqsViaAi(topic, count);
-      test.questions.push(...added);
-      test.title = syncTitleQuestionCount(test.title, test.questions.length);
-      test.marks = test.questions.length;
-      btn.disabled = false;
-      btn.textContent = "✨ AI Add";
-      renderQuestionManager();
-      saveAppState(`Added ${added.length} AI questions!`, true);
-    }
-
-    function deleteQuestionFromTest(idx) {
-      const test = appState.tests.find(t => t.id === managingTestId);
-      if (!test) return;
-      test.questions.splice(idx, 1);
-      test.title = syncTitleQuestionCount(test.title, test.questions.length);
-      test.marks = test.questions.length;
-      renderQuestionManager();
-      saveAppState("Question removed!", true);
-    }
-
-    // ---------------- FLASHCARDS & RESOURCES CRUD ----------------
-    function handleSaveFlashcard(e) {
-      e.preventDefault();
-      appState.flashcards.unshift({
-        id: "fc_" + Date.now(),
-        topic: document.getElementById("fcTopicInput").value.trim(),
-        front: document.getElementById("fcFrontInput").value.trim(),
-        back: document.getElementById("fcBackInput").value.trim()
-      });
-      e.target.reset();
-      saveAppState("Flashcard added live!", true);
-    }
-
-    async function handleAiGenerateFlashcards() {
-      const topic = document.getElementById("aiFcTopicInput").value.trim();
-      if (!topic) {
-        showToast("Enter topic for flashcards!");
-        return;
-      }
-      const count = Number(document.getElementById("aiFcCountSelect").value || 5);
-      const btn = document.getElementById("aiFcGenBtn");
-      btn.disabled = true;
-      btn.textContent = "⏳ Generating AI Cards...";
-
-      let generatedCards = [];
       const apiKey = (appState.geminiKey || "").trim();
-
       if (apiKey) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-          const prompt = `Generate ${count} unique, high-yield AIIMS NORCET nursing officer exam flashcards on "${topic}". Each card must test a specific clinical fact, normal lab value, drug antidote, cranial nerve, ECG finding, or priority nursing action. Return ONLY a valid JSON array with no markdown: [{"front":"concise question","back":"concise answer + exam pearl"}]`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const jsonMatch = raw.match(/\[[\s\S]*\]/);
-          if (jsonMatch) {
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (Array.isArray(parsed) && parsed.length) {
-              generatedCards = parsed.slice(0, count).map((item, i) => ({
-                id: "fc_" + Date.now() + "_" + i,
-                topic,
-                front: (item.front || item.question || "").trim(),
-                back: (item.back || item.answer || "").trim()
-              })).filter(c => c.front && c.back);
-            }
-          }
-        } catch (err) {}
-      }
-
-      if (!generatedCards.length) {
-        const smartBank = [
-          {
-            front: `${topic}: Priority Initial Nursing Assessment & Hallmark Finding?`,
-            back: `Assess Airway, Breathing, Circulation (ABC), SpO₂, and baseline vitals first before invasive procedures in ${topic}.`
-          },
-          {
-            front: `${topic}: Key Diagnostic Lab Parameter & Critical Alert Value?`,
-            back: `Monitor serum electrolytes (Na⁺ 135–145, K⁺ 3.5–5.0 mEq/L), ABG pH (7.35–7.45), and report acute deviations immediately.`
-          },
-          {
-            front: `${topic}: First-Line Drug of Choice & Specific Antidote / Reversal Agent?`,
-            back: `Verify 10 Rights of Medication Administration, check renal/hepatic clearance, and keep emergency reversal agents at bedside.`
-          },
-          {
-            front: `${topic}: Therapeutic Patient Positioning & Contraindicated Position?`,
-            back: `Elevate head of bed (Semi/High Fowler's 30°–90°) for respiratory distress; use Left Lateral position to prevent aspiration or supine hypotension.`
-          },
-          {
-            front: `${topic}: Most Dangerous Early Post-Procedure Complication to Watch For?`,
-            back: `Monitor for internal hemorrhage (tachycardia + hypotension), airway obstruction, or neurovascular compromise every 15 mins in first hour.`
-          },
-          {
-            front: `${topic}: Essential Patient Discharge Teaching & Red-Flag Warning Signs?`,
-            back: `Instruct patient to report fever > 100.4°F (38°C), sudden dyspnea, chest pain, or bleeding immediately; never stop prescribed therapy abruptly.`
-          },
-          {
-            front: `${topic}: Recommended Fluid Resuscitation & Strict Intake-Output Target?`,
-            back: `Maintain adult urine output ≥ 30 mL/hr (0.5 mL/kg/hr) as the primary indicator of adequate end-organ renal perfusion.`
-          },
-          {
-            front: `${topic}: Infection Control & Isolation Precaution Protocol?`,
-            back: `Perform strict hand hygiene; apply Contact (MRSA/C. diff), Droplet (Influenza/Meningitis), or Airborne (TB/Measles - N95) precautions.`
-          },
-          {
-            front: `${topic}: Classic ECG / Hemodynamic Monitoring Change in Deterioration?`,
-            back: `Watch for ST-segment elevation/depression, peaked T waves, or widening QRS complex; obtain 12-lead ECG and continuous telemetry.`
-          },
-          {
-            front: `${topic}: High-Yield AIIMS NORCET Clinical Pearl (Must-Remember)?`,
-            back: `In NORCET scenario questions on ${topic}, always prioritize physiological stability and direct patient assessment over documentation.`
-          }
-        ];
-        generatedCards = Array.from({ length: count }, (_, i) => {
-          const item = smartBank[i % smartBank.length];
-          return {
-            id: "fc_" + Date.now() + "_" + i,
-            topic,
-            front: item.front,
-            back: item.back
-          };
-        });
-      }
-
-      appState.flashcards = [...generatedCards, ...(appState.flashcards || [])];
-      document.getElementById("aiFcTopicInput").value = "";
-      btn.disabled = false;
-      btn.textContent = "✨ Generate Flashcards";
-      saveAppState(`${generatedCards.length} unique flashcards generated for "${topic}"!`, true);
-    }
-
-    function deleteFlashcard(id) {
-      appState.flashcards = appState.flashcards.filter(f => f.id !== id);
-      saveAppState("Flashcard deleted!", true);
-    }
-
-    function handleSaveResource(e) {
-      e.preventDefault();
-      appState.resources.unshift({
-        id: "res_" + Date.now(),
-        title: document.getElementById("resTitleInput").value.trim(),
-        type: document.getElementById("resTypeInput").value,
-        tag: document.getElementById("resTagInput").value.trim(),
-        url: document.getElementById("resUrlInput").value.trim()
-      });
-      e.target.reset();
-      saveAppState("Resource published live!", true);
-    }
-
-    function deleteResource(id) {
-      appState.resources = appState.resources.filter(r => r.id !== id);
-      saveAppState("Resource deleted!", true);
-    }
-
-    // ---------------- ADMIN SETTINGS, COUPONS & MODERATION ----------------
-    async function handleSaveAdminSettings(e) {
-      e.preventDefault();
-      const getVal = (id, fallback = "") => {
-        const el = document.getElementById(id);
-        return el ? el.value.trim() : fallback;
-      };
-      appState.firebaseUrl = getVal("setFirebaseUrl", DEFAULT_FIREBASE_URL) || DEFAULT_FIREBASE_URL;
-      appState.firebaseApiKey = getVal("setFirebaseApiKey", appState.firebaseApiKey || "");
-      appState.razorpayKey = getVal("setRazorpayKey", appState.razorpayKey || "");
-      appState.geminiKey = getVal("setGeminiKey", appState.geminiKey || "");
-      appState.proPrice = Number(getVal("setProPrice", "299") || 299);
-      appState.discountPct = Number(getVal("setDiscountPct", "0") || 0);
-      appState.proValidityDays = Number(getVal("setProValidity", "90") || 90);
-      appState.targetExamName = getVal("setTargetExamName", "AIIMS NORCET-11 Prelims") || "AIIMS NORCET-11 Prelims";
-      appState.targetExamDate = getVal("setTargetExamDate", "2027-04-11") || "2027-04-11";
-      appState.ticker = getVal("setTickerInput", DEFAULT_DATA.ticker) || DEFAULT_DATA.ticker;
-
-      localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
-      renderAll();
-      await pushStateToFirebase(true);
-    }
-
-    function handleAddCouponCode() {
-      const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
-      const pct = Number(document.getElementById("newCouponPct").value || 50);
-      if (!code) return;
-      appState.coupons = [{ code, discountPct: Math.min(100, Math.max(1, pct)) }, ...(appState.coupons || []).filter(c => c.code !== code)];
-      document.getElementById("newCouponCode").value = "";
-      saveAppState(`Coupon ${code} created!`, true);
-    }
-
-    function deleteCouponCode(code) {
-      appState.coupons = (appState.coupons || []).filter(c => c.code !== code);
-      saveAppState("Coupon deleted!", true);
-    }
-
-    async function loadAdminStudentsAndSales() {
-      const sales = appState.sales || [];
-      const totalRev = sales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
-      document.getElementById("revTotalAmount").textContent = `₹${totalRev.toLocaleString("en-IN")}`;
-      document.getElementById("revTotalSales").textContent = sales.length;
-
-      document.getElementById("adminSalesList").innerHTML = sales.length
-        ? sales.map(s => `
-            <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between items-center">
-              <div>
-                <p class="font-bold text-slate-900">${s.studentName} (${s.studentEmail})</p>
-                <p class="text-[11px] text-slate-600">${s.itemTitle} • ${s.date}</p>
-              </div>
-              <span class="font-black text-emerald-700">₹${s.amount}</span>
-            </div>
-          `).join("")
-        : `<p class="text-slate-500">No paid enrollments yet.</p>`;
-
-      const reports = appState.reports || [];
-      document.getElementById("adminReportsList").innerHTML = reports.length
-        ? reports.map(r => `
-            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
-              <p class="font-bold text-rose-900">${r.testTitle} — Q#${r.qNumber}</p>
-              <p class="text-[11px] text-slate-700">${r.question} (Reported by ${r.by})</p>
-            </div>
-          `).join("")
-        : `<p class="text-slate-500">No reported questions.</p>`;
-
-      try {
-        const res = await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students.json`);
-        const data = await res.json();
-        const students = data ? Object.values(data).filter(s => s && !s.blocked) : [];
-        document.getElementById("revTotalStudents").textContent = students.length;
-        document.getElementById("adminStudentsList").innerHTML = students.length
-          ? students.map(st => `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                <div>
-                  <p class="font-bold text-slate-900">${st.name} <span class="text-[10px] px-2 py-0.5 rounded-full ${st.verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${st.verified ? "Verified ✓" : "Unverified"}</span></p>
-                  <p class="text-[11px] text-slate-500">${st.email} • ${st.targetExam || "NORCET"}</p>
-                </div>
-                <button type="button" onclick="removeStudentAccount('${st.email}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">🗑️ Remove</button>
-              </div>
-            `).join("")
-          : `<p class="text-slate-500">No registered students synced yet.</p>`;
-      } catch (e) {}
-    }
-
-    async function removeStudentAccount(email) {
-      try {
-        await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students/${emailToKey(email)}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ blocked: true })
-        });
-        showToast(`User ${email} removed & blocked!`);
-        loadAdminStudentsAndSales();
-      } catch (e) {}
-    }
-
-    function clearReportedIssues() {
-      appState.reports = [];
-      saveAppState("Cleared reported issues!", true);
-      loadAdminStudentsAndSales();
-    }
-
-    // ---------------- CBT EXAM ENGINE (SECTION LOCK + MARK REVIEW + CLEAR) ----------------
-    function normalizeTestQuestions(test) {
-      return (test.questions || []).map(q => ({
-        question: q.question || "",
-        image: q.image || "",
-        options: Array.isArray(q.options) && q.options.length === 4 ? q.options : ["Option A", "Option B", "Option C", "Option D"],
-        correct: Number(q.correct || 0),
-        rationale: q.rationale || "Apply ABC nursing priority."
-      }));
-    }
-
-    function startCbtTest(test) {
-      if (!test.questions || !test.questions.length) {
-        showToast("Is test mein abhi questions add nahi hue hain!");
-        return;
-      }
-      activeCbtTest = { ...test, questions: normalizeTestQuestions(test) };
-      cbtQIndex = 0;
-      cbtAnswers = {};
-      cbtMarkedReview = {};
-      const totalQs = activeCbtTest.questions.length;
-      cbtSectionLockedMode = !!test.sectionLocked && totalQs >= 4;
-      cbtTotalSections = cbtSectionLockedMode ? Math.min(5, Math.max(2, Math.ceil(totalQs / 5))) : 1;
-      cbtSectionSize = Math.ceil(totalQs / cbtTotalSections);
-      cbtCurrentSection = 0;
-      cbtSecondsLeft = Math.max(1, Number(test.duration || 30)) * 60;
-      cbtSectionSecondsLeft = Math.max(30, Math.floor(cbtSecondsLeft / cbtTotalSections));
-
-      const secBadge = document.getElementById("cbtSectionBadge");
-      if (secBadge) {
-        secBadge.classList.toggle("hidden", !cbtSectionLockedMode);
-        secBadge.textContent = `🔒 Section 1/${cbtTotalSections} Locked`;
-      }
-      document.getElementById("cbtExamTitle").textContent = test.title;
-      document.getElementById("cbtWatermarkBadge").textContent = `${currentUser?.name || "Student"} (${currentUser?.email || "Verified"})`;
-      document.getElementById("cbtModal").classList.remove("hidden");
-      renderCbtQuestion();
-
-      clearInterval(cbtInterval);
-      cbtInterval = setInterval(() => {
-        if (cbtSectionLockedMode) {
-          cbtSectionSecondsLeft--;
-          const m = Math.floor(Math.max(0, cbtSectionSecondsLeft) / 60);
-          const s = Math.max(0, cbtSectionSecondsLeft) % 60;
-          document.getElementById("cbtTimerDisplay").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-          if (cbtSectionSecondsLeft <= 0) {
-            if (cbtCurrentSection < cbtTotalSections - 1) {
-              cbtCurrentSection++;
-              cbtQIndex = cbtCurrentSection * cbtSectionSize;
-              cbtSectionSecondsLeft = Math.max(30, Math.floor((Math.max(1, Number(test.duration || 30)) * 60) / cbtTotalSections));
-              if (secBadge) secBadge.textContent = `🔒 Section ${cbtCurrentSection + 1}/${cbtTotalSections} Locked`;
-              showToast(`Section ${cbtCurrentSection} locked! Moving to Section ${cbtCurrentSection + 1}...`);
-              renderCbtQuestion();
-            } else {
-              clearInterval(cbtInterval);
-              submitCbtExam();
-            }
-          }
-        } else {
-          cbtSecondsLeft--;
-          const m = Math.floor(Math.max(0, cbtSecondsLeft) / 60);
-          const s = Math.max(0, cbtSecondsLeft) % 60;
-          document.getElementById("cbtTimerDisplay").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-          if (cbtSecondsLeft <= 0) {
-            clearInterval(cbtInterval);
-            submitCbtExam();
-          }
-        }
-      }, 1000);
-    }
-
-    function renderCbtQuestion() {
-      if (!activeCbtTest) return;
-      const qs = activeCbtTest.questions;
-      const secStart = cbtSectionLockedMode ? cbtCurrentSection * cbtSectionSize : 0;
-      const secEnd = cbtSectionLockedMode ? Math.min(qs.length - 1, (cbtCurrentSection + 1) * cbtSectionSize - 1) : qs.length - 1;
-      if (cbtQIndex < secStart) cbtQIndex = secStart;
-      if (cbtQIndex > secEnd) cbtQIndex = secEnd;
-
-      const q = qs[cbtQIndex];
-      const letters = ["A", "B", "C", "D"];
-
-      document.getElementById("cbtPaletteRow").innerHTML = qs.map((_, idx) => {
-        const answered = cbtAnswers[idx] !== undefined;
-        const marked = !!cbtMarkedReview[idx];
-        const active = idx === cbtQIndex;
-        const lockedOtherSec = cbtSectionLockedMode && (idx < secStart || idx > secEnd);
-        return `
-          <button type="button" ${lockedOtherSec ? "disabled" : `onclick="jumpCbtQuestion(${idx})"`} class="w-8 h-8 rounded-xl text-xs font-extrabold transition shrink-0 ${
-            lockedOtherSec
-              ? "bg-slate-200/60 text-slate-400 cursor-not-allowed opacity-50"
-              : active
-                ? "bg-indigo-600 text-white ring-2 ring-indigo-300"
-                : marked
-                  ? "bg-purple-600 text-white"
-                  : answered
-                    ? "bg-emerald-500 text-white"
-                    : "bg-slate-100 text-slate-700"
-          }">${lockedOtherSec ? "🔒" : idx + 1}</button>
-        `;
-      }).join("");
-
-      document.getElementById("cbtQuestionCard").innerHTML = `
-        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-          <span>Question ${cbtQIndex + 1} of ${qs.length}</span>
-          <span class="text-emerald-700">+1.0 / -0.33</span>
-        </div>
-        ${q.image ? `<img src="${q.image}" alt="Clinical IBQ" class="w-full max-h-56 object-contain rounded-2xl border border-slate-200 bg-slate-50" />` : ""}
-        <p class="font-extrabold text-sm sm:text-base text-slate-900 leading-relaxed">${q.question}</p>
-        <div class="space-y-2.5">
-          ${q.options.map((opt, idx) => `
-            <button type="button" onclick="selectCbtOption(${idx})" class="w-full text-left p-3.5 rounded-2xl border text-xs sm:text-sm font-bold transition flex items-center gap-3 ${
-              cbtAnswers[cbtQIndex] === idx
-                ? "border-indigo-600 bg-indigo-50 text-indigo-950"
-                : "border-slate-200 hover:border-slate-400 bg-white"
-            }">
-              <span class="w-7 h-7 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
-                cbtAnswers[cbtQIndex] === idx ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"
-              }">${letters[idx]}</span>
-              <span>${opt}</span>
-            </button>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function selectCbtOption(idx) {
-      cbtAnswers[cbtQIndex] = idx;
-      renderCbtQuestion();
-    }
-
-    function clearCbtResponse() {
-      delete cbtAnswers[cbtQIndex];
-      delete cbtMarkedReview[cbtQIndex];
-      renderCbtQuestion();
-    }
-
-    function markReviewAndNext() {
-      cbtMarkedReview[cbtQIndex] = true;
-      navCbtQuestion(1);
-      renderCbtQuestion();
-    }
-
-    function navCbtQuestion(step) {
-      if (!activeCbtTest) return;
-      const qs = activeCbtTest.questions;
-      const secStart = cbtSectionLockedMode ? cbtCurrentSection * cbtSectionSize : 0;
-      const secEnd = cbtSectionLockedMode ? Math.min(qs.length - 1, (cbtCurrentSection + 1) * cbtSectionSize - 1) : qs.length - 1;
-      const next = cbtQIndex + step;
-      if (next >= secStart && next <= secEnd) {
-        cbtQIndex = next;
-        renderCbtQuestion();
-      } else if (cbtSectionLockedMode && step > 0 && cbtCurrentSection < cbtTotalSections - 1) {
-        showToast("Is section ke saare questions complete ho gaye! Submit ya agle section ka wait karein.");
-      }
-    }
-
-    function jumpCbtQuestion(idx) {
-      if (!activeCbtTest) return;
-      const secStart = cbtSectionLockedMode ? cbtCurrentSection * cbtSectionSize : 0;
-      const secEnd = cbtSectionLockedMode ? Math.min(activeCbtTest.questions.length - 1, (cbtCurrentSection + 1) * cbtSectionSize - 1) : activeCbtTest.questions.length - 1;
-      if (idx < secStart || idx > secEnd) return;
-      cbtQIndex = idx;
-      renderCbtQuestion();
-    }
-
-    function closeCbtModal() {
-      clearInterval(cbtInterval);
-      activeCbtTest = null;
-      document.getElementById("cbtModal").classList.add("hidden");
-    }
-
-    function openCbtSubmitConfirm() {
-      if (!activeCbtTest) return;
-      const total = activeCbtTest.questions.length;
-      const answered = Object.keys(cbtAnswers).length;
-      const marked = Object.keys(cbtMarkedReview).length;
-      const unanswered = Math.max(0, total - answered);
-      document.getElementById("cbtConfirmStats").innerHTML = `
-        <div class="p-2.5 rounded-2xl bg-emerald-50 text-emerald-900 font-black"><span class="block text-[10px]">ANSWERED</span>${answered}</div>
-        <div class="p-2.5 rounded-2xl bg-purple-50 text-purple-900 font-black"><span class="block text-[10px]">REVIEW</span>${marked}</div>
-        <div class="p-2.5 rounded-2xl bg-slate-100 text-slate-800 font-black"><span class="block text-[10px]">UNANSWERED</span>${unanswered}</div>
-      `;
-      document.getElementById("cbtConfirmModal").classList.remove("hidden");
-    }
-
-    function confirmAndSubmitCbt() {
-      document.getElementById("cbtConfirmModal").classList.add("hidden");
-      submitCbtExam();
-    }
-
-    function detectNursingTopic(qText) {
-      const s = (qText || "").toLowerCase();
-      if (s.includes("ecg") || s.includes("heart") || s.includes("cardiac")) return "Cardiology";
-      if (s.includes("cpr") || s.includes("airway") || s.includes("icu")) return "Critical Care";
-      if (s.includes("antidote") || s.includes("drug") || s.includes("heparin")) return "Pharmacology";
-      if (s.includes("abg") || s.includes("potassium") || s.includes("cannula")) return "Fundamentals";
-      return "Medical-Surgical";
-    }
-
-    async function submitCbtExam() {
-      if (!activeCbtTest) return;
-      clearInterval(cbtInterval);
-      const qs = activeCbtTest.questions;
-      const total = qs.length;
-      let correct = 0;
-      let wrong = 0;
-      let unanswered = 0;
-      const topicStats = {};
-
-      const reviewItems = qs.map((q, idx) => {
-        const chosen = cbtAnswers[idx];
-        const topic = detectNursingTopic(q.question);
-        if (!topicStats[topic]) topicStats[topic] = { total: 0, correct: 0 };
-        topicStats[topic].total++;
-
-        let status = "unanswered";
-        if (chosen === undefined) {
-          unanswered++;
-        } else if (chosen === q.correct) {
-          correct++;
-          topicStats[topic].correct++;
-          status = "correct";
-        } else {
-          wrong++;
-          status = "wrong";
-        }
-        return { ...q, chosen, status, topic };
-      });
-
-      const netScore = Number((correct * 1 - wrong * 0.33).toFixed(2));
-      const attempted = correct + wrong;
-      const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
-      const rawPct = total > 0 ? Math.max(0, Math.round((netScore / total) * 100)) : 0;
-      const percentile = Math.min(99.9, Number((50 + rawPct * 0.49).toFixed(1)));
-      const norcetQualified = percentile >= 50 && netScore > 0;
-
-      const strongTopics = [];
-      const weakTopics = [];
-      Object.entries(topicStats).forEach(([topic, st]) => {
-        const acc = Math.round((st.correct / st.total) * 100);
-        if (acc >= 70) strongTopics.push({ topic, acc });
-        else weakTopics.push({ topic, acc });
-      });
-
-      const record = {
-        id: "res_" + Date.now(),
-        testId: activeCbtTest.id,
-        title: activeCbtTest.title,
-        netScore,
-        total,
-        correct,
-        wrong,
-        unanswered,
-        accuracy,
-        percentile,
-        norcetQualified,
-        airRank: 1,
-        totalCandidates: 1,
-        leaderboardTop: [],
-        strongTopics,
-        weakTopics,
-        reviewItems,
-        date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
-      };
-
-      try {
-        const lbUrl = `${getFirebaseBaseUrl()}/aiimswallah_leaderboard/${activeCbtTest.id}.json`;
-        const lbRes = await fetch(lbUrl);
-        const lbObj = (await lbRes.json()) || {};
-        const key = emailToKey(currentUser?.email || "guest");
-        lbObj[key] = {
-          name: currentUser?.name || "Student",
-          email: currentUser?.email || "guest",
-          score: netScore,
-          accuracy
-        };
-        await fetch(lbUrl, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(lbObj)
-        });
-        const sorted = Object.values(lbObj).sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
-        record.airRank = Math.max(1, sorted.findIndex(x => x.email === (currentUser?.email || "guest")) + 1);
-        record.totalCandidates = sorted.length;
-        record.leaderboardTop = sorted.slice(0, 10);
-      } catch (e) {}
-
-      const wrongQs = reviewItems.filter(r => r.status === "wrong");
-      if (wrongQs.length) {
-        appState.mistakeVault = appState.mistakeVault || [];
-        wrongQs.forEach(wq => {
-          if (!appState.mistakeVault.some(m => m.question === wq.question)) {
-            appState.mistakeVault.unshift({
-              question: wq.question,
-              image: wq.image || "",
-              options: wq.options,
-              correct: wq.correct,
-              rationale: wq.rationale || ""
+        const models = ["gemini-3-flash-preview", "gemini-2.5-flash"];
+        for (const model of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const prompt = `Generate ${count} completely unique, non-repetitive, high-yield AIIMS NORCET Nursing Officer exam MCQs strictly focused on "${topic}". Cover different clinical aspects (pathophysiology, priority nursing intervention, drug of choice/antidote, diagnostic values, positioning, complications). Randomize the correct option index (0, 1, 2, or 3) across questions. Return ONLY a valid JSON array with no markdown: [{"question":"...","options":["A","B","C","D"],"correct":0,"rationale":"..."}]`;
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
-          }
-        });
-        appState.mistakeVault = appState.mistakeVault.slice(0, 60);
-      }
-
-      appState.results = [record, ...(appState.results || [])];
-      saveAppState(null, false);
-      closeCbtModal();
-      openScorecard(record);
-    }
-
-    function openScorecard(record) {
-      window._currentScorecard = record;
-      document.getElementById("scorecardTitle").textContent = `🏆 ${record.title} — Scorecard`;
-      document.getElementById("scorecardSummaryGrid").innerHTML = `
-        <div class="p-3 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 shadow-xs">
-          <span class="block text-[10px] font-black uppercase">🏆 All-India Rank</span>
-          <span class="text-lg sm:text-xl font-black">AIR #${record.airRank || 1}</span>
-          <span class="block text-[10px] font-bold">of ${record.totalCandidates || 1} Students</span>
-        </div>
-        <div class="p-3 rounded-2xl bg-slate-900 text-white">
-          <span class="block text-[10px] text-slate-400 font-bold uppercase">Net Score & %ile</span>
-          <span class="text-lg sm:text-xl font-black text-emerald-400">${record.netScore} / ${record.total}</span>
-          <span class="block text-[10px] font-bold text-cyan-300">${record.percentile || 50}%ile • ${record.norcetQualified ? "✅ Mains Qualified" : "⚠️ Below 50%ile"}</span>
-        </div>
-        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-          <span class="block text-[10px] font-bold uppercase">Correct / Wrong</span>
-          <span class="text-base sm:text-lg font-black">✅ ${record.correct} • ❌ ${record.wrong}</span>
-          <span class="block text-[10px] font-bold text-emerald-700">Accuracy: ${record.accuracy}%</span>
-        </div>
-        <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950">
-          <span class="block text-[10px] font-bold uppercase">Unanswered</span>
-          <span class="text-lg sm:text-xl font-black">${record.unanswered}</span>
-          <span class="block text-[10px] font-bold text-indigo-700">+1 / -0.33 Rule</span>
-        </div>
-      `;
-
-      const topList = record.leaderboardTop && record.leaderboardTop.length
-        ? record.leaderboardTop
-        : [{ name: currentUser?.name || "You", score: record.netScore, accuracy: record.accuracy }];
-
-      document.getElementById("scorecardLeaderboardBox").innerHTML = `
-        <p class="font-extrabold text-amber-300">🇮🇳 Live All-India Toppers Leaderboard</p>
-        ${topList.map((row, idx) => `
-          <div class="flex justify-between px-2.5 py-1.5 rounded-xl bg-slate-800">
-            <span>#${idx + 1} ${row.name}</span>
-            <span class="font-bold text-emerald-300">${row.score} pts (${row.accuracy}%)</span>
-          </div>
-        `).join("")}
-      `;
-
-      const strongHtml = (record.strongTopics || []).length
-        ? record.strongTopics.map(s => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">${s.topic} (${s.acc}%)</span>`).join("")
-        : `<span class="text-emerald-800">Keep practicing!</span>`;
-      const weakHtml = (record.weakTopics || []).length
-        ? record.weakTopics.map(w => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white font-bold">${w.topic} (${w.acc}%)</span>`).join("")
-        : `<span class="text-rose-800">No weak topics!</span>`;
-
-      document.getElementById("scorecardTopicsBox").innerHTML = `
-        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200"><p class="font-extrabold text-emerald-900 mb-1">💪 Strong Topics</p>${strongHtml}</div>
-        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200"><p class="font-extrabold text-rose-900 mb-1">⚠️ Weak Topics (Revise)</p>${weakHtml}</div>
-      `;
-
-      document.getElementById("scorecardReviewList").innerHTML = (record.reviewItems || []).map((item, idx) => {
-        const letters = ["A", "B", "C", "D"];
-        const hasChosen = item.chosen !== undefined && item.chosen !== null;
-        const isCorrect = hasChosen && item.chosen === item.correct;
-        const yourAnsText = hasChosen
-          ? `${letters[item.chosen]}. ${item.options[item.chosen]}`
-          : "Not Attempted (Skipped)";
-        const correctAnsText = `${letters[item.correct]}. ${item.options[item.correct]}`;
-        return `
-        <div class="p-3.5 rounded-2xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/30" : hasChosen ? "border-rose-200 bg-rose-50/30" : "border-slate-200 bg-slate-50"} space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <span class="font-extrabold text-slate-900">Q${idx + 1}. ${item.question}</span>
-            <div class="flex gap-1.5 shrink-0">
-              <button id="aiSolBtn_${idx}" type="button" onclick="explainSolutionQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">✨ AI Explain</button>
-              <button type="button" onclick="reportQuestionIssue(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">🚩 Report</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="px-3 py-2 rounded-xl border ${isCorrect ? "bg-emerald-50 border-emerald-300 text-emerald-900" : hasChosen ? "bg-rose-50 border-rose-300 text-rose-900" : "bg-slate-100 border-slate-200 text-slate-600"} font-bold">
-              ${isCorrect ? "✅ Your Answer:" : hasChosen ? "❌ Your Answer:" : "⚪ Your Answer:"} ${yourAnsText}
-            </div>
-            <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold">
-              🎯 Correct Answer: ${correctAnsText}
-            </div>
-          </div>
-          <p class="text-slate-600"><strong>🩺 Rationale:</strong> ${item.rationale}</p>
-          <div id="aiSolBox_${idx}" class="hidden p-3 rounded-xl bg-white border border-indigo-200 text-indigo-950 whitespace-pre-line leading-relaxed"></div>
-        </div>
-      `;
-      }).join("");
-
-      document.getElementById("scorecardModal").classList.remove("hidden");
-    }
-
-    async function explainSolutionQuestion(idx) {
-      const rec = window._currentScorecard;
-      if (!rec || !rec.reviewItems[idx]) return;
-      const item = rec.reviewItems[idx];
-      const box = document.getElementById("aiSolBox_" + idx);
-      const btn = document.getElementById("aiSolBtn_" + idx);
-      const letters = ["A", "B", "C", "D"];
-      const chosenText = item.chosen !== undefined && item.chosen !== null
-        ? `${letters[item.chosen]}. ${item.options[item.chosen]}`
-        : "Not Attempted";
-      const correctText = `${letters[item.correct]}. ${item.options[item.correct]}`;
-
-      box.classList.remove("hidden");
-      box.textContent = "⏳ Generating detailed AIIMS NORCET clinical explanation...";
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳...";
-      }
-
-      const apiKey = (appState.geminiKey || "").trim();
-      if (apiKey) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-          const prompt = `You are an expert AIIMS NORCET Nursing Officer faculty. Explain this MCQ concisely in 3 parts:\n1) ⚡ Quick Answer & Why Correct\n2) ❌ Why Student's Choice (${chosenText}) is Right/Wrong\n3) 🎯 High-Yield NORCET Exam Pearl\n\nQuestion: ${item.question}\nOptions: A) ${item.options[0]}, B) ${item.options[1]}, C) ${item.options[2]}, D) ${item.options[3]}\nCorrect Answer: ${correctText}\nStudent Selected: ${chosenText}`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) {
-            box.textContent = reply;
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = "✨ AI Explain";
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const jsonMatch = raw.match(/\[[\s\S]*\]/);
+            if (jsonMatch) {
+              const parsed = JSON.parse(jsonMatch[0]);
+              if (Array.isArray(parsed) && parsed.length) {
+                return parsed.slice(0, count).map(item => ({
+                  question: (item.question || "").trim(),
+                  options: Array.isArray(item.options) && item.options.length === 4 ? item.options : ["Option A", "Option B", "Option C", "Option D"],
+                  correct: Number(item.correct ?? 0),
+                  rationale: (item.rationale || "").trim()
+                })).filter(q => q.question);
+              }
             }
-            return;
-          }
-        } catch (err) {}
+          } catch (e) {}
+        }
       }
 
-      const statusNote = item.chosen === undefined
-        ? "You skipped this question — review the core concept below so you don't miss it in NORCET."
-        : item.chosen === item.correct
-          ? `Great job! You correctly selected ${chosenText}.`
-          : `You selected ${chosenText}, which is incorrect because ${correctText} directly addresses the primary clinical priority.`;
-
-      box.textContent = `⚡ Correct Answer: ${correctText}\n📊 Your Attempt: ${statusNote}\n🩺 Clinical Rationale: ${item.rationale}\n🎯 NORCET Exam Pearl: Eliminate distractor options that delay immediate physiological stabilization (Airway, Breathing, Circulation) or lack diagnostic verification.`;
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "✨ AI Explain";
-      }
-    }
-
-    function reportQuestionIssue(idx) {
-      const rec = window._currentScorecard;
-      if (!rec || !rec.reviewItems[idx]) return;
-      const item = rec.reviewItems[idx];
-      appState.reports = [
+      const templates = [
         {
-          testTitle: rec.title,
-          qNumber: idx + 1,
-          question: item.question,
-          by: currentUser?.email || "Student"
+          q: `A patient admitted with ${topic} develops sudden restlessness, tachypnea (RR 30/min), and SpO₂ 88%. What is the nurse's FIRST priority action?`,
+          opts: [
+            "Administer prescribed supplemental oxygen and elevate head of bed to High Fowler's",
+            "Document the oxygen saturation in the electronic nursing flowsheet",
+            "Obtain a detailed past surgical history from family members",
+            "Schedule a routine follow-up chest X-ray for the next morning"
+          ],
+          ans: 0,
+          rat: `In ${topic}, acute hypoxia (SpO₂ < 90%) threatens airway and breathing; immediate oxygenation and High Fowler's positioning take top ABC priority.`
         },
-        ...(appState.reports || [])
+        {
+          q: `While monitoring laboratory parameters for a client being managed for ${topic}, which critical electrolyte abnormality requires immediate physician notification?`,
+          opts: [
+            "Serum Sodium 138 mEq/L",
+            "Serum Potassium 6.3 mEq/L with tall peaked T waves on ECG",
+            "Serum Calcium 9.2 mg/dL",
+            "Serum Magnesium 1.9 mEq/L"
+          ],
+          ans: 1,
+          rat: `Severe hyperkalemia (K⁺ > 6.0 mEq/L) with peaked T waves risks lethal ventricular fibrillation and requires immediate cardioprotective intervention.`
+        },
+        {
+          q: `Which therapeutic patient position is MOST appropriate during an acute complication of ${topic} to optimize hemodynamic stability and prevent aspiration?`,
+          opts: [
+            "Prone position with neck hyperextended",
+            "Left lateral recovery / Semi-Fowler's position based on airway & perfusion status",
+            "Flat supine position immediately after heavy oral intake",
+            "Trendelenburg position for increased intracranial pressure"
+          ],
+          ans: 1,
+          rat: `Proper positioning (Semi-Fowler's for respiratory distress or Left Lateral to protect airway/prevent venous air embolism) is a classic AIIMS NORCET priority.`
+        },
+        {
+          q: `During medication administration for ${topic}, the nurse verifies the "10 Rights" and monitors closely for which life-threatening adverse reaction?`,
+          opts: [
+            "Mild transient dry mouth",
+            "Anaphylactic bronchospasm, hypotension, and laryngeal edema",
+            "Temporary yellow discoloration of sweat",
+            "Slightly increased appetite after 48 hours"
+          ],
+          ans: 1,
+          rat: `Anaphylaxis (airway compromise + shock) is a medical emergency requiring immediate discontinuation of the drug and IM Epinephrine (0.3–0.5 mg).`
+        },
+        {
+          q: `What is the minimum acceptable adult hourly urine output indicating adequate renal perfusion during fluid resuscitation in ${topic}?`,
+          opts: [
+            "10 mL/hr",
+            "15 mL/hr",
+            "30 mL/hr (0.5 mL/kg/hr)",
+            "5 mL/hr"
+          ],
+          ans: 2,
+          rat: `Adult urine output ≥ 30 mL/hr (or ≥ 0.5 mL/kg/hr) confirms adequate cardiac output and end-organ renal perfusion.`
+        },
+        {
+          q: `Before performing an invasive diagnostic or therapeutic procedure related to ${topic}, what is the nurse's primary legal and ethical responsibility?`,
+          opts: [
+            "Sign the surgical consent form on behalf of an alert adult patient",
+            "Verify that informed consent was explained by the physician and signed voluntarily",
+            "Withhold all explanations to prevent patient anxiety",
+            "Administer preoperative sedatives before the patient signs consent"
+          ],
+          ans: 1,
+          rat: `Informed consent must be obtained before sedation; the nurse acts as a witness to the patient's voluntary signature and verifies comprehension.`
+        },
+        {
+          q: `Which early clinical sign indicates compensated shock in a patient deteriorating from ${topic}?`,
+          opts: [
+            "Bounding bradycardia (HR 48/min) with warm flushed skin",
+            "Tachycardia, narrow pulse pressure, and cool clammy extremities",
+            "Widening pulse pressure with pinpoint pupils",
+            "Sudden polyuria > 200 mL/hr"
+          ],
+          ans: 1,
+          rat: `Sympathetic compensation in early shock causes tachycardia and peripheral vasoconstriction (cool, clammy skin) before systolic BP drops.`
+        },
+        {
+          q: `When preparing discharge teaching for a patient recovering from ${topic}, which statement by the patient indicates a need for FURTHER teaching?`,
+          opts: [
+            "I will report fever above 100.4°F (38°C) or sudden shortness of breath immediately.",
+            "I will stop taking my prescribed medications as soon as I start feeling better.",
+            "I will attend my scheduled follow-up lab and clinical appointments.",
+            "I will keep an updated list of all my medications and dosages."
+          ],
+          ans: 1,
+          rat: `Abruptly discontinuing prescribed therapy causes rebound complications or treatment failure; patients must complete the full regimen.`
+        },
+        {
+          q: `Which infection-control precaution is mandatory when caring for a patient with ${topic} who has suspected airborne pathogen transmission?`,
+          opts: [
+            "Standard surgical mask only within 6 feet",
+            "Fit-tested N95 respirator and negative-pressure airborne isolation room (AIIR)",
+            "Gloves only without hand hygiene",
+            "Positive-pressure room with door kept open"
+          ],
+          ans: 1,
+          rat: `Airborne precautions require a negative-pressure room (≥ 12 air exchanges/hr) and a fit-tested N95 respirator before entering.`
+        },
+        {
+          q: `In a triage scenario involving multiple patients with ${topic}, which client should the NORCET Nursing Officer assess FIRST?`,
+          opts: [
+            "A stable client requesting discharge summary papers",
+            "A client with stridor, accessory muscle use, and tracheal deviation",
+            "A client with a healed superficial abrasion awaiting dressing change",
+            "A client reporting mild chronic lower back pain (2/10)"
+          ],
+          ans: 1,
+          rat: `Stridor and tracheal deviation indicate impending upper airway obstruction / tension pneumothorax — Red Tag (Immediate) priority.`
+        }
       ];
-      saveAppState("Question reported to Admin Faculty!", true);
-    }
 
-    // ---------------- MISTAKE NOTEBOOK, QOTD, COUNTDOWN & CLINICAL TOOLS ----------------
-    function startMistakeNotebookCbt() {
-      const vault = appState.mistakeVault || [];
-      if (!vault.length) {
-        showToast("Abhi tak koi wrong question saved nahi hai! Pehle koi Mock Test attempt karein.");
-        return;
-      }
-      startCbtTest({
-        id: "mistake_vault_cbt",
-        title: `🔁 My Mistake Notebook Re-Attempt (${vault.length} Wrong MCQs)`,
-        subject: "Mistake Revision",
-        access: "free",
-        duration: Math.max(5, vault.length * 1),
-        marks: vault.length,
-        questions: vault
+      return Array.from({ length: count }, (_, i) => {
+        const base = templates[i % templates.length];
+        const shift = i % 4;
+        const rotatedOpts = base.opts.map((_, idx) => base.opts[(idx + shift) % 4]);
+        const newCorrect = (base.ans - shift + 4) % 4;
+        return {
+          question: `${base.q}`,
+          options: rotatedOpts,
+          correct: newCorrect,
+          rationale: base.rat
+        };
       });
     }
 
