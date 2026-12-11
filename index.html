@@ -39,7 +39,7 @@
     </div>
   </div>
 
-  <!-- 1. AUTH GATEWAY (STUDENT EMAIL OTP + ADMIN LOGIN) -->
+  <!-- 1. AUTH GATEWAY -->
   <section id="authGateway" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-teal-950">
     <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-2">
@@ -77,7 +77,7 @@
         <div id="stuRegExtraFields" class="hidden space-y-2.5">
           <input id="stuNameInput" type="text" placeholder="Full Name (e.g., Priya Sharma)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
           <select id="stuExamInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-            <option value="AIIMS NORCET-11">Target: AIIMS NORCET-11</option>
+            <option value="AIIMS NORCET">Target: AIIMS NORCET</option>
             <option value="MPSC Nursing Exam">Target: MPSC Nursing Exam</option>
             <option value="RRB Staff Nurse">Target: RRB Staff Nurse</option>
             <option value="ESIC Nursing Officer">Target: ESIC Nursing Officer</option>
@@ -133,6 +133,9 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openStudentHelpTab()" class="px-2.5 py-1.5 rounded-xl bg-teal-600/30 hover:bg-teal-500/40 border border-teal-400/40 text-teal-200 text-xs font-extrabold transition">
+            🆘 Help
+          </button>
           <button id="switchPortalBtn" type="button" onclick="toggleAdminStudentPortal()" class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
             📱 Student Preview
           </button>
@@ -153,10 +156,12 @@
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <button onclick="switchStudentTab('home')" id="stabBtn-home" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-xs">🏠 Home & Batches</button>
         <button onclick="switchStudentTab('tests')" id="stabBtn-tests" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">📝 CBT Mock Tests</button>
+        <button onclick="switchStudentTab('ibqs')" id="stabBtn-ibqs" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🖼️ Daily IBQs</button>
         <button onclick="switchStudentTab('flashcards')" id="stabBtn-flashcards" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🃏 Flip Flashcards</button>
         <button onclick="switchStudentTab('resources')" id="stabBtn-resources" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">📚 PDF Notes & Videos</button>
         <button onclick="switchStudentTab('results')" id="stabBtn-results" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🏆 My Ranks & Results</button>
         <button onclick="switchStudentTab('ai')" id="stabBtn-ai" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">✨ AI Tutor & Tools</button>
+        <button onclick="switchStudentTab('support')" id="stabBtn-support" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🆘 Help & Support</button>
       </div>
 
       <!-- HOME & PRO PASS -->
@@ -171,9 +176,9 @@
 
         <div class="bg-gradient-to-br from-[#0b1736] via-indigo-950 to-teal-950 rounded-3xl p-5 sm:p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
-            <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">ALL-ACCESS SUPER PASS</span>
-            <h2 class="text-xl sm:text-2xl font-black">Unlock All Exam Folders Together 🎯</h2>
-            <p class="text-xs text-slate-300 max-w-lg">Get instant access to AIIMS NORCET, MPSC Nursing Exam, RRB & ESIC folders together — or unlock individual exam folders separately in CBT Mock Tests.</p>
+            <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">AIIMSWALLAH ALL-ACCESS PRO</span>
+            <h2 class="text-xl sm:text-2xl font-black">Unlock Every Exam Folder & Mock Series 🎯</h2>
+            <p class="text-xs text-slate-300 max-w-lg">Get instant access to all Exam Batches (AIIMS NORCET, MPSC Nursing, RRB, ESIC), Section-Locked CBT Simulator, All-India Ranks & 24/7 AI Doubt Solver.</p>
           </div>
           <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center shrink-0 space-y-2">
             <div>
@@ -182,15 +187,24 @@
               <span id="proValidityBadge" class="block text-[10px] text-emerald-300 font-bold">Valid for 90 Days</span>
             </div>
             <button id="buyProPassBtn" type="button" onclick="buyProPass()" class="w-full px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow transition">
-              Unlock All Folders →
+              Unlock All-Access Pro →
             </button>
           </div>
+        </div>
+
+        <!-- Exam Folder / Batch Cards -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-sm text-slate-900">🗂️ Exam-Wise Subscription Batches (1 Fee = Full Folder Access)</h3>
+            <span class="text-[11px] font-bold text-indigo-700">Separate Batch per Exam</span>
+          </div>
+          <div id="homeFolderBatchesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
 
         <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p class="font-extrabold text-xs text-slate-900">🎟️ Have a Promo / Scholarship Coupon Code?</p>
-            <p id="activeCouponStatusText" class="text-[11px] text-slate-500">Enter coupon code to get instant discount on any folder batch or Pro Pass.</p>
+            <p id="activeCouponStatusText" class="text-[11px] text-slate-500">Enter coupon code to get instant discount or 100% free unlock.</p>
           </div>
           <div class="flex gap-2">
             <input id="studentCouponInput" type="text" placeholder="e.g. NORCET50" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-extrabold uppercase w-36" />
@@ -212,15 +226,27 @@
         </div>
       </section>
 
-      <!-- CBT MOCK TESTS (FOLDER BATCH SUBSCRIPTIONS) -->
+      <!-- CBT MOCK TESTS -->
       <section id="stab-tests" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h3 class="font-black text-base text-slate-900">📝 CBT Mock Test Series & Exam Folders</h3>
+          <h3 class="font-black text-base text-slate-900">📝 CBT Mock Test Series (Folder-Wise)</h3>
           <span class="text-xs font-bold text-slate-500">+1.0 Correct • -0.33 Negative Marking</span>
         </div>
         <div id="studentSubjectFilterBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="studentBatchBannerBox"></div>
         <div id="studentTestGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- DAILY IMAGE-BASED QUESTIONS (IBQs) -->
+      <section id="stab-ibqs" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-black text-base text-slate-900">🖼️ Daily Image-Based Questions (NORCET IBQs)</h3>
+            <p class="text-xs text-slate-500">ECG strips, IV Cannulas, Surgical Instruments & X-Ray clinical identification</p>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 self-start">Tap an option to check Rationale</span>
+        </div>
+        <div id="studentIbqGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
       <!-- FLIP FLASHCARDS -->
@@ -302,10 +328,69 @@
             <h3 class="font-black text-base text-slate-900 mt-1">24/7 AI Nursing Doubt Solver & Priority Tutor</h3>
           </div>
           <form onsubmit="handleStudentAiDoubt(event)" class="space-y-3">
-            <textarea id="stuDoubtInput" rows="3" required placeholder="Ask any NORCET clinical scenario, antidote, drug dose, or ECG question..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-xs font-medium"></textarea>
+            <textarea id="stuDoubtInput" rows="3" required placeholder="Ask any NORCET clinical scenario, drug use, antidote, PQLI, or ECG question..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-xs font-medium"></textarea>
             <button id="stuDoubtBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">Get Instant AI Explanation →</button>
           </form>
           <div id="stuDoubtReplyBox" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- STUDENT HELP & SUPPORT CENTER -->
+      <section id="stab-support" class="hidden max-w-4xl mx-auto space-y-5">
+        <div class="bg-gradient-to-br from-[#0b1736] via-indigo-950 to-teal-950 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full">24/7 STUDENT DESK</span>
+            <h3 class="text-lg sm:text-xl font-black">🆘 AIIMSWALLAH Help & Support Center</h3>
+            <p class="text-xs text-slate-300">Payment, Batch Unlock, Login, ya Test se judi kisi bhi samasya ke liye turant sampark karein.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a id="supportWhatsappBtn" href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow transition">
+              💬 WhatsApp Support
+            </a>
+            <a id="supportEmailBtn" href="mailto:support@aiimswallah.in" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-extrabold text-xs transition">
+              ✉️ Email Support
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <form onsubmit="handleSubmitSupportTicket(event)" class="md:col-span-6 bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3 text-xs">
+            <h4 class="font-black text-sm text-slate-900">📩 Submit Your Issue / Support Ticket</h4>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">Issue Category</label>
+              <select id="supCategoryInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold bg-white">
+                <option value="Batch / Payment Unlock">💳 Payment Deducted / Batch Not Unlocked</option>
+                <option value="Login / OTP Issue">🔐 Student Login / Verification Issue</option>
+                <option value="Test / Question Error">📝 CBT Mock Test / Question Correction</option>
+                <option value="General Inquiry">💡 Course / Exam Guidance</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">WhatsApp / Mobile Number (Optional)</label>
+              <input id="supPhoneInput" type="tel" placeholder="e.g., +91 9876543210" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">Describe Your Problem</label>
+              <textarea id="supMessageInput" rows="3" required placeholder="Apni problem detail mein likhein (e.g., MPSC Batch payment ID, test name)..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold">Send Support Request →</button>
+          </form>
+
+          <div class="md:col-span-6 bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3 text-xs">
+            <h4 class="font-black text-sm text-slate-900">❓ Quick FAQs (Instant Solutions)</h4>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <p class="font-extrabold text-slate-900">1. Ek folder unlock karne par kitne tests khulenge?</p>
+              <p class="text-slate-600">Jis folder (jaise MPSC Nursing Exam ya AIIMS NORCET) ko aap unlock karenge, us folder ke andar ke <strong>saare maujooda aur naye tests</strong> ek saath khul jayenge.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <p class="font-extrabold text-slate-900">2. Payment ke baad batch locked dikhe to kya karein?</p>
+              <p class="text-slate-600">App ko ek baar Logout karke usi registered email se dubara Login karein, ya baayein taraf Support Ticket submit karein—team 15 min mein activate kar degi.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <p class="font-extrabold text-slate-900">3. Test submit karne ke baad AI Explanation kahan dikhega?</p>
+              <p class="text-slate-600">Test submit hote hi full-screen Scorecard khulta hai jahan har question ke saamne <strong>✨ AI Explain</strong> button diya gaya hai.</p>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -322,88 +407,122 @@
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <button onclick="switchAdminTab('tests')" id="atabBtn-tests" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-indigo-900 text-white">📝 Mock Tests & Folder Batches</button>
+        <button onclick="switchAdminTab('ibqs')" id="atabBtn-ibqs" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🖼️ Daily IBQs</button>
         <button onclick="switchAdminTab('flashcards')" id="atabBtn-flashcards" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">🃏 Flashcards</button>
         <button onclick="switchAdminTab('resources')" id="atabBtn-resources" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">📚 PDF Notes & Videos</button>
-        <button onclick="switchAdminTab('students')" id="atabBtn-students" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">👥 Students & 💰 Revenue</button>
-        <button onclick="switchAdminTab('settings')" id="atabBtn-settings" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">☁️ Firebase, Razorpay & Coupons</button>
+        <button onclick="switchAdminTab('students')" id="atabBtn-students" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">👥 Students, Tickets & 💰 Revenue</button>
+        <button onclick="switchAdminTab('settings')" id="atabBtn-settings" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200">☁️ Firebase, Razorpay & Support</button>
       </div>
 
-      <!-- ADMIN TAB 1: MOCK TESTS & AI CREATOR -->
+      <!-- ADMIN TAB 1: MOCK TESTS & FOLDER BATCHES -->
       <section id="atab-tests" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white rounded-3xl p-4 space-y-3 shadow-md">
             <h3 class="font-extrabold text-sm">✨ 1-Click AI Test & Question Generator</h3>
-            <input id="aiGenTopicInput" type="text" placeholder="Topic (e.g., CPR, Gynaecology, Anatomy)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 text-xs text-white" />
-            <input id="aiGenSubjectInput" type="text" placeholder="Folder / Batch Name (e.g., MPSC Nursing Exam)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 text-xs text-white" />
-            <div class="grid grid-cols-3 gap-2 text-xs">
+            <input id="aiGenTopicInput" type="text" placeholder="Topic (e.g., CPR, OBG, Pharmacology)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 text-xs text-white" />
+            <input id="aiGenSubjectInput" type="text" placeholder="Exam Folder Name (e.g., MPSC Nursing Exam / AIIMS NORCET)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2 text-xs">
               <select id="aiGenCountSelect" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 font-bold">
                 <option value="5">5 MCQs</option>
                 <option value="10">10 MCQs</option>
                 <option value="15" selected>15 MCQs</option>
-                <option value="25">25 MCQs</option>
+                <option value="20">20 MCQs</option>
               </select>
-              <select id="aiGenAccessSelect" onchange="toggleAiGenPrice()" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 font-bold">
-                <option value="free">Free</option>
-                <option value="paid">Paid Batch</option>
+              <select id="aiGenAccessSelect" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-indigo-400/30 font-bold">
+                <option value="free">Free Test</option>
+                <option value="paid">Paid Folder Batch</option>
               </select>
-              <input id="aiGenPriceInput" type="number" value="199" disabled placeholder="₹ Batch Fee" class="px-2.5 py-2 rounded-xl bg-slate-800/50 border border-indigo-400/30 font-bold" />
             </div>
             <button id="aiGenBtn" type="button" onclick="handleAiGenerateTest()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">✨ Generate Complete Test & Sync Live</button>
           </div>
 
           <form onsubmit="handleSaveAdminTest(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
-              <h3 id="admTestFormHeading" class="font-extrabold text-sm text-slate-900">➕ Create Manual Mock Test</h3>
+              <h3 id="admTestFormHeading" class="font-extrabold text-sm text-slate-900">➕ Create / Edit Mock Test</h3>
               <button id="admTestCancelBtn" type="button" onclick="resetAdminTestForm()" class="hidden text-rose-600 font-bold">Cancel</button>
             </div>
             <input id="admTestId" type="hidden" />
             <input id="admTestTitle" type="text" required placeholder="Test Title (e.g., MPSC Staff Nurse Mock 01)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-            <input id="admTestSubject" type="text" required value="MPSC Nursing Exam" placeholder="Folder Name (e.g., MPSC Nursing Exam or AIIMS NORCET)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Exam Folder Name (Tests with same folder share 1 subscription)</label>
+              <input id="admTestSubject" type="text" required value="MPSC Nursing Exam" placeholder="e.g., MPSC Nursing Exam or AIIMS NORCET" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            </div>
             <div class="grid grid-cols-2 gap-2">
-              <select id="admTestAccess" onchange="toggleAdminTestPrice()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <select id="admTestAccess" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
                 <option value="free">Free Test</option>
                 <option value="paid">Paid Folder Batch</option>
               </select>
-              <input id="admTestPrice" type="number" value="199" disabled placeholder="Folder Fee ₹" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-100" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Exam Timer Pattern</label>
-              <select id="admTestSectionLock" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
-                <option value="open">Standard Open Timer (Full Duration)</option>
-                <option value="section_locked">🔒 Real AIIMS NORCET Section-Locked Timer</option>
+              <select id="admTestSectionLock" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                <option value="open">Open Timer</option>
+                <option value="section_locked">🔒 Section-Locked</option>
               </select>
             </div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 gap-2">
               <input id="admTestDuration" type="number" value="30" required placeholder="Mins" class="px-3 py-2 rounded-xl border border-slate-300" />
               <input id="admTestMarks" type="number" value="100" required placeholder="Marks" class="px-3 py-2 rounded-xl border border-slate-300" />
-              <input id="admTestValidity" type="number" value="90" placeholder="Validity Days" class="px-3 py-2 rounded-xl border border-slate-300" />
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">Save Test & Add Questions</button>
           </form>
 
-          <!-- FOLDER / EXAM BATCH SUBSCRIPTION PRICING MANAGER -->
-          <div class="bg-white rounded-3xl p-4 border-2 border-indigo-200 space-y-2.5 text-xs shadow-xs">
-            <h3 class="font-extrabold text-sm text-indigo-950">🗂️ Exam Folder / Batch Subscription Pricing</h3>
-            <p class="text-[11px] text-slate-500">Ek baar folder unlock karne par us folder ke andar ke saare tests open ho jayenge (e.g., MPSC alag, NORCET alag).</p>
-            <div id="adminFolderPricingList" class="space-y-2"></div>
+          <!-- 1-CLICK BULK FOLDER SUBSCRIPTION TOOL -->
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-4 border-2 border-emerald-300 space-y-2.5 text-xs shadow-xs">
+            <div>
+              <span class="text-[10px] font-black uppercase bg-emerald-600 text-white px-2 py-0.5 rounded-full">1-CLICK BULK MERGE</span>
+              <h3 class="font-black text-sm text-emerald-950 mt-1">☑️ Ek Sath Kai Tests Ko Ek Paid Folder Mein Daalein</h3>
+              <p class="text-[11px] text-emerald-800">Neeche jin tests par tick lagayenge, woh sab ek hi folder aur ek hi fee mein jud jayenge!</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="bulkFolderName" type="text" placeholder="Folder Name (e.g. MPSC Nursing Exam)" class="col-span-3 px-3 py-2 rounded-xl border border-emerald-400 bg-white font-bold" />
+              <input id="bulkFolderPrice" type="number" value="199" placeholder="Fee ₹" class="col-span-2 px-3 py-2 rounded-xl border border-emerald-400 bg-white font-bold" />
+              <input id="bulkFolderDays" type="number" value="90" placeholder="Days" class="px-3 py-2 rounded-xl border border-emerald-400 bg-white font-bold" />
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-extrabold text-emerald-950">Select Tests to Combine:</span>
+              <button type="button" onclick="toggleSelectAllBulkTests()" class="text-[11px] font-extrabold text-indigo-700 hover:underline">Select / Unselect All</button>
+            </div>
+            <div id="bulkTestsCheckboxList" class="max-h-44 overflow-y-auto space-y-1.5 bg-white p-2.5 rounded-2xl border border-emerald-200"></div>
+            <button type="button" onclick="applyBulkFolderSubscription()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black shadow">✓ Set Single Subscription for Selected Tests</button>
           </div>
 
-          <!-- 1-CLICK BULK SUBSCRIPTION MERGER (TICK MULTIPLE TESTS -> 1 SINGLE FEE) -->
-          <div class="bg-gradient-to-br from-emerald-950 to-slate-900 text-white rounded-3xl p-4 space-y-2.5 text-xs shadow-md">
-            <h3 class="font-extrabold text-sm text-amber-300">☑️ 1-Click Bulk Subscription Setup</h3>
-            <p class="text-[11px] text-slate-300">Niche jin tests par tick lagayenge, woh sab ek hi folder & ek hi subscription fee mein jud jayenge:</p>
-            <input id="bulkFolderNameInput" type="text" placeholder="Folder Name (e.g., MPSC Nursing Exam)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-emerald-400/30 text-white font-bold" />
-            <div class="grid grid-cols-2 gap-2">
-              <input id="bulkFolderPriceInput" type="number" min="0" value="199" placeholder="Single Fee ₹" class="px-3 py-2 rounded-xl bg-slate-800 border border-emerald-400/30 text-white font-bold" />
-              <input id="bulkFolderDaysInput" type="number" min="1" value="90" placeholder="Days (90)" class="px-3 py-2 rounded-xl bg-slate-800 border border-emerald-400/30 text-white font-bold" />
+          <!-- FOLDER BATCH PRICING MANAGER -->
+          <div class="bg-white rounded-3xl p-4 border-2 border-indigo-200 space-y-3 text-xs">
+            <div>
+              <h3 class="font-black text-sm text-indigo-950">🗂️ Exam Folder / Batch Subscription Pricing</h3>
+              <p class="text-[11px] text-slate-500">Har folder ki apni single subscription fee set karein (e.g., MPSC alag, NORCET alag).</p>
             </div>
-            <div id="adminBulkTestChecklist" class="max-h-44 overflow-y-auto space-y-1.5 bg-slate-950/60 p-2.5 rounded-2xl border border-slate-700"></div>
-            <button type="button" onclick="applyBulkFolderSubscription()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black">
-              ✓ Set Single Subscription for Selected Tests
-            </button>
+            <div id="adminFolderBatchesList" class="space-y-2.5"></div>
           </div>
         </div>
         <div id="adminTestsList" class="lg:col-span-7 space-y-3"></div>
+      </section>
+
+      <!-- ADMIN TAB: DAILY IMAGE-BASED QUESTIONS (IBQs) -->
+      <section id="atab-ibqs" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5">
+          <form onsubmit="handleSaveAdminIbq(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
+            <h3 class="font-extrabold text-sm text-slate-900">🖼️ Publish New Daily Image-Based Question (IBQ)</h3>
+            <input id="ibqTagInput" type="text" required value="Clinical IBQ" placeholder="Category (e.g., ECG Strip, IV Cannula, Instrument)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            <input id="ibqImageInput" type="url" required placeholder="Image URL (https://... ECG / Instrument / X-Ray)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <textarea id="ibqQuestionInput" rows="2" required placeholder="Identify the instrument / ECG rhythm / clinical sign..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ibqOpt0" type="text" required placeholder="Option A" class="px-2.5 py-1.5 rounded-xl border bg-white" />
+              <input id="ibqOpt1" type="text" required placeholder="Option B" class="px-2.5 py-1.5 rounded-xl border bg-white" />
+              <input id="ibqOpt2" type="text" required placeholder="Option C" class="px-2.5 py-1.5 rounded-xl border bg-white" />
+              <input id="ibqOpt3" type="text" required placeholder="Option D" class="px-2.5 py-1.5 rounded-xl border bg-white" />
+            </div>
+            <div class="flex gap-2">
+              <select id="ibqCorrectSelect" class="px-2.5 py-1.5 rounded-xl border bg-white font-bold">
+                <option value="0">Correct: A</option>
+                <option value="1">Correct: B</option>
+                <option value="2">Correct: C</option>
+                <option value="3">Correct: D</option>
+              </select>
+              <input id="ibqRationaleInput" type="text" required placeholder="Clinical Rationale / Explanation" class="flex-1 px-2.5 py-1.5 rounded-xl border bg-white" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-900 text-white font-extrabold">+ Publish Daily IBQ Live</button>
+          </form>
+        </div>
+        <div id="adminIbqsList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
       <!-- ADMIN TAB 2: FLASHCARDS -->
@@ -452,7 +571,7 @@
         <div id="adminResourcesList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
-      <!-- ADMIN TAB 4: STUDENTS & REVENUE -->
+      <!-- ADMIN TAB 4: STUDENTS, TICKETS & REVENUE -->
       <section id="atab-students" class="hidden space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div class="bg-gradient-to-br from-emerald-600 to-teal-800 text-white rounded-3xl p-4 shadow-xs">
@@ -469,8 +588,15 @@
           </div>
         </div>
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
-          <h3 class="font-extrabold text-sm text-slate-900">💳 Recent Purchases & Folder Batch Unlocks</h3>
+          <h3 class="font-extrabold text-sm text-slate-900">💳 Recent Batch & Pro Pass Purchases</h3>
           <div id="adminSalesList" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900">🆘 Student Help & Support Tickets</h3>
+            <button type="button" onclick="clearSupportTickets()" class="text-xs font-bold text-rose-600 hover:underline">Clear Tickets</button>
+          </div>
+          <div id="adminSupportTicketsList" class="space-y-2 text-xs"></div>
         </div>
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -489,20 +615,24 @@
       <section id="atab-settings" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7">
           <form onsubmit="handleSaveAdminSettings(event)" class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-slate-900">☁️ Cloud Sync, Razorpay, Exam Countdown & Pricing</h3>
+            <h3 class="font-extrabold text-sm text-slate-900">☁️ Cloud Sync, Razorpay, Support & All-Access Pro Pricing</h3>
             <div><label class="font-bold text-slate-600 block mb-1">Firebase Realtime Database URL</label><input id="setFirebaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div><label class="font-bold text-slate-600 block mb-1">Razorpay Key ID (rzp_live_...)</label><input id="setRazorpayKey" type="text" placeholder="rzp_live_..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
               <div><label class="font-bold text-slate-600 block mb-1">Gemini AI API Key (AIzaSy...)</label><input id="setGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
-              <div><label class="font-bold text-slate-600 block mb-1">All-Access Pass (₹)</label><input id="setProPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-              <div><label class="font-bold text-slate-600 block mb-1">Discount (%)</label><input id="setDiscountPct" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">All-Access Pro (₹)</label><input id="setProPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Global Discount (%)</label><input id="setDiscountPct" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
               <div><label class="font-bold text-slate-600 block mb-1">Pro Validity (Days)</label><input id="setProValidity" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div><label class="font-bold text-slate-600 block mb-1">Target Exam Name</label><input id="setTargetExamName" type="text" placeholder="AIIMS NORCET-11 Prelims" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
               <div><label class="font-bold text-slate-600 block mb-1">Target Exam Date</label><input id="setTargetExamDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="font-bold text-slate-600 block mb-1">Help & Support WhatsApp (with 91)</label><input id="setSupportWhatsapp" type="text" placeholder="919876543210" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Help & Support Email</label><input id="setSupportEmail" type="email" placeholder="support@aiimswallah.in" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             </div>
             <div><label class="font-bold text-slate-600 block mb-1">Live Announcement Ticker</label><input id="setTickerInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             <button type="submit" class="w-full py-3 rounded-xl bg-indigo-900 text-white font-extrabold">Save Settings & Sync Cloud ☁️</button>
@@ -569,20 +699,21 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN SCORECARD & AI EXPLANATION MODAL -->
-  <div id="scorecardModal" class="fixed inset-0 z-50 hidden bg-slate-100 w-screen h-screen overflow-hidden flex flex-col">
-    <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-800">
-      <h3 id="scorecardTitle" class="font-black text-sm sm:text-base text-white truncate">🏆 Scorecard & Rank Analysis</h3>
-      <button type="button" onclick="document.getElementById('scorecardModal').classList.add('hidden')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-white text-xs font-bold">✕ Close</button>
-    </div>
-    <div class="flex-1 overflow-y-auto px-4 py-5 max-w-3xl w-full mx-auto space-y-4">
+  <!-- SCORECARD MODAL -->
+  <div id="scorecardModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="scorecardTitle" class="font-black text-base text-slate-900">🏆 Scorecard & Rank Analysis</h3>
+        <button type="button" onclick="document.getElementById('scorecardModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">✕ Close</button>
+      </div>
       <div id="scorecardSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
       <div id="scorecardLeaderboardBox" class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-1.5 text-xs"></div>
-      <div id="scorecardReviewList" class="space-y-3 text-xs pb-8"></div>
+      <div id="scorecardTopicsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      <div id="scorecardReviewList" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
-  <!-- QUESTION MANAGER MODAL (WITH EDIT QUESTION) -->
+  <!-- QUESTION MANAGER MODAL (WITH ADD & EDIT QUESTION) -->
   <div id="questionManagerModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -601,10 +732,10 @@
       <form onsubmit="handleAddQuestionToTest(event)" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
         <div class="flex items-center justify-between">
           <span id="qmFormModeLabel" class="font-extrabold text-slate-800">➕ Add New Question</span>
-          <button id="qmCancelEditBtn" type="button" onclick="resetQuestionEditForm()" class="hidden text-rose-600 font-bold">Cancel Edit</button>
+          <button id="qmCancelEditBtn" type="button" onclick="cancelEditQuestion()" class="hidden text-rose-600 font-bold hover:underline">✕ Cancel Edit</button>
         </div>
         <input id="qmEditIndex" type="hidden" value="-1" />
-        <input id="qmQuestionInput" type="text" required placeholder="Enter Clinical Question..." class="w-full px-3 py-2 rounded-xl border bg-white" />
+        <textarea id="qmQuestionInput" rows="2" required placeholder="Enter Clinical Question..." class="w-full px-3 py-2 rounded-xl border bg-white"></textarea>
         <input id="qmImageInput" type="url" placeholder="Optional Clinical Image URL (ECG / Cannula / Instrument)" class="w-full px-3 py-2 rounded-xl border bg-white" />
         <div class="grid grid-cols-2 gap-2">
           <input id="qmOpt0" type="text" required placeholder="Option A" class="px-2.5 py-1.5 rounded-xl border bg-white" />
@@ -633,7 +764,7 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const DEFAULT_DATA = {
-      ticker: "AIIMS NORCET-11 & MPSC Nursing Exam Folder Batches Live Now!",
+      ticker: "AIIMS NORCET & MPSC Nursing Exam Folder Batches, Daily IBQs & 24/7 AI Tutor Live!",
       targetExamName: "AIIMS NORCET-11 Prelims",
       targetExamDate: "2027-04-11",
       proPrice: 299,
@@ -642,12 +773,34 @@
       firebaseUrl: DEFAULT_FIREBASE_URL,
       razorpayKey: "",
       geminiKey: "",
+      supportWhatsapp: "919999999999",
+      supportEmail: "support@aiimswallah.in",
       folderBatches: {
         "Critical Care & Emergency": { price: 149, validityDays: 90 },
         "MPSC Nursing Exam": { price: 199, validityDays: 90 },
-        "Full Syllabus (NORCET)": { price: 249, validityDays: 90 }
+        "AIIMS NORCET": { price: 249, validityDays: 90 }
       },
       coupons: [{ code: "NORCET50", discountPct: 50 }],
+      ibqs: [
+        {
+          id: "ibq_1",
+          tag: "IV Cannula Color Coding",
+          image: "https://placehold.co/640x240/065f46/ffffff?text=18G+Green+IV+Cannula+(Flow:+90+mL%2Fmin)",
+          question: "Identify the gauge size and standard flow rate of the Green color-coded intravenous cannula shown above:",
+          options: ["16G • 180 mL/min", "18G • 90 mL/min", "20G • 60 mL/min", "22G • 36 mL/min"],
+          correct: 1,
+          rationale: "Green IV cannula is 18 Gauge (90 mL/min flow rate), ideal for rapid fluid resuscitation, trauma, and packed RBC transfusion."
+        },
+        {
+          id: "ibq_2",
+          tag: "Critical Care ECG",
+          image: "https://placehold.co/640x240/991b1b/ffffff?text=Chaotic+Irregular+ECG+Waves+(No+Identifiable+P,+QRS,+or+T)",
+          question: "A monitored ICU patient becomes unresponsive and pulseless with the above chaotic ECG rhythm. What is the immediate priority intervention?",
+          options: ["Administer IV Atropine 1 mg", "Immediate Unsynchronized Defibrillation", "Synchronized Cardioversion at 50 J", "Carotid sinus massage"],
+          correct: 1,
+          rationale: "Ventricular Fibrillation (VF) is a shockable cardiac arrest rhythm requiring immediate unsynchronized defibrillation followed by high-quality CPR."
+        }
+      ],
       tests: [
         {
           id: "t_norcet_free_1",
@@ -713,7 +866,8 @@
       results: [],
       mistakeVault: [],
       sales: [],
-      reports: []
+      reports: [],
+      supportTickets: []
     };
 
     let appState = loadAppState();
@@ -721,6 +875,7 @@
     let unlockedItems = JSON.parse(localStorage.getItem("aiimswallah_unlocks_v1") || "{}");
     let activeCoupon = null;
     let selectedSubjectFilter = "ALL";
+    let selectedIbqAnswers = {};
     let isStudentRegisterMode = false;
     let pendingStudentOtp = "";
 
@@ -730,14 +885,23 @@
     let cbtMarkedReview = {};
     let cbtInterval = null;
     let cbtSecondsLeft = 0;
+    let cbtSectionLockedMode = false;
+    let cbtTotalSections = 1;
+    let cbtSectionSize = 20;
+    let cbtCurrentSection = 0;
+    let cbtSectionSecondsLeft = 0;
     let managingTestId = null;
-    let currentScorecardRec = null;
 
     function loadAppState() {
       try {
         const raw = localStorage.getItem("aiimswallah_state_v2");
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-        return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+          ...parsed,
+          folderBatches: { ...(DEFAULT_DATA.folderBatches || {}), ...(parsed.folderBatches || {}) }
+        };
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
@@ -768,6 +932,21 @@
       return (email || "").toLowerCase().replace(/[^a-z0-9]/g, "_");
     }
 
+    function folderToKey(folderName) {
+      return "folder_" + (folderName || "General").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+    }
+
+    function getFolderBatchConfig(folderName) {
+      const clean = (folderName || "General").trim();
+      const map = appState.folderBatches || {};
+      if (map[clean]) return map[clean];
+      const foundKey = Object.keys(map).find(k => k.toLowerCase() === clean.toLowerCase());
+      if (foundKey) return map[foundKey];
+      const folderTests = (appState.tests || []).filter(t => (t.subject || "").trim().toLowerCase() === clean.toLowerCase() && t.access === "paid");
+      const fallbackPrice = folderTests.length && Number(folderTests[0].price) > 0 ? Number(folderTests[0].price) : 199;
+      return { price: fallbackPrice, validityDays: 90 };
+    }
+
     async function pushStateToFirebase() {
       const url = getFirebaseBaseUrl();
       if (!url) return;
@@ -784,14 +963,18 @@
             proValidityDays: appState.proValidityDays,
             geminiKey: appState.geminiKey || "",
             razorpayKey: appState.razorpayKey || "",
+            supportWhatsapp: appState.supportWhatsapp || "919999999999",
+            supportEmail: appState.supportEmail || "support@aiimswallah.in",
             folderBatches: appState.folderBatches || {},
             coupons: appState.coupons || [],
+            ibqs: appState.ibqs || [],
             tests: appState.tests || [],
             flashcards: appState.flashcards || [],
             resources: appState.resources || [],
             qotd: appState.qotd,
             sales: appState.sales || [],
-            reports: appState.reports || []
+            reports: appState.reports || [],
+            supportTickets: appState.supportTickets || []
           })
         });
       } catch (e) {}
@@ -805,8 +988,22 @@
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === "object") {
-            appState = { ...appState, ...data };
+            appState = {
+              ...appState,
+              ...data,
+              folderBatches: { ...(appState.folderBatches || {}), ...(data.folderBatches || {}) }
+            };
             localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+          }
+        }
+        if (currentUser && currentUser.role === "student") {
+          const uRes = await fetch(`${url}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`);
+          if (uRes.ok) {
+            const uData = await uRes.json();
+            if (uData && typeof uData === "object") {
+              unlockedItems = { ...unlockedItems, ...uData };
+              localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
+            }
           }
         }
         renderAll();
@@ -912,7 +1109,7 @@
         showToast("Incorrect password!");
         return;
       }
-      currentUser = { role: "student", name: studentRecord.name, email: studentRecord.email, targetExam: studentRecord.targetExam || "AIIMS NORCET-11", verified: true };
+      currentUser = { role: "student", name: studentRecord.name, email: studentRecord.email, targetExam: studentRecord.targetExam || "AIIMS NORCET", verified: true };
       localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
       enterAppShell();
       pullStateFromFirebase();
@@ -961,60 +1158,120 @@
     }
 
     function switchStudentTab(tab) {
-      ["home", "tests", "flashcards", "resources", "results", "ai"].forEach(t => {
-        document.getElementById("stab-" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("stabBtn-" + t).className = t === tab
-          ? "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-xs"
-          : "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200";
+      ["home", "tests", "ibqs", "flashcards", "resources", "results", "ai", "support"].forEach(t => {
+        const sec = document.getElementById("stab-" + t);
+        const btn = document.getElementById("stabBtn-" + t);
+        if (sec) sec.classList.toggle("hidden", t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-xs"
+            : "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200";
+        }
       });
     }
 
+    function openStudentHelpTab() {
+      const adminView = document.getElementById("adminPortalView");
+      const studentView = document.getElementById("studentPortalView");
+      if (adminView && !adminView.classList.contains("hidden")) {
+        adminView.classList.add("hidden");
+        studentView.classList.remove("hidden");
+        const swBtn = document.getElementById("switchPortalBtn");
+        if (swBtn) swBtn.textContent = "⚙️ Admin CMS";
+      }
+      switchStudentTab("support");
+    }
+
     function switchAdminTab(tab) {
-      ["tests", "flashcards", "resources", "students", "settings"].forEach(t => {
+      ["tests", "ibqs", "flashcards", "resources", "students", "settings"].forEach(t => {
         const el = document.getElementById("atab-" + t);
-        if (t === tab) {
-          el.classList.remove("hidden");
-          if (t !== "students") el.classList.add("grid");
-        } else {
-          el.classList.add("hidden");
-          el.classList.remove("grid");
+        const btn = document.getElementById("atabBtn-" + t);
+        if (el) {
+          if (t === tab) {
+            el.classList.remove("hidden");
+            if (t !== "students") el.classList.add("grid");
+          } else {
+            el.classList.add("hidden");
+            el.classList.remove("grid");
+          }
         }
-        document.getElementById("atabBtn-" + t).className = t === tab
-          ? "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-indigo-900 text-white"
-          : "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200";
+        if (btn) {
+          btn.className = t === tab
+            ? "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-indigo-900 text-white"
+            : "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200";
+        }
       });
       if (tab === "students") loadAdminStudentsAndSales();
     }
 
-    function getFolderBatchKey(subjectName) {
-      return "batch_" + (subjectName || "General").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
+    function handleSaveAdminIbq(e) {
+      e.preventDefault();
+      appState.ibqs = [
+        {
+          id: "ibq_" + Date.now(),
+          tag: document.getElementById("ibqTagInput").value.trim() || "Clinical IBQ",
+          image: document.getElementById("ibqImageInput").value.trim(),
+          question: document.getElementById("ibqQuestionInput").value.trim(),
+          options: [
+            document.getElementById("ibqOpt0").value.trim(),
+            document.getElementById("ibqOpt1").value.trim(),
+            document.getElementById("ibqOpt2").value.trim(),
+            document.getElementById("ibqOpt3").value.trim()
+          ],
+          correct: Number(document.getElementById("ibqCorrectSelect").value),
+          rationale: document.getElementById("ibqRationaleInput").value.trim()
+        },
+        ...(appState.ibqs || [])
+      ];
+      e.target.reset();
+      document.getElementById("ibqTagInput").value = "Clinical IBQ";
+      saveAppState("Daily IBQ published live!", true);
     }
 
-    function getFolderBatchConfig(subjectName) {
-      const clean = (subjectName || "Full Syllabus (NORCET)").trim();
-      const map = appState.folderBatches || {};
-      if (map[clean]) return map[clean];
-      const testsInFolder = (appState.tests || []).filter(t => (t.subject || "Full Syllabus (NORCET)").trim() === clean && t.access === "paid");
-      const fallbackPrice = testsInFolder.length ? Number(testsInFolder[0].price || 199) : 199;
-      const fallbackDays = testsInFolder.length ? Number(testsInFolder[0].validityDays || 90) : 90;
-      return { price: fallbackPrice, validityDays: fallbackDays };
+    function deleteAdminIbq(id) {
+      appState.ibqs = (appState.ibqs || []).filter(q => q.id !== id);
+      saveAppState("IBQ removed!", true);
     }
 
-    function isFolderUnlocked(subjectName) {
+    function handleSubmitSupportTicket(e) {
+      e.preventDefault();
+      const ticket = {
+        id: "sup_" + Date.now(),
+        studentName: currentUser?.name || "Student",
+        studentEmail: currentUser?.email || "student@aiimswallah.in",
+        category: document.getElementById("supCategoryInput").value,
+        phone: document.getElementById("supPhoneInput").value.trim(),
+        message: document.getElementById("supMessageInput").value.trim(),
+        date: new Date().toLocaleString("en-IN")
+      };
+      appState.supportTickets = [ticket, ...(appState.supportTickets || [])];
+      e.target.reset();
+      saveAppState("Support Ticket submitted! Team will contact you soon.", true);
+    }
+
+    function clearSupportTickets() {
+      appState.supportTickets = [];
+      saveAppState("Support tickets cleared!", true);
+      loadAdminStudentsAndSales();
+    }
+
+    function isFolderUnlocked(folderName) {
       if (currentUser?.role === "admin") return true;
       const now = Date.now();
       if (unlockedItems.pro_pass && unlockedItems.pro_pass > now) return true;
-      const bKey = getFolderBatchKey(subjectName);
-      if (unlockedItems[bKey] && unlockedItems[bKey] > now) return true;
+      const fKey = folderToKey(folderName);
+      if (unlockedItems[fKey] && unlockedItems[fKey] > now) return true;
       return false;
     }
 
-    function isItemUnlocked(itemId, subjectName) {
+    function isTestAccessible(test) {
+      if (!test) return false;
+      if (test.access === "free") return true;
       if (currentUser?.role === "admin") return true;
       const now = Date.now();
       if (unlockedItems.pro_pass && unlockedItems.pro_pass > now) return true;
-      if (subjectName && isFolderUnlocked(subjectName)) return true;
-      if (unlockedItems[itemId] && unlockedItems[itemId] > now) return true;
+      if (unlockedItems[test.id] && unlockedItems[test.id] > now) return true;
+      if (isFolderUnlocked(test.subject)) return true;
       return false;
     }
 
@@ -1025,70 +1282,26 @@
       return Math.max(0, Math.round(Number(basePrice || 0) * (1 - bestDisc / 100)));
     }
 
-    function unlockFolderBatch(subjectName) {
-      const clean = (subjectName || "Full Syllabus (NORCET)").trim();
-      const cfg = getFolderBatchConfig(clean);
-      const finalAmt = getDiscountedAmount(Number(cfg.price || 199));
-      const bKey = getFolderBatchKey(clean);
-      triggerCheckout(bKey, `${clean} — Complete Exam Folder Batch`, finalAmt, Number(cfg.validityDays || 90));
-    }
-
-    function saveFolderBatchPricing(subjectName) {
-      const clean = (subjectName || "").trim();
-      if (!clean) return;
-      const slug = clean.replace(/[^a-z0-9]/gi, "_");
-      const priceEl = document.getElementById("fbPrice_" + slug);
-      const daysEl = document.getElementById("fbDays_" + slug);
-      appState.folderBatches = appState.folderBatches || {};
-      appState.folderBatches[clean] = {
-        price: Math.max(0, Number(priceEl?.value || 199)),
-        validityDays: Math.max(1, Number(daysEl?.value || 90))
-      };
-      saveAppState(`Updated "${clean}" folder batch pricing!`, true);
-    }
-
-    function applyBulkFolderSubscription() {
-      const folderName = (document.getElementById("bulkFolderNameInput")?.value || "").trim();
-      if (!folderName) {
-        showToast("Pehle upar Folder Name likhein (e.g., MPSC Nursing Exam)!");
-        return;
-      }
-      const checkedBoxes = Array.from(document.querySelectorAll(".bulk-test-cb:checked"));
-      if (!checkedBoxes.length) {
-        showToast("Kam se kam 1 test par tick (☑️) lagayein!");
-        return;
-      }
-      const selectedIds = checkedBoxes.map(cb => cb.value);
-      const batchPrice = Math.max(0, Number(document.getElementById("bulkFolderPriceInput")?.value || 199));
-      const batchDays = Math.max(1, Number(document.getElementById("bulkFolderDaysInput")?.value || 90));
-
-      appState.tests = (appState.tests || []).map(t =>
-        selectedIds.includes(t.id)
-          ? { ...t, subject: folderName, access: batchPrice > 0 ? "paid" : "free", price: batchPrice, validityDays: batchDays }
-          : t
-      );
-      appState.folderBatches = appState.folderBatches || {};
-      appState.folderBatches[folderName] = { price: batchPrice, validityDays: batchDays };
-      saveAppState(`✅ ${selectedIds.length} tests ko "${folderName}" (₹${batchPrice}) mein jod diya gaya!`, true);
-    }
-
     function applyStudentCoupon() {
       const code = document.getElementById("studentCouponInput").value.trim().toUpperCase();
       const found = (appState.coupons || []).find(c => c.code.toUpperCase() === code);
       if (!found) { showToast("Invalid coupon code!"); return; }
       activeCoupon = found;
-      document.getElementById("activeCouponStatusText").textContent = `✅ Coupon ${found.code} applied! (${found.discountPct}% OFF)`;
+      document.getElementById("activeCouponStatusText").textContent = `✅ Coupon ${found.code} applied! (${found.discountPct}% OFF on all Batches & Pro Pass)`;
       renderAll();
       showToast(`Coupon ${found.code} applied!`);
     }
 
     function buyProPass() {
-      triggerCheckout("pro_pass", "AIIMSWALLAH All-Access Pro Pass", getDiscountedAmount(Number(appState.proPrice || 299)), Number(appState.proValidityDays || 90));
+      triggerCheckout("pro_pass", "AIIMSWALLAH All-Access Pro Pass (All Folders)", getDiscountedAmount(Number(appState.proPrice || 299)), Number(appState.proValidityDays || 90));
     }
 
-    function unlockPaidTestById(testId) {
-      const test = (appState.tests || []).find(t => t.id === testId);
-      if (test) unlockFolderBatch((test.subject || "Full Syllabus (NORCET)").trim());
+    function unlockFolderBatch(folderName) {
+      const cleanFolder = (folderName || "General").trim();
+      const cfg = getFolderBatchConfig(cleanFolder);
+      const finalAmt = getDiscountedAmount(Number(cfg.price || 199));
+      const days = Number(cfg.validityDays || 90);
+      triggerCheckout(folderToKey(cleanFolder), `${cleanFolder} — Complete Folder Batch`, finalAmt, days);
     }
 
     function startCbtById(testId) {
@@ -1098,9 +1311,9 @@
 
     function triggerCheckout(itemId, itemTitle, amount, validityDays) {
       if (amount <= 0) { grantItemAccess(itemId, itemTitle, 0, validityDays); return; }
-      const isStu = currentUser && currentUser.role === "student";
       if (appState.razorpayKey && window.Razorpay) {
-        const opts = {
+        const isAdminPreview = currentUser?.role === "admin";
+        const rzpOptions = {
           key: appState.razorpayKey,
           amount: amount * 100,
           currency: "INR",
@@ -1108,10 +1321,13 @@
           description: itemTitle,
           handler: () => grantItemAccess(itemId, itemTitle, amount, validityDays)
         };
-        if (isStu && currentUser.email) {
-          opts.prefill = { name: currentUser.name || "", email: currentUser.email };
+        if (!isAdminPreview && currentUser?.email) {
+          rzpOptions.prefill = {
+            name: currentUser.name || "",
+            email: currentUser.email
+          };
         }
-        new window.Razorpay(opts).open();
+        new window.Razorpay(rzpOptions).open();
       } else {
         grantItemAccess(itemId, itemTitle, amount, validityDays);
       }
@@ -1125,179 +1341,103 @@
       saveAppState(`🎉 Unlocked "${itemTitle}"!`, true);
     }
 
+    function saveFolderBatchPricing(folderName, idx) {
+      const priceInp = document.getElementById(`fbPrice_${idx}`);
+      const daysInp = document.getElementById(`fbDays_${idx}`);
+      const price = Math.max(0, Number(priceInp?.value || 199));
+      const validityDays = Math.max(1, Number(daysInp?.value || 90));
+      appState.folderBatches = appState.folderBatches || {};
+      appState.folderBatches[folderName] = { price, validityDays };
+      saveAppState(`✅ "${folderName}" Batch set to ₹${price} (${validityDays}d)!`, true);
+    }
+
+    function toggleSelectAllBulkTests() {
+      const boxes = document.querySelectorAll(".bulk-test-cb");
+      const anyUnchecked = Array.from(boxes).some(b => !b.checked);
+      boxes.forEach(b => { b.checked = anyUnchecked; });
+    }
+
+    function applyBulkFolderSubscription() {
+      const folderName = (document.getElementById("bulkFolderName").value || "").trim();
+      if (!folderName) { showToast("Pehle Folder Name likhein (jaise MPSC Nursing Exam)!"); return; }
+      const checkedBoxes = Array.from(document.querySelectorAll(".bulk-test-cb:checked"));
+      if (!checkedBoxes.length) { showToast("Kam se kam 1 test par tick (☑️) lagayein!"); return; }
+      const selectedIds = new Set(checkedBoxes.map(b => b.value));
+      const price = Math.max(0, Number(document.getElementById("bulkFolderPrice").value || 199));
+      const validityDays = Math.max(1, Number(document.getElementById("bulkFolderDays").value || 90));
+
+      appState.tests = (appState.tests || []).map(t =>
+        selectedIds.has(t.id)
+          ? { ...t, subject: folderName, access: "paid", price, validityDays }
+          : t
+      );
+      appState.folderBatches = appState.folderBatches || {};
+      appState.folderBatches[folderName] = { price, validityDays };
+      saveAppState(`🎉 ${selectedIds.size} tests merged into "${folderName}" (Single Fee ₹${price})!`, true);
+    }
+
     function syncTitleQuestionCount(title, count) {
       const clean = (title || "").replace(/^NORCET AI Special:\s*/i, "").trim();
       return /\(\d+\s*MCQs?\)/i.test(clean) ? clean.replace(/\(\d+\s*MCQs?\)/i, `(${count} MCQs)`) : `${clean} (${count} MCQs)`;
     }
 
-    function toggleAiGenPrice() {
-      const isPaid = document.getElementById("aiGenAccessSelect").value === "paid";
-      document.getElementById("aiGenPriceInput").disabled = !isPaid;
-    }
-
-    function toggleAdminTestPrice() {
-      const isPaid = document.getElementById("admTestAccess").value === "paid";
-      const inp = document.getElementById("admTestPrice");
-      inp.disabled = !isPaid;
-      inp.classList.toggle("bg-slate-100", !isPaid);
-      inp.classList.toggle("bg-white", isPaid);
-    }
-
     async function generateNursingMcqsViaAi(topic, count) {
       const apiKey = (appState.geminiKey || "").trim();
       if (apiKey) {
-        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
-        for (const model of models) {
+        const prompt = `Create ${count} unique, non-repeating AIIMS NORCET / Staff Nurse clinical multiple-choice questions on "${topic}". Return ONLY a valid JSON array where each object has: "question" (string), "options" (array of 4 distinct strings), "correct" (integer 0-3), and "rationale" (concise clinical rationale).`;
+        for (const modelName of ["gemini-3.8-flash", "gemini-3-flash-preview"]) {
           try {
-            const prompt = `Generate ${count} completely unique, non-repeating AIIMS NORCET nursing MCQs on "${topic}". Each question must test a different clinical concept, drug, lab value, or nursing priority. Return ONLY a valid JSON array of objects with keys: "question", "options" (array of 4 distinct strings), "correct" (0-3 integer), "rationale".`;
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
             const data = await res.json();
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            const jsonMatch = raw.match(/\[[\s\S]*\]/);
-            if (jsonMatch) {
-              const parsed = JSON.parse(jsonMatch[0]);
-              if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            if (res.ok) {
+              const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              const match = raw.match(/\[[\s\S]*\]/);
+              if (match) {
+                const parsed = JSON.parse(match[0]);
+                if (Array.isArray(parsed) && parsed.length) return parsed.slice(0, count);
+              }
             }
           } catch (e) {}
         }
       }
 
-      const t = topic.trim();
-      const clinicalAngles = [
-        {
-          q: `A patient admitted with acute ${t} develops sudden restlessness, tachypnea (RR 30/min), and SpO2 87%. What is the nurse's FIRST priority action?`,
-          opts: ["Elevate head of bed to High Fowler's & administer prescribed O2", "Document respiratory rate in the nursing flowsheet", "Obtain a routine 12-lead ECG after 30 minutes", "Encourage oral fluid intake of 500 mL"],
-          ans: 0,
-          rat: `In ${t}, acute hypoxia (SpO2 < 90%) threatens vital organs; airway/breathing support via High Fowler's and oxygen takes immediate priority.`
-        },
-        {
-          q: `While monitoring a client undergoing treatment for ${t}, which serum potassium value requires immediate physician notification and cardiac monitoring?`,
-          opts: ["Serum K+ 4.1 mEq/L", "Serum K+ 6.3 mEq/L with tall peaked T waves", "Serum K+ 3.8 mEq/L", "Serum K+ 4.6 mEq/L"],
-          ans: 1,
-          rat: `Severe hyperkalemia (K+ > 6.0 mEq/L) destabilizes myocardial membranes and can rapidly progress to ventricular fibrillation.`
-        },
-        {
-          q: `Which therapeutic position is most appropriate to optimize ventilation and reduce venous preload in an acute cardiopulmonary complication of ${t}?`,
-          opts: ["Flat supine without head elevation", "High Fowler's position (60°–90°)", "Trendelenburg (head down) position", "Prone position for 6 hours"],
-          ans: 1,
-          rat: `High Fowler's position lowers diaphragmatic pressure and pools venous blood in lower extremities, easing respiratory distress.`
-        },
-        {
-          q: `Before administering an intravenous high-alert medication prescribed for ${t}, which pre-administration nursing check is mandatory?`,
-          opts: ["Verify baseline vital signs, specific lab parameters & allergy status", "Flush the IV cannula with 10 mL sterile water only", "Ask the family member to sign the medication chart", "Administer the bolus over 5 seconds to save time"],
-          ans: 0,
-          rat: `High-alert medications require baseline hemodynamic and laboratory verification (e.g., HR, BP, K+, renal function) to prevent adverse events.`
-        },
-        {
-          q: `A post-procedure patient being managed for ${t} suddenly exhibits BP 82/48 mmHg, HR 128 bpm, and cold clammy skin. Which condition should the nurse suspect first?`,
-          opts: ["Hypovolemic / Hemorrhagic Shock", "Mild anxiety reaction", "Normal post-procedure recovery", "Cushing's triad from hypertension"],
-          ans: 0,
-          rat: `Hypotension combined with compensatory tachycardia and cool clammy skin are classic early-to-progressive signs of hypovolemic shock.`
-        },
-        {
-          q: `In the biomedical waste management protocol during bedside care of ${t}, where must a used metallic IV cannula stylet be discarded?`,
-          opts: ["Yellow non-chlorinated plastic bag", "White translucent puncture-proof container", "Red recyclable plastic bin", "Blue cardboard box"],
-          ans: 1,
-          rat: `All metallic sharps (needles, stylets, scalpel blades) must go directly into a white puncture-proof container to prevent needlestick injuries.`
-        },
-        {
-          q: `Which arterial blood gas (ABG) result indicates uncompensated respiratory acidosis in a patient with severe ${t}?`,
-          opts: ["pH 7.48, PaCO2 30 mmHg, HCO3- 24 mEq/L", "pH 7.26, PaCO2 56 mmHg, HCO3- 24 mEq/L", "pH 7.29, PaCO2 38 mmHg, HCO3- 16 mEq/L", "pH 7.40, PaCO2 40 mmHg, HCO3- 24 mEq/L"],
-          ans: 1,
-          rat: `pH < 7.35 indicates acidosis, PaCO2 > 45 mmHg confirms a respiratory cause, and normal HCO3- (22–26) shows no renal compensation yet.`
-        },
-        {
-          q: `When calculating intravenous fluid therapy for a client with ${t}, 1200 mL of Normal Saline is ordered over 8 hours using a macrodrip set (15 gtt/mL). What is the correct flow rate?`,
-          opts: ["25 drops/min", "38 drops/min", "50 drops/min", "15 drops/min"],
-          ans: 1,
-          rat: `Flow rate = (1200 mL × 15 gtt/mL) ÷ (8 × 60 min) = 18,000 ÷ 480 = 37.5 ≈ 38 drops/min.`
-        },
-        {
-          q: `Which assessment finding is the earliest indicator of adequate renal and end-organ perfusion during fluid resuscitation in ${t}?`,
-          opts: ["Urine output ≥ 30 mL/hr (0.5 mL/kg/hr)", "Absence of bowel sounds", "Capillary refill > 4 seconds", "Serum sodium 152 mEq/L"],
-          ans: 0,
-          rat: `Hourly urine output of at least 30 mL/hr directly reflects adequate renal blood flow and cardiac output.`
-        },
-        {
-          q: `A patient recovering from ${t} is prescribed Warfarin at discharge. Which specific antidote must be available in case of warfarin overdose and bleeding?`,
-          opts: ["Protamine Sulfate", "Vitamin K (Phytonadione)", "Naloxone", "Flumazenil"],
-          ans: 1,
-          rat: `Vitamin K reverses warfarin-induced inhibition of clotting factors II, VII, IX, and X, whereas Protamine Sulfate is for Heparin.`
-        },
-        {
-          q: `Which infection control precaution is mandatory when performing sterile dressing or invasive line care in a patient with ${t}?`,
-          opts: ["Surgical hand hygiene & strict aseptic non-touch technique", "Wearing clean non-sterile gloves only", "Recapping needles before disposal", "Cleaning from contaminated area toward clean area"],
-          ans: 0,
-          rat: `Strict surgical asepsis and cleaning from cleanest to least clean area prevent catheter-related bloodstream and wound infections.`
-        },
-        {
-          q: `During shift handover for a patient with ${t}, which clinical sign indicates impending airway obstruction requiring immediate preparation for intubation?`,
-          opts: ["Inspiratory stridor and use of accessory neck muscles", "Respiratory rate of 16 breaths/min", "Pink warm nail beds", "Clear vesicular breath sounds bilaterally"],
-          ans: 0,
-          rat: `High-pitched inspiratory stridor signals critical upper airway narrowing and impending complete obstruction.`
-        },
-        {
-          q: `Which Glasgow Coma Scale (GCS) score in a patient with neurological involvement of ${t} mandates immediate endotracheal intubation for airway protection?`,
-          opts: ["GCS 14 (E4 V4 M6)", "GCS 7 (E2 V2 M3)", "GCS 12 (E3 V4 M5)", "GCS 15 (E4 V5 M6)"],
-          ans: 1,
-          rat: `Remember the NORCET rule: 'GCS 8 or less, intubate' — patients with GCS ≤ 8 lose protective gag and cough reflexes.`
-        },
-        {
-          q: `A client receiving opioid analgesia for severe pain associated with ${t} has a respiratory rate of 8 breaths/min and pinpoint pupils. Which medication should the nurse administer?`,
-          opts: ["Naloxone IV", "Atropine IV", "N-acetylcysteine", "10% Calcium Gluconate"],
-          ans: 0,
-          rat: `Naloxone is a rapid-acting opioid receptor antagonist that reverses opioid-induced respiratory depression.`
-        },
-        {
-          q: `Which color-coded IV cannula provides the fastest flow rate (90 mL/min) for emergency blood transfusion in ${t}?`,
-          opts: ["Blue (22G)", "Pink (20G)", "Green (18G)", "Yellow (24G)"],
-          ans: 2,
-          rat: `Green 18G IV cannula delivers ~90 mL/min and prevents mechanical hemolysis of red blood cells during rapid transfusion.`
-        },
-        {
-          q: `Before starting a packed red blood cell (PRBC) transfusion for a patient with ${t}, which IV solution is safe to prime the blood administration tubing?`,
-          opts: ["5% Dextrose in Water (D5W)", "0.9% Normal Saline (NS)", "Ringer's Lactate (RL)", "0.45% Hypotonic Saline"],
-          ans: 1,
-          rat: `Only 0.9% Normal Saline is isotonic and calcium-free; Dextrose causes RBC hemolysis and RL calcium causes clotting.`
-        },
-        {
-          q: `What is the correct single-rescuer adult chest compression-to-ventilation ratio if a patient with ${t} suffers sudden cardiac arrest?`,
-          opts: ["15 compressions : 2 breaths", "30 compressions : 2 breaths", "5 compressions : 1 breath", "30 compressions : 1 breath"],
-          ans: 1,
-          rat: `AHA BLS guidelines mandate a 30:2 compression-to-ventilation ratio at a depth of 5–6 cm and rate of 100–120/min.`
-        },
-        {
-          q: `Which discharge instruction is most important for a patient going home after stabilization of ${t}?`,
-          opts: ["Report fever > 100.4°F, worsening dyspnea, or sudden weight gain immediately", "Stop all prescribed medications once symptoms improve", "Double the next dose if a medication dose is missed", "Avoid follow-up lab testing for 6 months"],
-          ans: 0,
-          rat: `Early recognition of red-flag warning symptoms enables timely medical intervention and prevents hospital readmission.`
-        },
-        {
-          q: `While caring for an immobilized patient with ${t}, which nursing measure best prevents deep vein thrombosis (DVT)?`,
-          opts: ["Early ambulation, ankle-pump exercises & graduated compression stockings", "Massaging painful calves vigorously every 2 hours", "Placing tight pillows directly under the popliteal fossa", "Restricting hydration completely"],
-          ans: 0,
-          rat: `Early mobilization and mechanical prophylaxis promote venous return; calf massage is contraindicated as it can dislodge a thrombus.`
-        },
-        {
-          q: `Which finding on continuous ECG monitoring in a patient with ${t} is a shockable cardiac arrest rhythm requiring immediate unsynchronized defibrillation?`,
-          opts: ["Asystole", "Ventricular Fibrillation (VF)", "Sinus Bradycardia", "First-degree AV block"],
-          ans: 1,
-          rat: `Ventricular Fibrillation (VF) and pulseless VT are shockable rhythms; Asystole and PEA are non-shockable (treated with CPR + Epinephrine).`
-        }
+      const scenarios = [
+        { q: `A patient admitted with ${topic} develops sudden dyspnea and SpO₂ drops to 86% on room air. Which nursing action has the highest immediate priority?`, opts: ["Assess airway patency, elevate head of bed & administer prescribed O₂", "Document findings in routine nursing progress notes", "Re-check pulse oximetry after 45 minutes", "Obtain a routine 24-hour dietary recall"], r: "Airway and oxygenation (ABCs) always take top clinical priority during acute hypoxia." },
+        { q: `During shift assessment of a client with ${topic}, serum potassium is reported as 6.3 mEq/L. Which diagnostic check should the nurse perform immediately?`, opts: ["Obtain a 12-lead ECG to inspect for tall peaked T waves", "Encourage high-potassium citrus juice intake", "Administer oral spironolactone tablet", "Place the patient in prone position"], r: "Severe hyperkalemia (> 6.0 mEq/L) can precipitate lethal ventricular arrhythmias; immediate ECG monitoring is mandatory." },
+        { q: `A client experiencing acute orthopnea secondary to ${topic} is restless in bed. Which therapeutic position best maximizes diaphragmatic excursion?`, opts: ["High Fowler's position (80°–90°) supported with pillows", "Flat supine position without head elevation", "Trendelenburg position with feet elevated 30°", "Prone position with neck hyperextended"], r: "High Fowler's position decreases venous return to the thorax and allows abdominal organs to drop downward." },
+        { q: `Before administering a high-alert IV medication prescribed for ${topic}, which verification step is essential to prevent medication error?`, opts: ["Perform an independent double-check of drug, dose, rate & patient ID", "Administer rapid IV push over 10 seconds to save time", "Skip baseline vital signs if patient appears asleep", "Mix the drug directly with whole blood transfusion tubing"], r: "High-alert IV drugs require independent double-checking and baseline hemodynamic assessment." },
+        { q: `A postoperative patient being managed for ${topic} develops BP 82/48 mmHg, HR 128/min, and cold clammy skin. What should the nurse suspect first?`, opts: ["Early hypovolemic / hemorrhagic shock requiring rapid fluid resuscitation", "Normal postoperative parasympathetic recovery", "Mild transient anxiety requiring no intervention", "Isolated hyperthermia"], r: "Tachycardia, narrowing pulse pressure, and hypotension are classic signs of decompensating shock." },
+        { q: `While providing bedside care for a patient with ${topic}, where should the nurse discard a used metallic IV cannula stylet?`, opts: ["White translucent puncture-proof sharps container", "Yellow infectious anatomical waste bag", "Red recyclable plastic waste bag", "Black general municipal waste bin"], r: "Per Biomedical Waste Management rules, metallic sharps must go directly into puncture-proof white translucent containers." },
+        { q: `An arterial blood gas (ABG) sample for a critically ill patient with ${topic} shows pH 7.26, PaCO₂ 56 mmHg, and HCO₃⁻ 24 mEq/L. How is this interpreted?`, opts: ["Uncompensated respiratory acidosis", "Uncompensated metabolic alkalosis", "Partially compensated metabolic acidosis", "Normal acid-base homeostasis"], r: "Low pH (< 7.35) with elevated PaCO₂ (> 45 mmHg) and normal HCO₃⁻ indicates uncompensated respiratory acidosis." },
+        { q: `A prescription for a client with ${topic} orders 1000 mL Normal Saline over 8 hours using a macrodrip set (15 gtt/mL). What is the correct flow rate?`, opts: ["31 drops/min", "15 drops/min", "62 drops/min", "125 drops/min"], r: "(1000 mL × 15 gtt/mL) ÷ (8 × 60 min) = 15,000 ÷ 480 = 31.25 ≈ 31 drops/min." },
+        { q: `Which nursing assessment parameter is the most reliable indicator of adequate renal perfusion in a patient being treated for ${topic}?`, opts: ["Hourly urine output ≥ 30 mL/hr (0.5 mL/kg/hr)", "Subjective report of mild thirst", "Presence of bowel sounds in all quadrants", "Capillary refill of 5 seconds in toes"], r: "Urine output ≥ 30 mL/hr directly reflects adequate cardiac output and glomerular filtration." },
+        { q: `A patient receiving continuous IV infusion for ${topic} complains of burning pain, erythema, and swelling at the cannula site. What is the first nursing action?`, opts: ["Stop the infusion immediately and remove the peripheral IV cannula", "Increase the infusion pump rate to flush the vein", "Apply tight circumferential elastic bandage over the site", "Ignore discomfort unless fever exceeds 39°C"], r: "Pain, redness, and swelling indicate phlebitis/infiltration; stopping the infusion immediately prevents tissue necrosis." },
+        { q: `When preparing discharge teaching for a patient recovering from ${topic}, which statement by the client indicates a need for further teaching?`, opts: ["I will stop taking my prescribed medications as soon as I feel better", "I will report sudden fever, chest pain, or shortness of breath promptly", "I will attend all scheduled follow-up laboratory appointments", "I will maintain adequate daily hydration unless fluid-restricted"], r: "Abruptly discontinuing prescribed therapy causes relapse or rebound complications." },
+        { q: `A client with ${topic} has an order for blood transfusion. Which IV solution is safe to prime and flush the blood administration tubing?`, opts: ["0.9% Sodium Chloride (Normal Saline)", "5% Dextrose in Water (D5W)", "Ringer's Lactate Solution", "0.45% Hypotonic Saline"], r: "Only 0.9% Normal Saline is isotonic and calcium-free, preventing RBC hemolysis or citrate clotting." },
+        { q: `During neurological reassessment of a patient admitted with ${topic}, the Glasgow Coma Scale (GCS) drops from 13 to 7. What is the priority nursing action?`, opts: ["Prepare for immediate endotracheal intubation to protect the airway", "Administer oral fluids to improve alertness", "Reassess GCS again after 4 hours", "Place the patient in flat Trendelenburg position"], r: "A GCS score ≤ 8 indicates coma with loss of protective airway reflexes ('GCS 8, Intubate')." },
+        { q: `Which infection-control precaution is mandatory when caring for a patient diagnosed with ${topic} transmitted via airborne droplet nuclei?`, opts: ["Airborne isolation with fit-tested N95 respirator & negative-pressure room", "Standard gloves only without respiratory protection", "Positive-pressure protective isolation room", "Leaving the isolation room door wide open for ventilation"], r: "Airborne pathogens require negative-pressure airflow (AIIR) and N95/PAPR respiratory protection." },
+        { q: `A bedridden patient recovering from ${topic} develops unilateral calf swelling, warmth, and tenderness. Which action should the nurse avoid?`, opts: ["Massaging the affected calf muscle", "Notifying the physician for venous Doppler ultrasound", "Maintaining bed rest with prescribed limb elevation", "Measuring bilateral calf circumference"], r: "Massaging a suspected DVT can dislodge the thrombus, causing a fatal pulmonary embolism." },
+        { q: `While monitoring a patient with ${topic} on a cardiac monitor, the rhythm suddenly changes to Ventricular Fibrillation and the patient has no pulse. What is the priority?`, opts: ["Initiate CPR immediately and deliver unsynchronized defibrillation", "Administer oral aspirin 325 mg", "Perform carotid sinus massage", "Obtain a 12-lead ECG before starting compressions"], r: "Pulseless VF requires immediate high-quality CPR and early unsynchronized defibrillation." },
+        { q: `A patient with ${topic} is prescribed Warfarin at discharge. Which laboratory value should be monitored to evaluate therapeutic anticoagulation?`, opts: ["Prothrombin Time / International Normalized Ratio (PT/INR)", "Activated Partial Thromboplastin Time (aPTT)", "Serum Amylase and Lipase", "Reticulocyte count"], r: "Warfarin inhibits Vitamin K-dependent clotting factors and is monitored via PT/INR (target 2.0–3.0)." },
+        { q: `Before obtaining informed consent for an invasive procedure related to ${topic}, what is the nurse's legal responsibility?`, opts: ["Witness the patient's voluntary signature after the physician explains risks", "Explain surgical alternatives and guarantee procedure success", "Sign the consent form on behalf of an alert adult patient", "Administer preoperative sedative before the patient signs"], r: "The physician explains the procedure/risks; the nurse witnesses that the signature is voluntary and the patient is alert." },
+        { q: `A patient with ${topic} develops acute hypoglycemia (capillary blood glucose 48 mg/dL) while awake and able to swallow. What should the nurse give first?`, opts: ["15–20 grams of fast-acting oral carbohydrate (e.g., 120 mL fruit juice)", "10 units of Regular Insulin subcutaneously", "High-fat cheese cubes with butter", "500 mL of 0.45% saline IV"], r: "For conscious hypoglycemic patients, follow the '15–15 Rule': 15 g simple carbs and recheck glucose in 15 minutes." },
+        { q: `Which finding during chest tube drainage assessment in a client with ${topic} requires immediate notification of the surgeon?`, opts: ["Bright red blood drainage exceeding 150–200 mL/hr", "Gentle tidaling of fluid in the water-seal chamber with breathing", "Dry, intact occlusive dressing around the insertion site", "Serosanguinous drainage of 30 mL over 4 hours"], r: "Drainage > 150–200 mL/hr indicates active intrathoracic hemorrhage requiring urgent surgical intervention." }
       ];
 
-      const shuffled = [...clinicalAngles].sort(() => Math.random() - 0.5);
+      const shuffled = [...scenarios].sort(() => Math.random() - 0.5);
       return Array.from({ length: count }, (_, i) => {
-        const item = shuffled[i % shuffled.length];
+        const base = shuffled[i % shuffled.length];
+        const correctText = base.opts[0];
+        const mixedOpts = [...base.opts].sort(() => Math.random() - 0.5);
         return {
-          question: `Q${i + 1} [${t}]: ${item.q}`,
-          options: [...item.opts],
-          correct: item.ans,
-          rationale: item.rat
+          question: base.q,
+          options: mixedOpts,
+          correct: mixedOpts.indexOf(correctText),
+          rationale: base.r
         };
       });
     }
@@ -1308,48 +1448,49 @@
       const subject = document.getElementById("aiGenSubjectInput").value.trim() || topic;
       const count = Number(document.getElementById("aiGenCountSelect").value || 15);
       const access = document.getElementById("aiGenAccessSelect").value;
-      const price = access === "paid" ? Number(document.getElementById("aiGenPriceInput").value || 199) : 0;
+      const folderCfg = getFolderBatchConfig(subject);
+      const price = access === "paid" ? folderCfg.price : 0;
       const btn = document.getElementById("aiGenBtn");
-      btn.textContent = "⏳ Generating AI MCQs...";
       btn.disabled = true;
+      btn.textContent = "⏳ Generating Unique MCQs...";
       const qs = await generateNursingMcqsViaAi(topic, count);
-      btn.textContent = "✨ Generate Complete Test & Sync Live";
       btn.disabled = false;
-      appState.tests.unshift({ id: "t_" + Date.now(), title: `${topic} (${qs.length} MCQs)`, subject, access, sectionLocked: false, duration: Math.max(10, qs.length), marks: qs.length, price, validityDays: 90, questions: qs });
-      if (access === "paid" && !appState.folderBatches?.[subject]) {
-        appState.folderBatches = appState.folderBatches || {};
-        appState.folderBatches[subject] = { price, validityDays: 90 };
+      btn.textContent = "✨ Generate Complete Test & Sync Live";
+      if (access === "paid" && !appState.folderBatches[subject]) {
+        appState.folderBatches[subject] = { price: 199, validityDays: 90 };
       }
+      appState.tests.unshift({ id: "t_" + Date.now(), title: `AIIMS NORCET: ${topic} (${qs.length} MCQs)`, subject, access, sectionLocked: false, duration: Math.max(10, qs.length), marks: qs.length, price, validityDays: folderCfg.validityDays || 90, questions: qs });
       document.getElementById("aiGenTopicInput").value = "";
-      saveAppState(`Test created in "${subject}" folder!`, true);
+      saveAppState(`Test created with ${qs.length} unique MCQs in "${subject}"!`, true);
     }
 
     function handleSaveAdminTest(e) {
       e.preventDefault();
       const id = document.getElementById("admTestId").value;
       const access = document.getElementById("admTestAccess").value;
+      const subject = document.getElementById("admTestSubject").value.trim() || "MPSC Nursing Exam";
       const existing = id ? appState.tests.find(t => t.id === id) : null;
       const qLen = existing ? existing.questions.length : 0;
       const rawTitle = document.getElementById("admTestTitle").value.trim();
-      const folderName = document.getElementById("admTestSubject").value.trim() || "Full Syllabus (NORCET)";
-      const priceVal = access === "paid" ? Number(document.getElementById("admTestPrice").value || 199) : 0;
-      const validDays = access === "paid" ? Number(document.getElementById("admTestValidity").value || 90) : 365;
+      if (access === "paid") {
+        appState.folderBatches = appState.folderBatches || {};
+        if (!appState.folderBatches[subject]) {
+          appState.folderBatches[subject] = { price: 199, validityDays: 90 };
+        }
+      }
+      const folderCfg = getFolderBatchConfig(subject);
       const item = {
         id: id || "t_" + Date.now(),
         title: qLen > 0 ? syncTitleQuestionCount(rawTitle, qLen) : rawTitle,
-        subject: folderName,
+        subject,
         access,
         sectionLocked: document.getElementById("admTestSectionLock").value === "section_locked",
         duration: Number(document.getElementById("admTestDuration").value),
         marks: Number(document.getElementById("admTestMarks").value),
-        price: priceVal,
-        validityDays: validDays,
+        price: access === "paid" ? folderCfg.price : 0,
+        validityDays: access === "paid" ? folderCfg.validityDays : 365,
         questions: existing ? existing.questions : []
       };
-      if (access === "paid" && !appState.folderBatches?.[folderName]) {
-        appState.folderBatches = appState.folderBatches || {};
-        appState.folderBatches[folderName] = { price: priceVal, validityDays: validDays };
-      }
       if (id) appState.tests = appState.tests.map(t => (t.id === id ? item : t));
       else appState.tests.unshift(item);
       resetAdminTestForm();
@@ -1362,14 +1503,11 @@
       if (!t) return;
       document.getElementById("admTestId").value = t.id;
       document.getElementById("admTestTitle").value = t.title;
-      document.getElementById("admTestSubject").value = t.subject || "Full Syllabus (NORCET)";
+      document.getElementById("admTestSubject").value = t.subject || "MPSC Nursing Exam";
       document.getElementById("admTestAccess").value = t.access;
       document.getElementById("admTestSectionLock").value = t.sectionLocked ? "section_locked" : "open";
-      toggleAdminTestPrice();
-      document.getElementById("admTestPrice").value = t.price || 199;
       document.getElementById("admTestDuration").value = t.duration;
       document.getElementById("admTestMarks").value = t.marks;
-      document.getElementById("admTestValidity").value = t.validityDays || 90;
       document.getElementById("admTestFormHeading").textContent = "✏️ Edit Mock Test";
       document.getElementById("admTestCancelBtn").classList.remove("hidden");
     }
@@ -1377,7 +1515,7 @@
     function resetAdminTestForm() {
       document.getElementById("admTestId").value = "";
       document.getElementById("admTestTitle").value = "";
-      document.getElementById("admTestFormHeading").textContent = "➕ Create Manual Mock Test";
+      document.getElementById("admTestFormHeading").textContent = "➕ Create / Edit Mock Test";
       document.getElementById("admTestCancelBtn").classList.add("hidden");
     }
 
@@ -1388,17 +1526,16 @@
 
     function openQuestionManager(testId) {
       managingTestId = testId;
-      resetQuestionEditForm();
+      cancelEditQuestion();
       document.getElementById("questionManagerModal").classList.remove("hidden");
       renderQuestionManager();
     }
     function closeQuestionManager() { managingTestId = null; document.getElementById("questionManagerModal").classList.add("hidden"); }
-
     function editQuestionInTest(idx) {
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test || !test.questions[idx]) return;
       const q = test.questions[idx];
-      document.getElementById("qmEditIndex").value = idx;
+      document.getElementById("qmEditIndex").value = String(idx);
       document.getElementById("qmQuestionInput").value = q.question || "";
       document.getElementById("qmImageInput").value = q.image || "";
       document.getElementById("qmOpt0").value = q.options?.[0] || "";
@@ -1410,9 +1547,9 @@
       document.getElementById("qmFormModeLabel").textContent = `✏️ Editing Question #${idx + 1}`;
       document.getElementById("qmSubmitBtn").textContent = `✓ Update Question #${idx + 1}`;
       document.getElementById("qmCancelEditBtn").classList.remove("hidden");
+      document.getElementById("qmQuestionInput").focus();
     }
-
-    function resetQuestionEditForm() {
+    function cancelEditQuestion() {
       document.getElementById("qmEditIndex").value = "-1";
       document.getElementById("qmQuestionInput").value = "";
       document.getElementById("qmImageInput").value = "";
@@ -1426,16 +1563,16 @@
       document.getElementById("qmSubmitBtn").textContent = "+ Add Question to Test";
       document.getElementById("qmCancelEditBtn").classList.add("hidden");
     }
-
     function renderQuestionManager() {
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test) return;
       document.getElementById("qmHeading").textContent = `📋 ${test.title} (${test.questions.length} MCQs)`;
       document.getElementById("qmQuestionsList").innerHTML = test.questions.map((q, idx) => `
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <p class="font-bold text-slate-900">Q${idx + 1}. ${q.question}</p>
             <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ ${q.options[q.correct]}</p>
+            ${q.rationale ? `<p class="text-[11px] text-slate-500 mt-0.5">💡 ${q.rationale}</p>` : ""}
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button type="button" onclick="editQuestionInTest(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold">✏️ Edit</button>
@@ -1444,7 +1581,6 @@
         </div>
       `).join("");
     }
-
     function handleAddQuestionToTest(e) {
       e.preventDefault();
       const test = appState.tests.find(t => t.id === managingTestId);
@@ -1459,18 +1595,17 @@
       };
       if (editIdx >= 0 && test.questions[editIdx]) {
         test.questions[editIdx] = qObj;
-        resetQuestionEditForm();
+        cancelEditQuestion();
         renderQuestionManager();
         saveAppState(`Question #${editIdx + 1} updated!`, true);
-        return;
+      } else {
+        test.questions.push(qObj);
+        test.title = syncTitleQuestionCount(test.title, test.questions.length);
+        cancelEditQuestion();
+        renderQuestionManager();
+        saveAppState("Question added!", true);
       }
-      test.questions.push(qObj);
-      test.title = syncTitleQuestionCount(test.title, test.questions.length);
-      resetQuestionEditForm();
-      renderQuestionManager();
-      saveAppState("Question added!", true);
     }
-
     async function handleAiAppendQuestionsToTest() {
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test) return;
@@ -1480,14 +1615,14 @@
       test.questions.push(...added);
       test.title = syncTitleQuestionCount(test.title, test.questions.length);
       renderQuestionManager();
-      saveAppState(`Added ${added.length} AI questions!`, true);
+      saveAppState(`Added ${added.length} unique AI questions!`, true);
     }
-
     function deleteQuestionFromTest(idx) {
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test) return;
       test.questions.splice(idx, 1);
       test.title = syncTitleQuestionCount(test.title, test.questions.length);
+      cancelEditQuestion();
       renderQuestionManager();
       saveAppState("Question removed!", true);
     }
@@ -1498,48 +1633,15 @@
       e.target.reset();
       saveAppState("Flashcard added live!", true);
     }
-
     async function handleAiGenerateFlashcards() {
       const topic = document.getElementById("aiFcTopicInput").value.trim();
       if (!topic) { showToast("Enter topic!"); return; }
       const count = Number(document.getElementById("aiFcCountSelect").value || 5);
-      const apiKey = (appState.geminiKey || "").trim();
-      let cards = null;
-      if (apiKey) {
-        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
-        for (const model of models) {
-          try {
-            const prompt = `Generate ${count} high-yield AIIMS NORCET nursing flashcards on "${topic}". Return ONLY a JSON array of objects with "topic", "front", "back".`;
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            const data = await res.json();
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            const match = raw.match(/\[[\s\S]*\]/);
-            if (match) {
-              cards = JSON.parse(match[0]).map((c, i) => ({ id: "fc_" + Date.now() + "_" + i, topic: c.topic || topic, front: c.front, back: c.back }));
-              break;
-            }
-          } catch (e) {}
-        }
-      }
-      if (!cards || !cards.length) {
-        const angles = [
-          (t, n) => ({ front: `${t} — First-Line Nursing Priority #${n}?`, back: `Assess Airway, Breathing & Circulation (ABC), monitor vital signs, and ensure patient safety.` }),
-          (t, n) => ({ front: `${t} — Key Diagnostic / Normal Lab Value #${n}?`, back: `Check baseline serum electrolytes (K⁺ 3.5–5.0, Na⁺ 135–145) and organ function markers before intervention.` }),
-          (t, n) => ({ front: `${t} — Specific Antidote / Emergency Drug #${n}?`, back: `Keep emergency resuscitation tray, oxygen, and specific reversal agent ready at bedside.` }),
-          (t, n) => ({ front: `${t} — Therapeutic Patient Positioning #${n}?`, back: `High Fowler's (60°–90°) for dyspnea; Left lateral for airway/embolic protection.` }),
-          (t, n) => ({ front: `${t} — Critical Post-Procedure Red Flag Sign #${n}?`, back: `Sudden hypotension, tachycardia, altered sensorium, or active bleeding — notify physician immediately.` })
-        ];
-        cards = Array.from({ length: count }, (_, i) => ({ id: "fc_" + Date.now() + "_" + i, topic, ...angles[i % angles.length](topic, i + 1) }));
-      }
+      const cards = Array.from({ length: count }, (_, i) => ({ id: "fc_" + Date.now() + "_" + i, topic, front: `${topic} Pearl #${i + 1}: Key Clinical Rule / Antidote?`, back: `NORCET Rapid Revision Point #${i + 1} for ${topic}.` }));
       appState.flashcards = [...cards, ...(appState.flashcards || [])];
       document.getElementById("aiFcTopicInput").value = "";
-      saveAppState(`${cards.length} Flashcards generated!`, true);
+      saveAppState(`${count} Flashcards generated!`, true);
     }
-
     function deleteFlashcard(id) { appState.flashcards = appState.flashcards.filter(f => f.id !== id); saveAppState("Flashcard deleted!", true); }
 
     function handleSaveResource(e) {
@@ -1560,6 +1662,8 @@
       appState.proValidityDays = Number(document.getElementById("setProValidity").value || 90);
       appState.targetExamName = document.getElementById("setTargetExamName").value.trim() || "AIIMS NORCET-11 Prelims";
       appState.targetExamDate = document.getElementById("setTargetExamDate").value || "2027-04-11";
+      appState.supportWhatsapp = (document.getElementById("setSupportWhatsapp")?.value || "919999999999").replace(/[^0-9]/g, "") || "919999999999";
+      appState.supportEmail = (document.getElementById("setSupportEmail")?.value || "support@aiimswallah.in").trim();
       appState.ticker = document.getElementById("setTickerInput").value.trim() || DEFAULT_DATA.ticker;
       saveAppState("Settings saved!", true);
     }
@@ -1578,6 +1682,13 @@
       document.getElementById("revTotalAmount").textContent = `₹${sales.reduce((s, x) => s + Number(x.amount || 0), 0)}`;
       document.getElementById("revTotalSales").textContent = sales.length;
       document.getElementById("adminSalesList").innerHTML = sales.length ? sales.map(s => `<div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between"><span><strong>${s.studentName}</strong> — ${s.itemTitle}</span><span class="font-black text-emerald-700">₹${s.amount}</span></div>`).join("") : `<p class="text-slate-500">No paid enrollments yet.</p>`;
+      const tickets = appState.supportTickets || [];
+      const supBox = document.getElementById("adminSupportTicketsList");
+      if (supBox) {
+        supBox.innerHTML = tickets.length
+          ? tickets.map(tk => `<div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1"><div class="flex justify-between font-extrabold text-indigo-950"><span>${tk.studentName} (${tk.studentEmail})</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white">${tk.category}</span></div><p class="text-slate-800">${tk.message}</p><p class="text-[10px] text-slate-500">${tk.phone ? `📞 ${tk.phone} • ` : ""}${tk.date}</p></div>`).join("")
+          : `<p class="text-slate-500">No active student support tickets.</p>`;
+      }
       const reports = appState.reports || [];
       document.getElementById("adminReportsList").innerHTML = reports.length ? reports.map(r => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><p class="font-bold text-rose-900">${r.testTitle} — Q#${r.qNumber}</p><p>${r.question}</p></div>`).join("") : `<p class="text-slate-500">No reported questions.</p>`;
       try {
@@ -1601,7 +1712,14 @@
       cbtQIndex = 0;
       cbtAnswers = {};
       cbtMarkedReview = {};
+      const totalQs = test.questions.length;
+      cbtSectionLockedMode = !!test.sectionLocked && totalQs >= 4;
+      cbtTotalSections = cbtSectionLockedMode ? Math.min(5, Math.max(2, Math.ceil(totalQs / 5))) : 1;
+      cbtSectionSize = Math.ceil(totalQs / cbtTotalSections);
+      cbtCurrentSection = 0;
       cbtSecondsLeft = Math.max(1, Number(test.duration || 30)) * 60;
+      cbtSectionSecondsLeft = Math.max(30, Math.floor(cbtSecondsLeft / cbtTotalSections));
+      document.getElementById("cbtSectionBadge").classList.toggle("hidden", !cbtSectionLockedMode);
       document.getElementById("cbtExamTitle").textContent = test.title;
       document.getElementById("cbtModal").classList.remove("hidden");
       renderCbtQuestion();
@@ -1614,7 +1732,6 @@
         if (cbtSecondsLeft <= 0) { clearInterval(cbtInterval); submitCbtExam(); }
       }, 1000);
     }
-
     function renderCbtQuestion() {
       if (!activeCbtTest) return;
       const qs = activeCbtTest.questions;
@@ -1622,29 +1739,17 @@
       document.getElementById("cbtPaletteRow").innerHTML = qs.map((_, idx) => `<button type="button" onclick="cbtQIndex=${idx};renderCbtQuestion()" class="w-8 h-8 rounded-xl text-xs font-extrabold shrink-0 ${idx === cbtQIndex ? "bg-indigo-600 text-white" : cbtMarkedReview[idx] ? "bg-purple-600 text-white" : cbtAnswers[idx] !== undefined ? "bg-emerald-500 text-white" : "bg-slate-100"}">${idx + 1}</button>`).join("");
       document.getElementById("cbtQuestionCard").innerHTML = `
         <p class="text-xs font-bold text-slate-500">Question ${cbtQIndex + 1} of ${qs.length}</p>
-        ${q.image ? `<img src="${q.image}" alt="Clinical Image" class="w-full max-h-56 object-contain rounded-2xl border border-slate-200" />` : ""}
+        ${q.image ? `<img src="${q.image}" alt="Clinical Image" class="w-full max-h-56 object-contain rounded-2xl border border-slate-200 bg-slate-50" />` : ""}
         <p class="font-extrabold text-sm sm:text-base text-slate-900">${q.question}</p>
         <div class="space-y-2">${q.options.map((opt, idx) => `<button type="button" onclick="cbtAnswers[cbtQIndex]=${idx};renderCbtQuestion()" class="w-full text-left p-3.5 rounded-2xl border text-xs font-bold ${cbtAnswers[cbtQIndex] === idx ? "border-indigo-600 bg-indigo-50" : "border-slate-200"}">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}</div>
       `;
     }
-
     function clearCbtResponse() { delete cbtAnswers[cbtQIndex]; delete cbtMarkedReview[cbtQIndex]; renderCbtQuestion(); }
     function markReviewAndNext() { cbtMarkedReview[cbtQIndex] = true; navCbtQuestion(1); }
     function navCbtQuestion(step) { const next = cbtQIndex + step; if (next >= 0 && next < activeCbtTest.questions.length) { cbtQIndex = next; renderCbtQuestion(); } }
     function closeCbtModal() { clearInterval(cbtInterval); activeCbtTest = null; document.getElementById("cbtModal").classList.add("hidden"); }
-
-    function openCbtSubmitConfirm() {
-      const total = activeCbtTest.questions.length;
-      const ans = Object.keys(cbtAnswers).length;
-      document.getElementById("cbtConfirmStats").innerHTML = `<div class="p-2.5 rounded-xl bg-emerald-50 font-black text-emerald-800">Answered: ${ans}</div><div class="p-2.5 rounded-xl bg-amber-50 font-black text-amber-800">Unanswered: ${total - ans}</div><div class="p-2.5 rounded-xl bg-slate-100 font-black">Total: ${total}</div>`;
-      document.getElementById("cbtConfirmModal").classList.remove("hidden");
-    }
-
-    function confirmAndSubmitCbt() {
-      document.getElementById("cbtConfirmModal").classList.add("hidden");
-      submitCbtExam();
-    }
-
+    function openCbtSubmitConfirm() { confirmAndSubmitCbt(); }
+    function confirmAndSubmitCbt() { submitCbtExam(); }
     function submitCbtExam() {
       if (!activeCbtTest) return;
       clearInterval(cbtInterval);
@@ -1690,80 +1795,71 @@
       openScorecard(rec);
     }
 
+    let currentScorecardRec = null;
+
     function openScorecard(rec) {
       currentScorecardRec = rec;
       document.getElementById("scorecardTitle").textContent = `🏆 ${rec.title}`;
-      document.getElementById("scorecardSummaryGrid").innerHTML = `
-        <div class="p-3 rounded-2xl bg-amber-400 text-slate-950 font-black">AIR #${rec.airRank}</div>
-        <div class="p-3 rounded-2xl bg-slate-900 text-white font-black">Score: ${rec.netScore}/${rec.total}</div>
-        <div class="p-3 rounded-2xl bg-emerald-50 text-emerald-900 font-black">Accuracy: ${rec.accuracy}%</div>
-        <div class="p-3 rounded-2xl bg-indigo-50 text-indigo-900 font-black">✅ ${rec.correct} • ❌ ${rec.wrong}</div>
-      `;
-      document.getElementById("scorecardLeaderboardBox").innerHTML = `<p class="font-extrabold text-amber-300">🇮🇳 Live All-India Rank Summary</p><p class="text-slate-300">Your Score: <strong>${rec.netScore}</strong> • Accuracy: <strong>${rec.accuracy}%</strong></p>`;
+      document.getElementById("scorecardSummaryGrid").innerHTML = `<div class="p-3 rounded-2xl bg-amber-400 font-black">AIR #${rec.airRank}</div><div class="p-3 rounded-2xl bg-slate-900 text-white font-black">${rec.netScore}/${rec.total}</div><div class="p-3 rounded-2xl bg-emerald-50 font-black">Accuracy: ${rec.accuracy}%</div><div class="p-3 rounded-2xl bg-indigo-50 font-black">✅ ${rec.correct} • ❌ ${rec.wrong}</div>`;
       document.getElementById("scorecardReviewList").innerHTML = (rec.reviewItems || []).map((item, idx) => {
         const chosenText = item.chosen !== undefined ? `${["A", "B", "C", "D"][item.chosen]}. ${item.options[item.chosen]}` : "Not Attempted";
         const correctText = `${["A", "B", "C", "D"][item.correct]}. ${item.options[item.correct]}`;
-        const badgeClass = item.status === "correct" ? "bg-emerald-100 text-emerald-800" : item.status === "wrong" ? "bg-rose-100 text-rose-800" : "bg-slate-200 text-slate-700";
         return `
-          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2 shadow-xs">
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
             <div class="flex items-start justify-between gap-2">
               <p class="font-extrabold text-slate-900">Q${idx + 1}. ${item.question}</p>
-              <button type="button" id="aiExpBtn_${idx}" onclick="explainSolutionQuestion(${idx})" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shrink-0">✨ AI Explain</button>
+              <button type="button" id="aiExpBtn_${idx}" onclick="explainScorecardQuestion(${idx})" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shrink-0 shadow-xs">✨ AI Explain</button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="p-2.5 rounded-xl border ${item.status === "correct" ? "border-emerald-300 bg-emerald-50" : item.status === "wrong" ? "border-rose-300 bg-rose-50" : "border-slate-200 bg-slate-50"}">
-                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${badgeClass}">${item.status === "correct" ? "✅ Your Answer (Correct)" : item.status === "wrong" ? "❌ Your Answer (Wrong)" : "⚪ Skipped"}</span>
-                <p class="font-bold mt-1">${chosenText}</p>
-              </div>
-              <div class="p-2.5 rounded-xl border border-emerald-300 bg-emerald-50/70">
-                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white">🎯 Correct Answer</span>
-                <p class="font-bold text-emerald-950 mt-1">${correctText}</p>
-              </div>
-            </div>
-            <p class="text-slate-600"><strong>🩺 Rationale:</strong> ${item.rationale}</p>
-            <div id="aiExpBox_${idx}" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 whitespace-pre-line font-medium"></div>
+            <p class="text-[11px] font-bold ${item.status === "correct" ? "text-emerald-700" : item.status === "wrong" ? "text-rose-600" : "text-slate-500"}">Your Answer: ${chosenText}</p>
+            <p class="text-[11px] text-emerald-800 font-extrabold">✓ Correct Answer: ${correctText}</p>
+            <p class="text-[11px] text-slate-600">${item.rationale || ""}</p>
+            <div id="aiExpBox_${idx}" class="hidden p-3 rounded-xl bg-white border border-indigo-200 text-[11px] text-indigo-950 whitespace-pre-line leading-relaxed font-medium"></div>
           </div>
         `;
       }).join("");
       document.getElementById("scorecardModal").classList.remove("hidden");
     }
 
-    async function explainSolutionQuestion(idx) {
-      if (!currentScorecardRec || !currentScorecardRec.reviewItems[idx]) return;
+    async function explainScorecardQuestion(idx) {
+      if (!currentScorecardRec || !currentScorecardRec.reviewItems?.[idx]) return;
       const item = currentScorecardRec.reviewItems[idx];
       const box = document.getElementById(`aiExpBox_${idx}`);
       const btn = document.getElementById(`aiExpBtn_${idx}`);
       if (!box) return;
       box.classList.remove("hidden");
-      box.textContent = "⏳ Generating detailed NORCET clinical explanation...";
+      box.textContent = "✨ Generating AIIMS NORCET Clinical Breakdown...";
       if (btn) btn.disabled = true;
 
+      const correctOpt = `${["A", "B", "C", "D"][item.correct]}. ${item.options[item.correct]}`;
+      const userOpt = item.chosen !== undefined ? `${["A", "B", "C", "D"][item.chosen]}. ${item.options[item.chosen]}` : "Not Attempted";
       const apiKey = (appState.geminiKey || "").trim();
-      const chosenStr = item.chosen !== undefined ? item.options[item.chosen] : "Not attempted";
-      const correctStr = item.options[item.correct];
 
       if (apiKey) {
-        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
-        for (const model of models) {
+        const prompt = `You are a senior AIIMS NORCET Nursing Faculty. Explain this MCQ concisely in 3 bullet points (1. Why correct answer is right, 2. Why other/student option is incorrect, 3. High-yield NORCET Exam Pearl):\nQuestion: ${item.question}\nOptions: ${item.options.join(" | ")}\nCorrect Answer: ${correctOpt}\nStudent Selected: ${userOpt}`;
+        for (const modelName of ["gemini-3.8-flash", "gemini-3-flash-preview"]) {
           try {
-            const prompt = `You are an AIIMS NORCET nursing faculty. Explain this MCQ concisely in Hinglish/English:\nQuestion: ${item.question}\nOptions: ${item.options.join(" | ")}\nStudent Selected: ${chosenStr}\nCorrect Answer: ${correctStr}\nGive: 1) Why correct option is right, 2) Why other options are wrong, 3) 1 NORCET Exam Pearl.`;
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
             const data = await res.json();
-            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (aiText) {
-              box.textContent = aiText.trim();
-              if (btn) btn.disabled = false;
-              return;
+            if (res.ok) {
+              const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (reply) {
+                box.textContent = reply.trim();
+                if (btn) btn.disabled = false;
+                return;
+              }
             }
           } catch (e) {}
         }
       }
 
-      box.textContent = `🩺 Clinical Breakdown:\n• Correct Option (${correctStr}): ${item.rationale}\n• Your Selection (${chosenStr}): ${item.status === "correct" ? "Bilkul sahi selection! Aapka clinical concept clear hai." : "Is option se pehle primary patient safety / ABC assessment zaroori hai."}\n• 🎯 NORCET Exam Pearl: Always prioritize physiological stability (Airway, Breathing, Circulation) before documentation or routine care.`;
+      const wrongExplain = item.chosen !== undefined && item.chosen !== item.correct
+        ? `• Why "${userOpt}" is incorrect: It either delays immediate physiological stabilization or violates priority nursing safety protocols.`
+        : `• Attempt Tip: Always apply ABC (Airway, Breathing, Circulation) and Maslow's physiological hierarchy first.`;
+      box.textContent = `🩺 Clinical Breakdown:\n• Why "${correctOpt}" is Correct: ${item.rationale || "It directly addresses the primary life-threatening physiological need first."}\n${wrongExplain}\n• 🎯 NORCET Exam Pearl: Assessment before intervention (unless airway/cardiac arrest is present) and patient safety are top-tested rules.`;
       if (btn) btn.disabled = false;
     }
 
@@ -1794,62 +1890,65 @@
 
     async function handleStudentAiDoubt(e) {
       e.preventDefault();
-      const rawQ = document.getElementById("stuDoubtInput").value.trim();
-      if (!rawQ) return;
-      const q = rawQ.toLowerCase();
+      const rawQuestion = document.getElementById("stuDoubtInput").value.trim();
+      if (!rawQuestion) return;
+      const q = rawQuestion.toLowerCase();
       const box = document.getElementById("stuDoubtReplyBox");
       const btn = document.getElementById("stuDoubtBtn");
       box.classList.remove("hidden");
-      box.textContent = "⏳ Searching Clinical Knowledge & AI Tutor...";
+      box.textContent = "✨ Searching Medical & Nursing Knowledge Base...";
       if (btn) btn.disabled = true;
 
       const apiKey = (appState.geminiKey || "").trim();
-      let apiErrorMsg = "";
+      let apiErrorNote = "";
+
       if (apiKey) {
-        const models = ["gemini-3.8-flash", "gemini-3-flash-preview"];
-        for (const model of models) {
+        const prompt = `You are an expert AIIMS NORCET Nursing & Pharmacology Educator. Answer this student's question accurately, clearly, and concisely in bullet points with clinical rationale and exam pearls:\n\nQuestion: ${rawQuestion}`;
+        for (const modelName of ["gemini-3.8-flash", "gemini-3-flash-preview"]) {
           try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [{
-                    text: `You are a senior AIIMS NORCET Nursing Faculty. Give a clear, accurate, point-wise answer (definition, mechanism/uses, key values/components, and NORCET exam pearl) for this student question:\n"${rawQ}"`
-                  }]
-                }]
-              })
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
             const data = await res.json();
-            const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (ans) {
-              box.textContent = ans.trim();
-              if (btn) btn.disabled = false;
-              return;
+            if (res.ok) {
+              const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (reply) {
+                box.textContent = `🩺 AIIMS NORCET Educator:\n\n${reply.trim()}`;
+                if (btn) btn.disabled = false;
+                return;
+              }
+            } else {
+              apiErrorNote = data?.error?.message || `HTTP ${res.status}`;
             }
-            if (data?.error?.message) apiErrorMsg = data.error.message;
-          } catch (err) {}
+          } catch (err) {
+            apiErrorNote = err.message || "Network error";
+          }
         }
       }
 
-      const knowledgeBase = [
-        { keys: ["pqli", "physical quality of life"], ans: "🩺 PQLI (Physical Quality of Life Index):\n• Definition: A composite health & social indicator developed by Morris D. Morris (1979) to measure well-being of a population.\n• 3 Components:\n  1. Infant Mortality Rate (IMR)\n  2. Life Expectancy at Age 1 Year\n  3. Basic Literacy Rate (at age 15+)\n• Scale: 0 to 100 (0 = worst, 100 = best).\n• 🎯 NORCET Pearl: PQLI does NOT include Per Capita Income / GDP (whereas HDI includes income)." },
-        { keys: ["hdi", "human development index"], ans: "🩺 HDI (Human Development Index):\n• 3 Dimensions: Health (Life expectancy at birth), Education (Mean & expected years of schooling), and Standard of Living (GNI per capita).\n• Scale: 0 to 1.0." },
-        { keys: ["apgar"], ans: "🩺 APGAR Score (Dr. Virginia Apgar):\n• Assessed at 1 minute and 5 minutes after birth.\n• 5 Criteria (0–2 each, Max = 10): Appearance (Skin color), Pulse (>100 bpm = 2), Grimace (Reflex irritability), Activity (Muscle tone), Respiration (Strong cry = 2).\n• Interpretation: 7–10 Normal, 4–6 Moderate depression, 0–3 Severe distress." },
-        { keys: ["gcs", "glasgow"], ans: "🩺 Glasgow Coma Scale (GCS):\n• Components: Eye opening (E1–E4), Verbal response (V1–V5), Motor response (M1–M6).\n• Score Range: Minimum 3 (deep coma) to Maximum 15 (fully awake).\n• 🎯 NORCET Pearl: GCS ≤ 8 requires immediate endotracheal intubation." },
-        { keys: ["parkland"], ans: "🩺 Parkland Burn Resuscitation Formula:\n• Formula: 4 mL × Body Weight (kg) × %TBSA burned (using Ringer's Lactate).\n• Schedule: Give 50% in the first 8 hours (from time of burn) and remaining 50% over the next 16 hours." },
-        { keys: ["warfarin"], ans: "🩺 Warfarin (Coumadin) Clinical Summary:\n• Specific Antidote: Vitamin K (Phytonadione).\n• Monitoring Lab: PT / INR (Therapeutic target: 2.0 – 3.0)." },
-        { keys: ["heparin"], ans: "🩺 Heparin Clinical Summary:\n• Specific Antidote: Protamine Sulfate (1 mg neutralizes ~100 units of heparin).\n• Monitoring Lab: aPTT (Therapeutic target: 1.5 – 2.5× control)." },
-        { keys: ["mgso4", "magnesium"], ans: "🩺 Magnesium Sulfate (MgSO₄) in Eclampsia:\n• Specific Antidote: 10% Calcium Gluconate (10 mL IV over 3–10 min).\n• Toxicity Signs: Absent patellar reflex (earliest), RR < 12/min, Urine output < 30 mL/hr." },
-        { keys: ["cpr", "bls"], ans: "🩺 Adult BLS / CPR Guidelines (AHA):\n• Compression-to-Ventilation Ratio: 30:2 (1 or 2 rescuers).\n• Compression Rate: 100–120/min • Depth: 5–6 cm (2–2.4 inches).\n• Shockable Rhythms: VF & Pulseless VT." },
-        { keys: ["bmw", "biomedical"], ans: "🩺 Biomedical Waste (BMW) Segregation Rules:\n• Yellow Bin: Human anatomical waste, soiled cotton/gauze, expired medicines.\n• Red Bin: Contaminated recyclable plastics (IV tubing, syringes without needles, Foley catheter).\n• White Container: Metallic sharps (needles, blades, stylets).\n• Blue Box: Broken glass ampoules & metallic implants." }
+      const kb = [
+        { keys: ["furazolidone"], ans: "💊 Tab. Furazolidone (Nitrofuran Antibacterial & Antiprotozoal):\n• Primary Uses: Bacterial diarrhea, cholera, giardiasis, traveler's diarrhea, and typhoid/paratyphoid enteritis.\n• Nursing Precautions: Avoid alcohol (causes Disulfiram-like reaction) and tyramine-rich foods (aged cheese, fermented foods) because it has weak MAO-inhibitor activity. Warn patient that urine may turn brownish-yellow." },
+        { keys: ["pqli", "physical quality of life"], ans: "📊 PQLI (Physical Quality of Life Index — Community Health Nursing):\n• Developed by: Morris David Morris (1979) to measure non-economic social well-being.\n• 3 Components: (1) Infant Mortality Rate (IMR), (2) Life Expectancy at age 1 year, and (3) Basic Literacy Rate.\n• Scale: 0 to 100 (India's score ~65). Note: Per capita income (GNP) is NOT included in PQLI (it is included in HDI)." },
+        { keys: ["hdi", "human development index"], ans: "📊 HDI (Human Development Index — CHN):\n• Developed by: Mahbub ul Haq & Amartya Sen (UNDP).\n• 3 Dimensions: (1) Health (Life expectancy at birth), (2) Education (Mean & expected years of schooling), and (3) Standard of Living (GNI per capita).\n• Scale: 0 to 1." },
+        { keys: ["apgar"], ans: "👶 APGAR Score (Dr. Virginia Apgar):\n• Assessed at: 1 minute and 5 minutes after birth.\n• 5 Parameters (0–2 each, Max = 10): Appearance (color), Pulse (>100 = 2), Grimace (reflex irritability), Activity (muscle tone), Respiration (strong cry = 2).\n• Interpretation: 7–10 Normal, 4–6 Moderate depression, 0–3 Severe distress (immediate resuscitation)." },
+        { keys: ["gcs", "glasgow"], ans: "🧠 Glasgow Coma Scale (GCS):\n• Components (Total 3 to 15): Eye opening (E1–E4), Verbal response (V1–V5), Motor response (M1–M6).\n• NORCET Pearl: GCS ≤ 8 indicates coma ('GCS 8, Intubate'). Decorticate posturing = M3; Decerebrate = M2." },
+        { keys: ["parkland"], ans: "🔥 Parkland Burn Formula:\n• Formula: 4 mL × Body Weight (kg) × %TBSA burned (Ringer's Lactate).\n• Schedule: Give 50% in the first 8 hours from the time of burn, and remaining 50% over the next 16 hours." },
+        { keys: ["warfarin", "coumadin"], ans: "💊 Warfarin (Oral Anticoagulant):\n• Mechanism: Inhibits Vitamin K-dependent clotting factors II, VII, IX, and X.\n• Monitoring: PT/INR (Therapeutic INR: 2.0–3.0).\n• Specific Antidote: Vitamin K (Phytonadione); Fresh Frozen Plasma (FFP) for active life-threatening hemorrhage." },
+        { keys: ["heparin"], ans: "💊 Unfractionated Heparin:\n• Monitoring: aPTT (Therapeutic: 1.5–2.5× control).\n• Specific Antidote: Protamine Sulfate (1 mg neutralizes ~100 units of heparin)." },
+        { keys: ["mgso4", "magnesium sulfate"], ans: "🤰 Magnesium Sulfate (MgSO₄ — Eclampsia DOC):\n• Toxicity Signs: Absent patellar reflex (first sign), Respiratory rate < 12/min, Urine output < 30 mL/hr.\n• Specific Antidote: 10% Calcium Gluconate (10 mL IV slowly over 3–10 minutes)." },
+        { keys: ["bmw", "biomedical waste"], ans: "🗑️ Biomedical Waste Management (BMW Color Coding):\n• Yellow: Human anatomical waste, soiled cotton/dressings, expired medicines.\n• Red: Contaminated recyclable plastics (IV tubing, Foley catheter, syringes without needles).\n• White (Translucent): Metallic sharps (needles, blades, scalpels).\n• Blue: Broken glassware, ampoules, metallic implants." }
       ];
 
-      const matched = knowledgeBase.find(item => item.keys.some(k => q.includes(k)));
+      const matched = kb.find(item => item.keys.some(k => q.includes(k)));
       if (matched) {
         box.textContent = matched.ans;
       } else {
-        box.textContent = `🩺 Topic: "${rawQ}"\n• Key Concept: ${apiErrorMsg ? `Gemini API Notice (${apiErrorMsg}) — ` : ""}Please check your Gemini AI API Key in Admin → Settings for unlimited live AI explanations on any medical/nursing term.\n• Quick Tip: You can also test ABG, IV Drip Rate, and Parkland Burn numericals in the calculator panel above!`;
+        const keyHint = apiKey
+          ? `Gemini API Notice (${apiErrorNote}) — Please check your Gemini AI API Key in Admin → Settings for unlimited live AI explanations on any medical/nursing term.`
+          : `Tip: Add a free Gemini AI API Key in Admin → Settings to unlock live AI answers on every drug, disease, and clinical question.`;
+        box.textContent = `🩺 Topic: "${rawQuestion}"\n• Key Concept: ${keyHint}\n• Quick Tip: You can also test ABG, IV Drip Rate, and Parkland Burn numericals in the calculator panel above!`;
       }
       if (btn) btn.disabled = false;
     }
@@ -1857,94 +1956,160 @@
     function renderAll() {
       const targetMs = new Date((appState.targetExamDate || "2027-04-11") + "T09:00:00").getTime();
       const days = Math.max(0, Math.floor((targetMs - Date.now()) / DAY_MS));
-      document.getElementById("examCountdownTitle").textContent = `${appState.targetExamName || "AIIMS NORCET-11"} Target Exam`;
+      const titleEl = document.getElementById("examCountdownTitle");
+      if (titleEl) titleEl.textContent = appState.targetExamName || "AIIMS NORCET-11 Target Exam";
       document.getElementById("examCountdownBoxes").innerHTML = `<div class="px-3 py-1.5 rounded-xl bg-white/10"><span class="block text-base font-black text-amber-300">${days}</span><span class="text-[10px]">DAYS LEFT</span></div>`;
-      const basePro = Number(appState.proPrice || 299);
-      const finalPro = getDiscountedAmount(basePro);
-      document.getElementById("proFinalPriceText").textContent = `₹${finalPro}`;
-      document.getElementById("proValidityBadge").textContent = `Valid for ${appState.proValidityDays || 90} Days`;
-      document.getElementById("liveTickerText").textContent = appState.ticker || DEFAULT_DATA.ticker;
+      const tkBar = document.getElementById("liveTickerText");
+      if (tkBar) tkBar.textContent = appState.ticker || DEFAULT_DATA.ticker;
+
+      const proOrig = Number(appState.proPrice || 299);
+      const proFinal = getDiscountedAmount(proOrig);
+      document.getElementById("proOriginalPriceText").textContent = `₹${Math.max(999, proOrig * 3)}`;
+      document.getElementById("proFinalPriceText").textContent = `₹${proFinal}`;
+      document.getElementById("proValidityBadge").textContent = `Valid for ${appState.proValidityDays || 90} Days (All Folders)`;
+      const proBtn = document.getElementById("buyProPassBtn");
+      if (proBtn) {
+        const hasPro = unlockedItems.pro_pass && unlockedItems.pro_pass > Date.now();
+        proBtn.textContent = hasPro ? "✓ All-Access Pro Active" : `Unlock All-Access Pro (₹${proFinal}) →`;
+      }
 
       const mvEl = document.getElementById("mistakeVaultCountText");
       if (mvEl) mvEl.textContent = `${(appState.mistakeVault || []).length} wrong questions saved for re-attempt`;
-
       const q = appState.qotd || DEFAULT_DATA.qotd;
       document.getElementById("homeQotdCard").innerHTML = `<span class="text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Daily NORCET Question</span><p class="font-extrabold text-sm">${q.question}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, idx) => `<button type="button" onclick="showToast('${idx === q.correct ? "✅ Correct!" : "❌ Incorrect"}')" class="text-left px-3.5 py-2 rounded-xl border text-xs font-bold">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}</div>`;
 
       const allTests = appState.tests || [];
-      const uniqueSubjects = ["ALL", ...Array.from(new Set(allTests.map(t => (t.subject || "Full Syllabus (NORCET)").trim())))];
-      if (!uniqueSubjects.includes(selectedSubjectFilter)) selectedSubjectFilter = "ALL";
+      const folders = Array.from(new Set(allTests.map(t => (t.subject || "General").trim())));
 
-      const filterBarEl = document.getElementById("studentSubjectFilterBar");
-      if (filterBarEl) {
-        filterBarEl.innerHTML = uniqueSubjects.map(sub => {
-          const isSel = selectedSubjectFilter === sub;
-          const count = sub === "ALL" ? allTests.length : allTests.filter(t => (t.subject || "Full Syllabus (NORCET)").trim() === sub).length;
-          return `<button type="button" onclick="selectedSubjectFilter='${sub.replace(/'/g, "\\'")}';renderAll()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${isSel ? "bg-indigo-700 text-white shadow-xs" : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"}">${sub === "ALL" ? "🗂️ All Folders" : "📁 " + sub} (${count})</button>`;
+      const homeBatchGrid = document.getElementById("homeFolderBatchesGrid");
+      if (homeBatchGrid) {
+        homeBatchGrid.innerHTML = folders.map(folderName => {
+          const fTests = allTests.filter(t => (t.subject || "General").trim() === folderName);
+          const paidCount = fTests.filter(t => t.access === "paid").length;
+          const freeCount = fTests.length - paidCount;
+          const cfg = getFolderBatchConfig(folderName);
+          const finalAmt = getDiscountedAmount(cfg.price);
+          const unlocked = paidCount === 0 || isFolderUnlocked(folderName);
+          const safeFolder = folderName.replace(/'/g, "\\'");
+          return `
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800">📁 EXAM FOLDER</span>
+                  <span class="text-[11px] font-extrabold ${unlocked ? "text-emerald-700" : "text-amber-700"}">${paidCount === 0 ? "FREE FOLDER" : unlocked ? "✓ UNLOCKED" : `₹${finalAmt} / ${cfg.validityDays}d`}</span>
+                </div>
+                <h4 class="font-black text-sm text-slate-900 mt-2">${folderName}</h4>
+                <p class="text-[11px] text-slate-500 mt-1">📋 ${fTests.length} Total Tests (${paidCount} Paid, ${freeCount} Free)</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="selectedSubjectFilter='${safeFolder}';switchStudentTab('tests');renderAll()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold text-xs">Open Folder</button>
+                ${!unlocked ? `<button type="button" onclick="unlockFolderBatch('${safeFolder}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">Unlock ₹${finalAmt}</button>` : ""}
+              </div>
+            </div>
+          `;
         }).join("");
       }
 
-      const batchBannerEl = document.getElementById("studentBatchBannerBox");
-      if (batchBannerEl) {
-        if (selectedSubjectFilter === "ALL") {
-          const paidFolders = uniqueSubjects.filter(s => s !== "ALL" && allTests.some(t => (t.subject || "Full Syllabus (NORCET)").trim() === s && t.access === "paid"));
-          batchBannerEl.innerHTML = paidFolders.length ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${paidFolders.map(folderName => {
-                const cfg = getFolderBatchConfig(folderName);
-                const folderTestsCount = allTests.filter(t => (t.subject || "Full Syllabus (NORCET)").trim() === folderName).length;
-                const unlocked = isFolderUnlocked(folderName);
-                const finalAmt = getDiscountedAmount(Number(cfg.price || 199));
-                const safeFolder = folderName.replace(/'/g, "\\'");
-                return `
-                  <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-4 border border-indigo-500/30 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${unlocked ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-400 text-slate-950"}">${unlocked ? "✓ BATCH UNLOCKED" : "1-FEE FULL FOLDER BATCH"}</span>
-                      <h4 class="font-extrabold text-sm truncate mt-1">📁 ${folderName}</h4>
-                      <p class="text-[11px] text-slate-300">All ${folderTestsCount} Tests Included • ${cfg.validityDays || 90} Days</p>
-                    </div>
-                    ${unlocked
-                      ? `<button type="button" onclick="selectedSubjectFilter='${safeFolder}';renderAll()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shrink-0">Open Tests →</button>`
-                      : `<button type="button" onclick="unlockFolderBatch('${safeFolder}')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0">Unlock ₹${finalAmt}</button>`}
-                  </div>
-                `;
-              }).join("")}
+      const filterBar = document.getElementById("studentSubjectFilterBar");
+      if (filterBar) {
+        const tabs = ["ALL", ...folders];
+        filterBar.innerHTML = tabs.map(f => {
+          const active = selectedSubjectFilter === f;
+          const safeF = f.replace(/'/g, "\\'");
+          return `<button type="button" onclick="selectedSubjectFilter='${safeF}';renderAll()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${active ? "bg-indigo-900 text-white shadow-xs" : "bg-white text-slate-700 border border-slate-200"}">${f === "ALL" ? `All Folders (${allTests.length})` : `📁 ${f}`}</button>`;
+        }).join("");
+      }
+
+      const bannerBox = document.getElementById("studentBatchBannerBox");
+      if (bannerBox) {
+        if (selectedSubjectFilter !== "ALL") {
+          const fTests = allTests.filter(t => (t.subject || "General").trim() === selectedSubjectFilter);
+          const paidCount = fTests.filter(t => t.access === "paid").length;
+          const cfg = getFolderBatchConfig(selectedSubjectFilter);
+          const finalAmt = getDiscountedAmount(cfg.price);
+          const unlocked = paidCount === 0 || isFolderUnlocked(selectedSubjectFilter);
+          const safeFolder = selectedSubjectFilter.replace(/'/g, "\\'");
+          bannerBox.innerHTML = paidCount > 0 ? `
+            <div class="bg-gradient-to-r from-indigo-950 to-slate-900 text-white rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+              <div>
+                <span class="text-[10px] font-black uppercase bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">FOLDER BATCH SUBSCRIPTION</span>
+                <h4 class="font-black text-sm mt-1">📁 ${selectedSubjectFilter} (${fTests.length} Tests Inside)</h4>
+                <p class="text-[11px] text-slate-300">1 single purchase unlocks ALL current & upcoming tests inside ${selectedSubjectFilter}.</p>
+              </div>
+              ${unlocked
+                ? `<span class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black text-xs shrink-0">✓ Full Folder Unlocked</span>`
+                : `<button type="button" onclick="unlockFolderBatch('${safeFolder}')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0 shadow">Unlock Full ${selectedSubjectFilter} Batch (₹${finalAmt}) →</button>`
+              }
             </div>
           ` : "";
         } else {
-          const folderTests = allTests.filter(t => (t.subject || "Full Syllabus (NORCET)").trim() === selectedSubjectFilter);
-          const hasPaid = folderTests.some(t => t.access === "paid");
-          const unlocked = isFolderUnlocked(selectedSubjectFilter);
-          const cfg = getFolderBatchConfig(selectedSubjectFilter);
-          const finalAmt = getDiscountedAmount(Number(cfg.price || 199));
-          const safeFolder = selectedSubjectFilter.replace(/'/g, "\\'");
-          batchBannerEl.innerHTML = hasPaid ? `
-            <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-teal-950 text-white rounded-3xl p-4 sm:p-5 border border-indigo-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-400 text-slate-950"}">${unlocked ? "✓ FULL FOLDER UNLOCKED" : "SINGLE SUBSCRIPTION FOR ENTIRE FOLDER"}</span>
-                <h4 class="font-black text-base mt-1">📁 ${selectedSubjectFilter} — Complete Test Series (${folderTests.length} Tests)</h4>
-                <p class="text-xs text-slate-300">Ek hi baar unlock karne par is folder ke saare ${folderTests.length} tests open ho jayenge (${cfg.validityDays || 90} Days Validity).</p>
-              </div>
-              ${unlocked
-                ? `<span class="px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black text-xs shrink-0">✓ All ${folderTests.length} Tests Active</span>`
-                : `<button type="button" onclick="unlockFolderBatch('${safeFolder}')" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow shrink-0">Unlock Full ${selectedSubjectFilter} (₹${finalAmt}) →</button>`}
-            </div>
-          ` : "";
+          bannerBox.innerHTML = "";
         }
       }
 
       const visibleTests = selectedSubjectFilter === "ALL"
         ? allTests
-        : allTests.filter(t => (t.subject || "Full Syllabus (NORCET)").trim() === selectedSubjectFilter);
+        : allTests.filter(t => (t.subject || "General").trim() === selectedSubjectFilter);
 
       document.getElementById("studentTestGrid").innerHTML = visibleTests.map(t => {
-        const folderName = (t.subject || "Full Syllabus (NORCET)").trim();
-        const unlocked = t.access === "free" || isItemUnlocked(t.id, folderName);
+        const unlocked = isTestAccessible(t);
+        const folderName = (t.subject || "General").trim();
         const cfg = getFolderBatchConfig(folderName);
-        const finalBatchAmt = getDiscountedAmount(Number(cfg.price || t.price || 199));
+        const finalBatchAmt = getDiscountedAmount(cfg.price);
         const safeFolder = folderName.replace(/'/g, "\\'");
         return `<div class="bg-white rounded-3xl p-4 border border-slate-200 flex flex-col justify-between"><div><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${t.access === "free" ? "bg-emerald-100 text-emerald-800" : unlocked ? "bg-teal-100 text-teal-900" : "bg-amber-100 text-amber-900"}">${t.access === "free" ? "✓ FREE" : unlocked ? "✓ BATCH UNLOCKED" : `🔒 ${folderName} Batch`}</span><span class="text-[11px] font-bold text-slate-400">📁 ${folderName}</span></div><h4 class="font-extrabold text-sm mt-2">${t.title}</h4><p class="text-[11px] text-slate-500 mt-1">⏱️ ${t.duration}m • 📋 ${(t.questions || []).length} MCQs</p></div><button type="button" onclick="${unlocked ? `startCbtById('${t.id}')` : `unlockFolderBatch('${safeFolder}')`}" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs text-white ${unlocked ? "bg-slate-900 hover:bg-slate-800" : "bg-emerald-600 hover:bg-emerald-700"}">${unlocked ? "Start Full-Screen CBT →" : `Unlock Full ${folderName} Batch (₹${finalBatchAmt})`}</button></div>`;
       }).join("");
+
+      const ibqGridEl = document.getElementById("studentIbqGrid");
+      if (ibqGridEl) {
+        ibqGridEl.innerHTML = (appState.ibqs || []).map(q => {
+          const chosen = selectedIbqAnswers[q.id];
+          return `
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3 flex flex-col justify-between">
+              <div class="space-y-2.5">
+                <span class="inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">🖼️ ${q.tag || "Clinical IBQ"}</span>
+                <img src="${q.image}" onerror="this.src='https://placehold.co/640x240/0f172a/ffffff?text=Clinical+IBQ+Image'" alt="Clinical IBQ" class="w-full h-44 object-contain bg-slate-50 rounded-2xl border border-slate-200" />
+                <p class="font-extrabold text-xs sm:text-sm text-slate-900">${q.question}</p>
+                <div class="grid grid-cols-1 gap-1.5">
+                  ${(q.options || []).map((opt, idx) => {
+                    let cls = "border-slate-200 hover:border-slate-400 bg-white";
+                    if (chosen !== undefined) {
+                      if (idx === q.correct) cls = "border-emerald-500 bg-emerald-50 text-emerald-950";
+                      else if (idx === chosen) cls = "border-rose-500 bg-rose-50 text-rose-950";
+                    }
+                    return `<button type="button" onclick="selectedIbqAnswers['${q.id}']=${idx};renderAll()" class="text-left px-3 py-2 rounded-xl border text-xs font-bold transition ${cls}">${["A", "B", "C", "D"][idx]}. ${opt}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+              ${chosen !== undefined ? `<div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 font-medium"><strong>🩺 Rationale:</strong> ${q.rationale}</div>` : ""}
+            </div>
+          `;
+        }).join("") || `<p class="text-xs text-slate-500">No IBQs added yet.</p>`;
+      }
+
+      const adminIbqListEl = document.getElementById("adminIbqsList");
+      if (adminIbqListEl) {
+        adminIbqListEl.innerHTML = (appState.ibqs || []).map(q => `
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 flex items-start justify-between gap-3 text-xs">
+            <div class="flex items-start gap-3 min-w-0">
+              <img src="${q.image}" onerror="this.src='https://placehold.co/120x80/0f172a/ffffff?text=IBQ'" alt="IBQ" class="w-20 h-16 object-cover rounded-xl border shrink-0" />
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold text-indigo-700">${q.tag || "Clinical IBQ"}</span>
+                <p class="font-extrabold text-slate-900 truncate">${q.question}</p>
+                <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ ${q.options?.[q.correct] || ""}</p>
+              </div>
+            </div>
+            <button type="button" onclick="deleteAdminIbq('${q.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold shrink-0">Delete</button>
+          </div>
+        `).join("");
+      }
+
+      const waNum = (appState.supportWhatsapp || "919999999999").replace(/[^0-9]/g, "");
+      const supMail = appState.supportEmail || "support@aiimswallah.in";
+      const waBtn = document.getElementById("supportWhatsappBtn");
+      if (waBtn) waBtn.href = `https://wa.me/${waNum}?text=${encodeURIComponent("Hello AIIMSWALLAH Support Team, I need help regarding:")}`;
+      const emBtn = document.getElementById("supportEmailBtn");
+      if (emBtn) emBtn.href = `mailto:${supMail}?subject=${encodeURIComponent("AIIMSWALLAH Student Support Request")}`;
 
       document.getElementById("studentFlashcardGrid").innerHTML = (appState.flashcards || []).map(fc => `
         <div onclick="this.querySelector('.fc-inner').classList.toggle('rotate-y-180')" class="perspective h-44 cursor-pointer">
@@ -1958,54 +2123,54 @@
       document.getElementById("studentResourceGrid").innerHTML = (appState.resources || []).map(r => `<a href="${r.url}" target="_blank" class="bg-white rounded-3xl p-4 border flex justify-between items-center"><div><span class="text-[10px] font-bold text-teal-700">${r.type}</span><h4 class="font-extrabold text-sm">${r.title}</h4></div><span>↗</span></a>`).join("");
       document.getElementById("studentResultsList").innerHTML = (appState.results || []).map((rec, idx) => `<div class="bg-white rounded-3xl p-4 border flex justify-between items-center"><div><h4 class="font-extrabold text-sm">${rec.title}</h4><p class="text-xs text-slate-500">Score: ${rec.netScore}/${rec.total}</p></div><button type="button" onclick='openScorecard(appState.results[${idx}])' class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs">Scorecard →</button></div>`).join("");
 
-      document.getElementById("adminTestsList").innerHTML = (appState.tests || []).map(t => `<div class="bg-white rounded-3xl p-4 border space-y-2"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800">📁 ${t.subject || "Full Syllabus (NORCET)"}</span><span class="text-[11px] font-bold text-slate-500">${t.access === "free" ? "FREE" : "PAID BATCH"}</span></div><h4 class="font-extrabold text-sm">${t.title}</h4><div class="flex gap-2"><button type="button" onclick="openQuestionManager('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs">📋 Questions (${(t.questions || []).length})</button><button type="button" onclick="editAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 font-bold text-xs">✏️ Edit</button><button type="button" onclick="deleteAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button></div></div>`).join("");
-
-      const bulkChecklistEl = document.getElementById("adminBulkTestChecklist");
-      if (bulkChecklistEl) {
-        bulkChecklistEl.innerHTML = (appState.tests || []).map(t => `
-          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-700 cursor-pointer hover:border-amber-400/50">
-            <input type="checkbox" value="${t.id}" class="bulk-test-cb w-4 h-4 accent-amber-400 shrink-0" />
-            <div class="min-w-0 flex-1">
-              <p class="font-bold text-white truncate">${t.title}</p>
-              <span class="text-[10px] text-emerald-300">Current Folder: ${t.subject || "General"}</span>
-            </div>
+      const bulkBox = document.getElementById("bulkTestsCheckboxList");
+      if (bulkBox) {
+        bulkBox.innerHTML = allTests.map(t => `
+          <label class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-emerald-50 cursor-pointer">
+            <input type="checkbox" value="${t.id}" class="bulk-test-cb w-4 h-4 accent-emerald-600 rounded" />
+            <span class="font-bold text-slate-800 truncate flex-1">${t.title}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">${t.subject || "General"}</span>
           </label>
         `).join("") || `<p class="text-slate-400">No tests available.</p>`;
       }
 
-      const adminFolderBox = document.getElementById("adminFolderPricingList");
-      if (adminFolderBox) {
-        const folders = Array.from(new Set((appState.tests || []).map(t => (t.subject || "Full Syllabus (NORCET)").trim())));
-        adminFolderBox.innerHTML = folders.map(fName => {
-          const cfg = getFolderBatchConfig(fName);
-          const slug = fName.replace(/[^a-z0-9]/gi, "_");
-          const safeName = fName.replace(/'/g, "\\'");
-          const totalInFolder = (appState.tests || []).filter(t => (t.subject || "Full Syllabus (NORCET)").trim() === fName).length;
+      const folderAdminBox = document.getElementById("adminFolderBatchesList");
+      if (folderAdminBox) {
+        const allFolderNames = Array.from(new Set([...folders, ...Object.keys(appState.folderBatches || {})]));
+        folderAdminBox.innerHTML = allFolderNames.map((fn, idx) => {
+          const cfg = getFolderBatchConfig(fn);
+          const count = allTests.filter(t => (t.subject || "General").trim() === fn).length;
+          const safeFn = fn.replace(/'/g, "\\'");
           return `
-            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="p-3 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="font-extrabold text-slate-900">📁 ${fName}</span>
-                <span class="text-[10px] font-bold text-slate-500">${totalInFolder} Tests</span>
+                <span class="font-black text-indigo-950">📁 ${fn}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-200 text-indigo-950">${count} Tests</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <input id="fbPrice_${slug}" type="number" min="0" value="${cfg.price}" placeholder="₹ Batch Fee" class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold" />
-                <input id="fbDays_${slug}" type="number" min="1" value="${cfg.validityDays || 90}" placeholder="Days" class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold" />
-                <button type="button" onclick="saveFolderBatchPricing('${safeName}')" class="flex-1 py-1.5 rounded-xl bg-indigo-700 text-white font-extrabold">Save Batch</button>
+              <div class="grid grid-cols-3 gap-2">
+                <input id="fbPrice_${idx}" type="number" value="${cfg.price}" placeholder="Fee ₹" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold" />
+                <input id="fbDays_${idx}" type="number" value="${cfg.validityDays}" placeholder="Days" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold" />
+                <button type="button" onclick="saveFolderBatchPricing('${safeFn}', ${idx})" class="px-2.5 py-1.5 rounded-xl bg-indigo-800 hover:bg-indigo-900 text-white font-extrabold">Save Batch</button>
               </div>
             </div>
           `;
         }).join("");
       }
 
+      document.getElementById("adminTestsList").innerHTML = allTests.map(t => {
+        const folderName = (t.subject || "General").trim();
+        const cfg = getFolderBatchConfig(folderName);
+        return `<div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${t.access === "free" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${t.access === "free" ? "FREE" : `₹${cfg.price} • ${folderName}`}</span><span class="text-[11px] font-bold text-slate-400">⏱️ ${t.duration}m • 📋 ${(t.questions || []).length} MCQs</span></div><h4 class="font-extrabold text-sm text-slate-900">${t.title}</h4><div class="flex flex-wrap gap-2"><button type="button" onclick="openQuestionManager('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs">📋 Questions (${(t.questions || []).length})</button><button type="button" onclick="editAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 font-bold text-xs">✏️ Edit</button><button type="button" onclick="deleteAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button></div></div>`;
+      }).join("");
       document.getElementById("adminFlashcardsList").innerHTML = (appState.flashcards || []).map(fc => `<div class="bg-white rounded-2xl p-3.5 border flex justify-between text-xs"><div><p class="font-bold">${fc.front}</p><p class="text-slate-500">${fc.back}</p></div><button type="button" onclick="deleteFlashcard('${fc.id}')" class="text-rose-600 font-bold">Delete</button></div>`).join("");
       document.getElementById("adminResourcesList").innerHTML = (appState.resources || []).map(r => `<div class="bg-white rounded-2xl p-3.5 border flex justify-between text-xs"><p class="font-bold">${r.title}</p><button type="button" onclick="deleteResource('${r.id}')" class="text-rose-600 font-bold">Delete</button></div>`).join("");
 
       const fbInp = document.getElementById("setFirebaseUrl");
       if (fbInp && !fbInp.value) fbInp.value = appState.firebaseUrl || DEFAULT_FIREBASE_URL;
-      const rzInp = document.getElementById("setRazorpayKey");
-      if (rzInp && !rzInp.value) rzInp.value = appState.razorpayKey || "";
-      const gmInp = document.getElementById("setGeminiKey");
-      if (gmInp && !gmInp.value) gmInp.value = appState.geminiKey || "";
+      const rzpInp = document.getElementById("setRazorpayKey");
+      if (rzpInp && !rzpInp.value) rzpInp.value = appState.razorpayKey || "";
+      const gemInp = document.getElementById("setGeminiKey");
+      if (gemInp && !gemInp.value) gemInp.value = appState.geminiKey || "";
       const ppInp = document.getElementById("setProPrice");
       if (ppInp) ppInp.value = appState.proPrice ?? 299;
       const dpInp = document.getElementById("setDiscountPct");
@@ -2016,12 +2181,16 @@
       if (enInp) enInp.value = appState.targetExamName || "AIIMS NORCET-11 Prelims";
       const edInp = document.getElementById("setTargetExamDate");
       if (edInp) edInp.value = appState.targetExamDate || "2027-04-11";
+      const swInp = document.getElementById("setSupportWhatsapp");
+      if (swInp && !swInp.value) swInp.value = appState.supportWhatsapp || "919999999999";
+      const seInp = document.getElementById("setSupportEmail");
+      if (seInp && !seInp.value) seInp.value = appState.supportEmail || "support@aiimswallah.in";
       const tkInp = document.getElementById("setTickerInput");
       if (tkInp) tkInp.value = appState.ticker || DEFAULT_DATA.ticker;
 
-      const cList = document.getElementById("adminCouponsList");
-      if (cList) {
-        cList.innerHTML = (appState.coupons || []).map(c => `<div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border"><span><strong>${c.code}</strong> (${c.discountPct}% OFF)</span><button type="button" onclick="deleteCouponCode('${c.code}')" class="text-rose-600 font-bold">Delete</button></div>`).join("");
+      const cpnList = document.getElementById("adminCouponsList");
+      if (cpnList) {
+        cpnList.innerHTML = (appState.coupons || []).map(c => `<div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center"><span class="font-extrabold">${c.code} (${c.discountPct}% OFF)</span><button type="button" onclick="deleteCouponCode('${c.code}')" class="text-rose-600 font-bold">Delete</button></div>`).join("");
       }
     }
 
