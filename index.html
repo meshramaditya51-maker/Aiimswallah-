@@ -97,6 +97,12 @@
         </button>
       </form>
 
+      <div class="text-center pt-1">
+        <button type="button" onclick="openLegalPolicyModal()" class="text-[11px] font-bold text-slate-500 hover:text-indigo-700 underline">
+          ⚖️ Privacy Policy, Terms & Refund Policy
+        </button>
+      </div>
+
       <form id="adminAuthForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-3">
         <p class="text-xs font-bold text-slate-600">Authorized Nursing Faculty / Owner Login</p>
         <input id="admEmailInput" type="email" required placeholder="Admin Email ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
@@ -350,6 +356,9 @@
             <a id="supportEmailBtn" href="mailto:support@aiimswallah.in" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-extrabold text-xs transition">
               ✉️ Email Support
             </a>
+            <button type="button" onclick="openLegalPolicyModal()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+              ⚖️ Legal & Refund Policy
+            </button>
           </div>
         </div>
 
@@ -701,10 +710,13 @@
 
   <!-- SCORECARD MODAL -->
   <div id="scorecardModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-3">
-    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div id="scorecardPrintArea" class="bg-white rounded-3xl max-w-3xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <h3 id="scorecardTitle" class="font-black text-base text-slate-900">🏆 Scorecard & Rank Analysis</h3>
-        <button type="button" onclick="document.getElementById('scorecardModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">✕ Close</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadScorecardPdf()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs">🖨️ Download / Print PDF</button>
+          <button type="button" onclick="document.getElementById('scorecardModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">✕ Close</button>
+        </div>
       </div>
       <div id="scorecardSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
       <div id="scorecardLeaderboardBox" class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-1.5 text-xs"></div>
@@ -713,7 +725,31 @@
     </div>
   </div>
 
-  <!-- QUESTION MANAGER MODAL (WITH ADD & EDIT QUESTION) -->
+  <!-- LEGAL, PRIVACY & REFUND POLICY MODAL (PLAY STORE & RAZORPAY COMPLIANCE) -->
+  <div id="legalPolicyModal" class="fixed inset-0 z-[70] hidden bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-black text-base text-slate-900">⚖️ AIIMSWALLAH Privacy, Terms & Refund Policy</h3>
+        <button type="button" onclick="document.getElementById('legalPolicyModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 font-bold">✕ Close</button>
+      </div>
+      <div class="space-y-3 text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <h4 class="font-black text-slate-900">1. Privacy Policy & Data Security</h4>
+          <p>AIIMSWALLAH collects only essential student account details (Name, Email ID, Target Exam, and Test Performance) to provide personalized CBT mock tests, All-India Rank analytics, and batch enrollments. All data is encrypted over HTTPS and never sold or shared with third-party advertisers.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <h4 class="font-black text-slate-900">2. Terms of Use & Anti-Piracy</h4>
+          <p>All CBT Mock Tests, IBQs, PDF notes, and explanations on AIIMSWALLAH are strictly for individual student exam preparation. Unauthorized screen recording, redistribution, or commercial resale is prohibited.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+          <h4 class="font-black text-amber-950">3. Cancellation & Refund Policy</h4>
+          <p>Because digital CBT test series and folder batches grant immediate access upon purchase, fees once paid are generally non-refundable. However, in case of duplicate payment or technical activation failure, students may contact Support within 48 hours for full verification and resolution.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION MANAGER MODAL (WITH ADD, BULK PASTE & EDIT QUESTION) -->
   <div id="questionManagerModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -729,6 +765,20 @@
         </select>
         <button id="qmAiAppendBtn" type="button" onclick="handleAiAppendQuestionsToTest()" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-extrabold">✨ AI Add</button>
       </div>
+
+      <!-- 1-CLICK BULK QUESTION PASTE IMPORTER -->
+      <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-black text-amber-950">📄 Bulk Paste 50–100 MCQs at Once (Fast Import)</span>
+          <button type="button" onclick="document.getElementById('qmBulkPasteBox').classList.toggle('hidden')" class="text-[11px] font-extrabold text-indigo-700 underline">Show / Hide</button>
+        </div>
+        <div id="qmBulkPasteBox" class="hidden space-y-2">
+          <p class="text-[11px] text-amber-900">Har question ko blank line se alag karein. Format:<br/><code>Q: Question text? | A: Opt1 | B: Opt2 | C: Opt3 | D: Opt4 | Ans: B | Rat: Rationale</code></p>
+          <textarea id="qmBulkTextarea" rows="4" placeholder="Q: Normal serum sodium level? | A: 110-120 | B: 135-145 mEq/L | C: 155-170 | D: 90-100 | Ans: B | Rat: Major extracellular cation." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-mono text-[11px]"></textarea>
+          <button type="button" onclick="handleBulkImportQuestions()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">⚡ Import All Pasted Questions Now</button>
+        </div>
+      </div>
+
       <form onsubmit="handleAddQuestionToTest(event)" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
         <div class="flex items-center justify-between">
           <span id="qmFormModeLabel" class="font-extrabold text-slate-800">➕ Add New Question</span>
@@ -1625,6 +1675,94 @@
       cancelEditQuestion();
       renderQuestionManager();
       saveAppState("Question removed!", true);
+    }
+
+    function handleBulkImportQuestions() {
+      const test = appState.tests.find(t => t.id === managingTestId);
+      if (!test) return;
+      const raw = (document.getElementById("qmBulkTextarea").value || "").trim();
+      if (!raw) { showToast("Pehle questions paste karein!"); return; }
+      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const ansMap = { A: 0, B: 1, C: 2, D: 3 };
+      const imported = [];
+      lines.forEach(line => {
+        const parts = line.split("|").map(p => p.trim());
+        if (parts.length >= 6) {
+          const qText = parts[0].replace(/^Q\d*[:.)]\s*/i, "").trim();
+          const optA = parts[1].replace(/^A[:.)]\s*/i, "").trim();
+          const optB = parts[2].replace(/^B[:.)]\s*/i, "").trim();
+          const optC = parts[3].replace(/^C[:.)]\s*/i, "").trim();
+          const optD = parts[4].replace(/^D[:.)]\s*/i, "").trim();
+          const ansLetter = (parts[5].replace(/^Ans(wer)?[:.)]\s*/i, "").trim()[0] || "A").toUpperCase();
+          const ratText = parts[6] ? parts[6].replace(/^Rat(ionale)?[:.)]\s*/i, "").trim() : "Apply clinical priority & safety.";
+          if (qText && optA && optB) {
+            imported.push({
+              question: qText,
+              options: [optA, optB, optC || "None of the above", optD || "All of the above"],
+              correct: ansMap[ansLetter] ?? 0,
+              rationale: ratText
+            });
+          }
+        }
+      });
+      if (!imported.length) {
+        showToast("Format check karein: Q: ... | A: ... | B: ... | C: ... | D: ... | Ans: B");
+        return;
+      }
+      test.questions.push(...imported);
+      test.title = syncTitleQuestionCount(test.title, test.questions.length);
+      document.getElementById("qmBulkTextarea").value = "";
+      renderQuestionManager();
+      saveAppState(`⚡ ${imported.length} Questions imported in 1 click!`, true);
+    }
+
+    function openLegalPolicyModal() {
+      document.getElementById("legalPolicyModal").classList.remove("hidden");
+    }
+
+    function downloadScorecardPdf() {
+      if (!currentScorecardRec) return;
+      const rec = currentScorecardRec;
+      const stuName = currentUser?.name || "Nursing Aspirant";
+      const printWin = window.open("", "_blank", "width=850,height=900");
+      if (!printWin) {
+        window.print();
+        return;
+      }
+      printWin.document.write(`
+        <html><head><title>${rec.title} - AIIMSWALLAH Scorecard</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; }
+          .header { background: #0b1736; color: #fff; padding: 20px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+          .brand { font-size: 22px; font-weight: 900; color: #fbbf24; }
+          .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+          .box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; text-align: center; }
+          .val { font-size: 18px; font-weight: 900; margin-top: 4px; }
+          .q { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 13px; }
+        </style></head><body>
+        <div class="header">
+          <div><div class="brand">AIIMSWALLAH</div><div>Official CBT Rank & Performance Scorecard</div></div>
+          <div style="text-align:right;font-size:12px;"><strong>Candidate:</strong> ${stuName}<br/><strong>Date:</strong> ${rec.date || new Date().toLocaleDateString("en-IN")}</div>
+        </div>
+        <h2 style="margin-top:18px;">${rec.title}</h2>
+        <div class="grid">
+          <div class="box"><div>All-India Rank</div><div class="val">AIR #${rec.airRank}</div></div>
+          <div class="box"><div>Net Score</div><div class="val">${rec.netScore} / ${rec.total}</div></div>
+          <div class="box"><div>Accuracy</div><div class="val">${rec.accuracy}%</div></div>
+          <div class="box"><div>Correct / Wrong</div><div class="val">${rec.correct} / ${rec.wrong}</div></div>
+        </div>
+        <h3>Question-Wise Solutions & Rationales</h3>
+        ${(rec.reviewItems || []).map((item, i) => `
+          <div class="q">
+            <strong>Q${i + 1}. ${item.question}</strong><br/>
+            <span style="color:#047857;">✓ Correct: ${item.options[item.correct]}</span><br/>
+            <span style="color:#475569;">Rationale: ${item.rationale || ""}</span>
+          </div>
+        `).join("")}
+        <script>window.onload = function(){ window.print(); };<\/script>
+        </body></html>
+      `);
+      printWin.document.close();
     }
 
     function handleSaveFlashcard(e) {
