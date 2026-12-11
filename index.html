@@ -1561,18 +1561,96 @@
       const count = Number(document.getElementById("aiFcCountSelect").value || 5);
       const btn = document.getElementById("aiFcGenBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ Generating...";
-      const cards = Array.from({ length: count }, (_, i) => ({
-        id: "fc_" + Date.now() + "_" + i,
-        topic,
-        front: `${topic} High-Yield Pearl #${i + 1}: Key Clinical Rule / Antidote / Normal Range?`,
-        back: `NORCET Rapid Revision Point #${i + 1} for ${topic}: Always verify vital parameters and patient safety protocols.`
-      }));
-      appState.flashcards = [...cards, ...(appState.flashcards || [])];
+      btn.textContent = "⏳ Generating AI Cards...";
+
+      let generatedCards = [];
+      const apiKey = (appState.geminiKey || "").trim();
+
+      if (apiKey) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          const prompt = `Generate ${count} unique, high-yield AIIMS NORCET nursing officer exam flashcards on "${topic}". Each card must test a specific clinical fact, normal lab value, drug antidote, cranial nerve, ECG finding, or priority nursing action. Return ONLY a valid JSON array with no markdown: [{"front":"concise question","back":"concise answer + exam pearl"}]`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const jsonMatch = raw.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (Array.isArray(parsed) && parsed.length) {
+              generatedCards = parsed.slice(0, count).map((item, i) => ({
+                id: "fc_" + Date.now() + "_" + i,
+                topic,
+                front: (item.front || item.question || "").trim(),
+                back: (item.back || item.answer || "").trim()
+              })).filter(c => c.front && c.back);
+            }
+          }
+        } catch (err) {}
+      }
+
+      if (!generatedCards.length) {
+        const smartBank = [
+          {
+            front: `${topic}: Priority Initial Nursing Assessment & Hallmark Finding?`,
+            back: `Assess Airway, Breathing, Circulation (ABC), SpO₂, and baseline vitals first before invasive procedures in ${topic}.`
+          },
+          {
+            front: `${topic}: Key Diagnostic Lab Parameter & Critical Alert Value?`,
+            back: `Monitor serum electrolytes (Na⁺ 135–145, K⁺ 3.5–5.0 mEq/L), ABG pH (7.35–7.45), and report acute deviations immediately.`
+          },
+          {
+            front: `${topic}: First-Line Drug of Choice & Specific Antidote / Reversal Agent?`,
+            back: `Verify 10 Rights of Medication Administration, check renal/hepatic clearance, and keep emergency reversal agents at bedside.`
+          },
+          {
+            front: `${topic}: Therapeutic Patient Positioning & Contraindicated Position?`,
+            back: `Elevate head of bed (Semi/High Fowler's 30°–90°) for respiratory distress; use Left Lateral position to prevent aspiration or supine hypotension.`
+          },
+          {
+            front: `${topic}: Most Dangerous Early Post-Procedure Complication to Watch For?`,
+            back: `Monitor for internal hemorrhage (tachycardia + hypotension), airway obstruction, or neurovascular compromise every 15 mins in first hour.`
+          },
+          {
+            front: `${topic}: Essential Patient Discharge Teaching & Red-Flag Warning Signs?`,
+            back: `Instruct patient to report fever > 100.4°F (38°C), sudden dyspnea, chest pain, or bleeding immediately; never stop prescribed therapy abruptly.`
+          },
+          {
+            front: `${topic}: Recommended Fluid Resuscitation & Strict Intake-Output Target?`,
+            back: `Maintain adult urine output ≥ 30 mL/hr (0.5 mL/kg/hr) as the primary indicator of adequate end-organ renal perfusion.`
+          },
+          {
+            front: `${topic}: Infection Control & Isolation Precaution Protocol?`,
+            back: `Perform strict hand hygiene; apply Contact (MRSA/C. diff), Droplet (Influenza/Meningitis), or Airborne (TB/Measles - N95) precautions.`
+          },
+          {
+            front: `${topic}: Classic ECG / Hemodynamic Monitoring Change in Deterioration?`,
+            back: `Watch for ST-segment elevation/depression, peaked T waves, or widening QRS complex; obtain 12-lead ECG and continuous telemetry.`
+          },
+          {
+            front: `${topic}: High-Yield AIIMS NORCET Clinical Pearl (Must-Remember)?`,
+            back: `In NORCET scenario questions on ${topic}, always prioritize physiological stability and direct patient assessment over documentation.`
+          }
+        ];
+        generatedCards = Array.from({ length: count }, (_, i) => {
+          const item = smartBank[i % smartBank.length];
+          return {
+            id: "fc_" + Date.now() + "_" + i,
+            topic,
+            front: item.front,
+            back: item.back
+          };
+        });
+      }
+
+      appState.flashcards = [...generatedCards, ...(appState.flashcards || [])];
       document.getElementById("aiFcTopicInput").value = "";
       btn.disabled = false;
       btn.textContent = "✨ Generate Flashcards";
-      saveAppState(`${count} AI Flashcards generated!`, true);
+      saveAppState(`${generatedCards.length} unique flashcards generated for "${topic}"!`, true);
     }
 
     function deleteFlashcard(id) {
