@@ -387,6 +387,21 @@
             <p class="text-[11px] text-slate-500">Ek baar folder unlock karne par us folder ke andar ke saare tests open ho jayenge (e.g., MPSC alag, NORCET alag).</p>
             <div id="adminFolderPricingList" class="space-y-2"></div>
           </div>
+
+          <!-- 1-CLICK BULK SUBSCRIPTION MERGER (TICK MULTIPLE TESTS -> 1 SINGLE FEE) -->
+          <div class="bg-gradient-to-br from-emerald-950 to-slate-900 text-white rounded-3xl p-4 space-y-2.5 text-xs shadow-md">
+            <h3 class="font-extrabold text-sm text-amber-300">☑️ 1-Click Bulk Subscription Setup</h3>
+            <p class="text-[11px] text-slate-300">Niche jin tests par tick lagayenge, woh sab ek hi folder & ek hi subscription fee mein jud jayenge:</p>
+            <input id="bulkFolderNameInput" type="text" placeholder="Folder Name (e.g., MPSC Nursing Exam)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-emerald-400/30 text-white font-bold" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="bulkFolderPriceInput" type="number" min="0" value="199" placeholder="Single Fee ₹" class="px-3 py-2 rounded-xl bg-slate-800 border border-emerald-400/30 text-white font-bold" />
+              <input id="bulkFolderDaysInput" type="number" min="1" value="90" placeholder="Days (90)" class="px-3 py-2 rounded-xl bg-slate-800 border border-emerald-400/30 text-white font-bold" />
+            </div>
+            <div id="adminBulkTestChecklist" class="max-h-44 overflow-y-auto space-y-1.5 bg-slate-950/60 p-2.5 rounded-2xl border border-slate-700"></div>
+            <button type="button" onclick="applyBulkFolderSubscription()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black">
+              ✓ Set Single Subscription for Selected Tests
+            </button>
+          </div>
         </div>
         <div id="adminTestsList" class="lg:col-span-7 space-y-3"></div>
       </section>
@@ -1003,6 +1018,13 @@
       return false;
     }
 
+    function getDiscountedAmount(basePrice) {
+      const adminDisc = Number(appState.discountPct || 0);
+      const couponDisc = activeCoupon ? Number(activeCoupon.discountPct || 0) : 0;
+      const bestDisc = Math.min(100, Math.max(adminDisc, couponDisc));
+      return Math.max(0, Math.round(Number(basePrice || 0) * (1 - bestDisc / 100)));
+    }
+
     function unlockFolderBatch(subjectName) {
       const clean = (subjectName || "Full Syllabus (NORCET)").trim();
       const cfg = getFolderBatchConfig(clean);
@@ -1025,11 +1047,29 @@
       saveAppState(`Updated "${clean}" folder batch pricing!`, true);
     }
 
-    function getDiscountedAmount(basePrice) {
-      const adminDisc = Number(appState.discountPct || 0);
-      const couponDisc = activeCoupon ? Number(activeCoupon.discountPct || 0) : 0;
-      const bestDisc = Math.min(100, Math.max(adminDisc, couponDisc));
-      return Math.max(0, Math.round(basePrice * (1 - bestDisc / 100)));
+    function applyBulkFolderSubscription() {
+      const folderName = (document.getElementById("bulkFolderNameInput")?.value || "").trim();
+      if (!folderName) {
+        showToast("Pehle upar Folder Name likhein (e.g., MPSC Nursing Exam)!");
+        return;
+      }
+      const checkedBoxes = Array.from(document.querySelectorAll(".bulk-test-cb:checked"));
+      if (!checkedBoxes.length) {
+        showToast("Kam se kam 1 test par tick (☑️) lagayein!");
+        return;
+      }
+      const selectedIds = checkedBoxes.map(cb => cb.value);
+      const batchPrice = Math.max(0, Number(document.getElementById("bulkFolderPriceInput")?.value || 199));
+      const batchDays = Math.max(1, Number(document.getElementById("bulkFolderDaysInput")?.value || 90));
+
+      appState.tests = (appState.tests || []).map(t =>
+        selectedIds.includes(t.id)
+          ? { ...t, subject: folderName, access: batchPrice > 0 ? "paid" : "free", price: batchPrice, validityDays: batchDays }
+          : t
+      );
+      appState.folderBatches = appState.folderBatches || {};
+      appState.folderBatches[folderName] = { price: batchPrice, validityDays: batchDays };
+      saveAppState(`✅ ${selectedIds.length} tests ko "${folderName}" (₹${batchPrice}) mein jod diya gaya!`, true);
     }
 
     function applyStudentCoupon() {
@@ -1911,6 +1951,19 @@
       document.getElementById("studentResultsList").innerHTML = (appState.results || []).map((rec, idx) => `<div class="bg-white rounded-3xl p-4 border flex justify-between items-center"><div><h4 class="font-extrabold text-sm">${rec.title}</h4><p class="text-xs text-slate-500">Score: ${rec.netScore}/${rec.total}</p></div><button type="button" onclick='openScorecard(appState.results[${idx}])' class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs">Scorecard →</button></div>`).join("");
 
       document.getElementById("adminTestsList").innerHTML = (appState.tests || []).map(t => `<div class="bg-white rounded-3xl p-4 border space-y-2"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800">📁 ${t.subject || "Full Syllabus (NORCET)"}</span><span class="text-[11px] font-bold text-slate-500">${t.access === "free" ? "FREE" : "PAID BATCH"}</span></div><h4 class="font-extrabold text-sm">${t.title}</h4><div class="flex gap-2"><button type="button" onclick="openQuestionManager('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs">📋 Questions (${(t.questions || []).length})</button><button type="button" onclick="editAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 font-bold text-xs">✏️ Edit</button><button type="button" onclick="deleteAdminTest('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button></div></div>`).join("");
+
+      const bulkChecklistEl = document.getElementById("adminBulkTestChecklist");
+      if (bulkChecklistEl) {
+        bulkChecklistEl.innerHTML = (appState.tests || []).map(t => `
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-700 cursor-pointer hover:border-amber-400/50">
+            <input type="checkbox" value="${t.id}" class="bulk-test-cb w-4 h-4 accent-amber-400 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-white truncate">${t.title}</p>
+              <span class="text-[10px] text-emerald-300">Current Folder: ${t.subject || "General"}</span>
+            </div>
+          </label>
+        `).join("") || `<p class="text-slate-400">No tests available.</p>`;
+      }
 
       const adminFolderBox = document.getElementById("adminFolderPricingList");
       if (adminFolderBox) {
