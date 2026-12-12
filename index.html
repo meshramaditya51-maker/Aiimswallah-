@@ -46,12 +46,12 @@
   <div id="privacyShieldOverlay" class="fixed inset-0 z-[200] hidden bg-slate-950/95 backdrop-blur-2xl flex items-center justify-center p-6 text-center text-white">
     <div class="max-w-sm space-y-3">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-3xl">🔒</div>
-      <h3 class="font-black text-lg text-amber-300">Protected Content Shield Active</h3>
+      <h3 class="font-black text-lg text-amber-300">Session Paused</h3>
       <p class="text-xs text-slate-300 leading-relaxed">
-        Screenshots, screen recording, and background capture are disabled to protect AIIMSWALLAH exam content. Tap below to resume your session.
+        Screen capture and background switching are restricted during exam sessions. Tap below to resume.
       </p>
       <button type="button" onclick="hidePrivacyShield()" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shadow">
-        Resume Protected Session →
+        Resume Session →
       </button>
     </div>
   </div>
@@ -700,10 +700,9 @@
     <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-800">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span id="cbtWatermarkBadge" class="inline-block text-[10px] font-bold bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">Protected NORCET CBT Session</span>
           <span id="cbtSectionBadge" class="hidden text-[10px] font-extrabold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 px-2 py-0.5 rounded-full">🔒 Section 1/5 Locked</span>
         </div>
-        <h3 id="cbtExamTitle" class="font-extrabold text-sm sm:text-base text-white truncate mt-0.5">CBT Test</h3>
+        <h3 id="cbtExamTitle" class="font-extrabold text-sm sm:text-base text-white truncate">CBT Test</h3>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <div class="px-3 py-1 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 font-mono font-black text-xs">
@@ -714,10 +713,16 @@
     </div>
     <div id="cbtPaletteRow" class="bg-white border-b border-slate-200 px-4 py-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
     <div class="flex-1 overflow-y-auto px-4 py-5 max-w-2xl w-full mx-auto relative">
-      <div id="cbtDynamicWatermark" class="pointer-events-none select-none text-center text-[10px] font-black tracking-widest uppercase text-slate-400/50 mb-2"></div>
-      <div id="cbtQuestionCard" class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4"></div>
+      <!-- Subtle Full-Screen Diagonal Student Watermark Overlay -->
+      <div id="cbtDiagonalWatermarkOverlay" class="pointer-events-none select-none fixed inset-0 z-20 overflow-hidden flex flex-col justify-around opacity-[0.065]">
+        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
+        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
+        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
+        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
+      </div>
+      <div id="cbtQuestionCard" class="relative z-10 bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4"></div>
     </div>
-    <div class="bg-white border-t border-slate-200 px-4 py-3 shrink-0">
+    <div class="bg-white border-t border-slate-200 px-4 py-3 shrink-0 relative z-30">
       <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-1.5">
           <button type="button" onclick="navCbtQuestion(-1)" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold">← Prev</button>
@@ -2093,9 +2098,10 @@
       cbtSectionSecondsLeft = Math.max(30, Math.floor(cbtSecondsLeft / cbtTotalSections));
       document.getElementById("cbtSectionBadge").classList.toggle("hidden", !cbtSectionLockedMode);
       document.getElementById("cbtExamTitle").textContent = test.title;
-      const wmEl = document.getElementById("cbtDynamicWatermark");
-      if (wmEl && currentUser) {
-        wmEl.textContent = `🔒 ${currentUser.name || "Student"} • ${currentUser.email || ""} • AIIMSWALLAH PROTECTED`;
+      const wmLines = document.querySelectorAll(".cbt-wm-line");
+      if (wmLines.length && currentUser) {
+        const wmText = `${currentUser.name || "Student"}  •  ${currentUser.email || ""}  •  ${currentUser.name || "Student"}  •  ${currentUser.email || ""}`;
+        wmLines.forEach(el => { el.textContent = wmText; });
       }
       document.getElementById("cbtModal").classList.remove("hidden");
       renderCbtQuestion();
