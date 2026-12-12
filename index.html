@@ -1753,29 +1753,48 @@
       if (!test) return;
       const raw = (document.getElementById("qmBulkTextarea").value || "").trim();
       if (!raw) { showToast("Pehle questions paste karein!"); return; }
-      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const ansMap = { A: 0, B: 1, C: 2, D: 3 };
+
+      const ansMap = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
       const imported = [];
-      lines.forEach(line => {
-        const parts = line.split("|").map(p => p.trim());
-        if (parts.length >= 6) {
-          const qText = parts[0].replace(/^Q\d*[:.)]\s*/i, "").trim();
-          const optA = parts[1].replace(/^A[:.)]\s*/i, "").trim();
-          const optB = parts[2].replace(/^B[:.)]\s*/i, "").trim();
-          const optC = parts[3].replace(/^C[:.)]\s*/i, "").trim();
-          const optD = parts[4].replace(/^D[:.)]\s*/i, "").trim();
-          const ansLetter = (parts[5].replace(/^Ans(wer)?[:.)]\s*/i, "").trim()[0] || "A").toUpperCase();
-          const ratText = parts[6] ? parts[6].replace(/^Rat(ionale)?[:.)]\s*/i, "").trim() : "Apply clinical priority & safety.";
+
+      // Split into blocks starting with Q: or Q1. or 1.
+      const normalized = raw.replace(/\r\n/g, "\n");
+      const blocks = normalized
+        .split(/(?=(?:^|\n)\s*(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)]\s))/i)
+        .map(b => b.trim())
+        .filter(Boolean);
+
+      blocks.forEach(block => {
+        // Support both pipe-separated (Q: ... | A: ...) and multi-line (Q: ...\nA: ...)
+        const flat = block.replace(/\n+/g, " | ");
+        const qMatch = flat.match(/^(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)])?\s*([\s\S]*?)(?=\|\s*A\s*[:.)])/i);
+        const aMatch = flat.match(/\|\s*A\s*[:.)]\s*([\s\S]*?)(?=\|\s*B\s*[:.)])/i);
+        const bMatch = flat.match(/\|\s*B\s*[:.)]\s*([\s\S]*?)(?=\|\s*C\s*[:.)])/i);
+        const cMatch = flat.match(/\|\s*C\s*[:.)]\s*([\s\S]*?)(?=\|\s*D\s*[:.)])/i);
+        const dMatch = flat.match(/\|\s*D\s*[:.)]\s*([\s\S]*?)(?=\|\s*(?:Ans(?:wer)?|Correct)\s*[:.)]|$)/i);
+        const ansMatch = flat.match(/\|\s*(?:Ans(?:wer)?|Correct)\s*[:.)]\s*([A-D1-4])/i);
+        const ratMatch = flat.match(/\|\s*(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]\s*([\s\S]*)$/i);
+
+        if (qMatch && aMatch && bMatch) {
+          const qText = qMatch[1].replace(/\|/g, " ").trim();
+          const optA = aMatch[1].replace(/\|/g, " ").trim();
+          const optB = bMatch[1].replace(/\|/g, " ").trim();
+          const optC = cMatch ? cMatch[1].replace(/\|/g, " ").trim() : "None of the above";
+          const optD = dMatch ? dMatch[1].replace(/\|/g, " ").trim() : "All of the above";
+          const ansKey = ansMatch ? ansMatch[1].toUpperCase() : "A";
+          const ratText = ratMatch ? ratMatch[1].replace(/\|/g, " ").trim() : "Apply clinical priority & safety.";
+
           if (qText && optA && optB) {
             imported.push({
               question: qText,
-              options: [optA, optB, optC || "None of the above", optD || "All of the above"],
-              correct: ansMap[ansLetter] ?? 0,
+              options: [optA, optB, optC, optD],
+              correct: ansMap[ansKey] ?? 0,
               rationale: ratText
             });
           }
         }
       });
+
       if (!imported.length) {
         showToast("Format check karein: Q: ... | A: ... | B: ... | C: ... | D: ... | Ans: B");
         return;
