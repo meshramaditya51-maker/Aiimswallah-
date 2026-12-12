@@ -713,13 +713,6 @@
     </div>
     <div id="cbtPaletteRow" class="bg-white border-b border-slate-200 px-4 py-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
     <div class="flex-1 overflow-y-auto px-4 py-5 max-w-2xl w-full mx-auto relative">
-      <!-- Subtle Full-Screen Diagonal Student Watermark Overlay -->
-      <div id="cbtDiagonalWatermarkOverlay" class="pointer-events-none select-none fixed inset-0 z-20 overflow-hidden flex flex-col justify-around opacity-[0.065]">
-        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
-        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
-        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
-        <div class="whitespace-nowrap text-xs font-black tracking-widest uppercase text-slate-900 -rotate-12 text-center cbt-wm-line"></div>
-      </div>
       <div id="cbtQuestionCard" class="relative z-10 bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4"></div>
     </div>
     <div class="bg-white border-t border-slate-200 px-4 py-3 shrink-0 relative z-30">
@@ -2098,11 +2091,6 @@
       cbtSectionSecondsLeft = Math.max(30, Math.floor(cbtSecondsLeft / cbtTotalSections));
       document.getElementById("cbtSectionBadge").classList.toggle("hidden", !cbtSectionLockedMode);
       document.getElementById("cbtExamTitle").textContent = test.title;
-      const wmLines = document.querySelectorAll(".cbt-wm-line");
-      if (wmLines.length && currentUser) {
-        const wmText = `${currentUser.name || "Student"}  •  ${currentUser.email || ""}  •  ${currentUser.name || "Student"}  •  ${currentUser.email || ""}`;
-        wmLines.forEach(el => { el.textContent = wmText; });
-      }
       document.getElementById("cbtModal").classList.remove("hidden");
       renderCbtQuestion();
       clearInterval(cbtInterval);
