@@ -743,59 +743,9 @@
           <button type="button" onclick="markReviewAndNext()" class="px-3 py-2 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold">🟣 Review & Next</button>
           <button type="button" onclick="navCbtQuestion(1)" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Save & Next →</button>
         </div>
-        <button type="button" onclick="openCbtSubmitConfirm()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">Submit Test ✓</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CBT SUBMIT CONFIRMATION MODAL -->
-  <div id="cbtConfirmModal" class="fixed inset-0 z-[60] hidden bg-slate-950/75 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 text-xs">
-      <h3 class="font-black text-base text-slate-900">📊 Final Exam Submission Summary</h3>
-      <div id="cbtConfirmStats" class="grid grid-cols-3 gap-2 text-center"></div>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="document.getElementById('cbtConfirmModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Resume Test</button>
-        <button type="button" onclick="confirmAndSubmitCbt()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Confirm Submit ✓</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCORECARD MODAL -->
-  <div id="scorecardModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-3">
-    <div id="scorecardPrintArea" class="bg-white rounded-3xl max-w-3xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <h3 id="scorecardTitle" class="font-black text-base text-slate-900">🏆 Scorecard & Rank Analysis</h3>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="downloadScorecardPdf()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs">🖨️ Download / Print PDF</button>
-          <button type="button" onclick="document.getElementById('scorecardModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">✕ Close</button>
-        </div>
-      </div>
-      <div id="scorecardSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
-      <div id="scorecardLeaderboardBox" class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-1.5 text-xs"></div>
-      <div id="scorecardTopicsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
-      <div id="scorecardReviewList" class="space-y-2.5 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- LEGAL, PRIVACY & REFUND POLICY MODAL (PLAY STORE & RAZORPAY COMPLIANCE) -->
-  <div id="legalPolicyModal" class="fixed inset-0 z-[70] hidden bg-slate-950/80 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto text-xs">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="font-black text-base text-slate-900">⚖️ AIIMSWALLAH Privacy, Terms & Refund Policy</h3>
-        <button type="button" onclick="document.getElementById('legalPolicyModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 font-bold">✕ Close</button>
-      </div>
-      <div class="space-y-3 text-slate-700 leading-relaxed">
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <h4 class="font-black text-slate-900">1. Privacy Policy & Data Security</h4>
-          <p>AIIMSWALLAH collects only essential student account details (Name, Email ID, Target Exam, and Test Performance) to provide personalized CBT mock tests, All-India Rank analytics, and batch enrollments. All data is encrypted over HTTPS and never sold or shared with third-party advertisers.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <h4 class="font-black text-slate-900">2. Terms of Use & Anti-Piracy</h4>
-          <p>All CBT Mock Tests, IBQs, PDF notes, and explanations on AIIMSWALLAH are strictly for individual student exam preparation. Unauthorized screen recording, redistribution, or commercial resale is prohibited.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
-          <h4 class="font-black text-amber-950">3. Cancellation & Refund Policy</h4>
-          <p>Because digital CBT test series and folder batches grant immediate access upon purchase, fees once paid are generally non-refundable. However, in case of duplicate payment or technical activation failure, students may contact Support within 48 hours for full verification and resolution.</p>
+        <div class="flex gap-1.5">
+          <button id="cbtNextSectionBtn" type="button" onclick="advanceCbtSection()" class="hidden px-3.5 py-2 rounded-xl bg-indigo-700 text-white font-extrabold text-xs">Lock & Next Section 🔒</button>
+          <button type="button" onclick="openCbtSubmitConfirm()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">Submit Test ✓</button>
         </div>
       </div>
     </div>
@@ -2292,6 +2242,8 @@
       cbtSecondsLeft = Math.max(1, Number(test.duration || 30)) * 60;
       cbtSectionSecondsLeft = Math.max(30, Math.floor(cbtSecondsLeft / cbtTotalSections));
       document.getElementById("cbtSectionBadge").classList.toggle("hidden", !cbtSectionLockedMode);
+      const nextSecBtn = document.getElementById("cbtNextSectionBtn");
+      if (nextSecBtn) nextSecBtn.classList.toggle("hidden", !cbtSectionLockedMode || cbtTotalSections <= 1);
       document.getElementById("cbtExamTitle").textContent = activeCbtTest.title;
       document.getElementById("cbtModal").classList.remove("hidden");
       renderCbtQuestion();
@@ -2299,20 +2251,86 @@
       cbtInterval = setInterval(() => {
         if (!isCbtRunning) { clearInterval(cbtInterval); return; }
         cbtSecondsLeft--;
-        const m = Math.floor(Math.max(0, cbtSecondsLeft) / 60);
-        const s = Math.max(0, cbtSecondsLeft) % 60;
+        if (cbtSectionLockedMode) {
+          cbtSectionSecondsLeft--;
+          if (cbtSectionSecondsLeft <= 0) {
+            if (cbtCurrentSection < cbtTotalSections - 1) {
+              advanceCbtSection(true);
+            } else {
+              clearInterval(cbtInterval);
+              submitCbtExam();
+              return;
+            }
+          }
+        }
+        const displaySecs = cbtSectionLockedMode ? cbtSectionSecondsLeft : cbtSecondsLeft;
+        const m = Math.floor(Math.max(0, displaySecs) / 60);
+        const s = Math.max(0, displaySecs) % 60;
         document.getElementById("cbtTimerDisplay").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
         if (cbtSecondsLeft <= 0) { clearInterval(cbtInterval); submitCbtExam(); }
       }, 1000);
+    }
+
+    function getCurrentSectionBounds() {
+      const qs = activeCbtTest?.questions || [];
+      if (!cbtSectionLockedMode) return { start: 0, end: qs.length - 1 };
+      const start = cbtCurrentSection * cbtSectionSize;
+      const end = Math.min(qs.length - 1, start + cbtSectionSize - 1);
+      return { start, end };
+    }
+
+    function advanceCbtSection(autoTriggered = false) {
+      if (!isCbtRunning || !cbtSectionLockedMode) return;
+      if (cbtCurrentSection >= cbtTotalSections - 1) {
+        submitCbtExam();
+        return;
+      }
+      cbtCurrentSection++;
+      const { start } = getCurrentSectionBounds();
+      cbtQIndex = start;
+      const remainingSections = Math.max(1, cbtTotalSections - cbtCurrentSection);
+      cbtSectionSecondsLeft = Math.max(20, Math.floor(cbtSecondsLeft / remainingSections));
+      const nextSecBtn = document.getElementById("cbtNextSectionBtn");
+      if (nextSecBtn) nextSecBtn.classList.toggle("hidden", cbtCurrentSection >= cbtTotalSections - 1);
+      showToast(autoTriggered ? `⏱️ Time up! Moved to Section ${cbtCurrentSection + 1}/${cbtTotalSections}` : `🔒 Section ${cbtCurrentSection} Locked! Now in Section ${cbtCurrentSection + 1}/${cbtTotalSections}`);
+      renderCbtQuestion();
+    }
+
+    function jumpToCbtQuestion(idx) {
+      if (!isCbtRunning) return;
+      const { start, end } = getCurrentSectionBounds();
+      if (cbtSectionLockedMode && (idx < start || idx > end)) {
+        showToast(`🔒 Section ${cbtCurrentSection + 1} is locked! Complete or lock current section first.`);
+        return;
+      }
+      cbtQIndex = idx;
+      renderCbtQuestion();
     }
 
     function renderCbtQuestion() {
       if (!isCbtRunning) return;
       const qs = activeCbtTest?.questions || [];
       const q = qs[cbtQIndex];
+      const { start, end } = getCurrentSectionBounds();
+      const secBadge = document.getElementById("cbtSectionBadge");
+      if (secBadge && cbtSectionLockedMode) {
+        secBadge.textContent = `🔒 Section ${cbtCurrentSection + 1}/${cbtTotalSections} (Q${start + 1}–Q${end + 1})`;
+      }
       const paletteEl = document.getElementById("cbtPaletteRow");
       if (paletteEl) {
-        paletteEl.innerHTML = qs.map((_, idx) => `<button type="button" onclick="cbtQIndex=${idx};renderCbtQuestion()" class="w-8 h-8 rounded-xl text-xs font-extrabold shrink-0 ${idx === cbtQIndex ? "bg-indigo-600 text-white" : cbtMarkedReview[idx] ? "bg-purple-600 text-white" : cbtAnswers[idx] !== undefined ? "bg-emerald-500 text-white" : "bg-slate-100"}">${idx + 1}</button>`).join("");
+        paletteEl.innerHTML = qs.map((_, idx) => {
+          const isOutsideSection = cbtSectionLockedMode && (idx < start || idx > end);
+          const baseCls = idx === cbtQIndex
+            ? "bg-indigo-600 text-white"
+            : isOutsideSection
+              ? "bg-slate-200 text-slate-400 opacity-60"
+              : cbtMarkedReview[idx]
+                ? "bg-purple-600 text-white"
+                : cbtAnswers[idx] !== undefined
+                  ? "bg-emerald-500 text-white"
+                  : "bg-slate-100";
+          return `<button type="button" onclick="jumpToCbtQuestion(${idx})" class="w-8 h-8 rounded-xl text-xs font-extrabold shrink-0 ${baseCls}">${idx + 1}</button>`;
+        }).join("");
       }
       const cardEl = document.getElementById("cbtQuestionCard");
       if (cardEl && q) {
@@ -2322,6 +2340,29 @@
           <p class="font-extrabold text-sm sm:text-base text-slate-900">${q.question}</p>
           <div class="space-y-2">${(q.options || []).map((opt, idx) => `<button type="button" onclick="cbtAnswers[cbtQIndex]=${idx};renderCbtQuestion()" class="w-full text-left p-3.5 rounded-2xl border text-xs font-bold ${cbtAnswers[cbtQIndex] === idx ? "border-indigo-600 bg-indigo-50 text-indigo-950" : "border-slate-200 hover:border-slate-400"}">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}</div>
         `;
+      }
+    }
+
+    function clearCbtResponse() {
+      delete cbtAnswers[cbtQIndex];
+      delete cbtMarkedReview[cbtQIndex];
+      renderCbtQuestion();
+    }
+
+    function markReviewAndNext() {
+      cbtMarkedReview[cbtQIndex] = true;
+      navCbtQuestion(1);
+    }
+
+    function navCbtQuestion(step) {
+      if (!isCbtRunning) return;
+      const { start, end } = getCurrentSectionBounds();
+      const next = cbtQIndex + step;
+      if (next >= start && next <= end) {
+        cbtQIndex = next;
+        renderCbtQuestion();
+      } else if (cbtSectionLockedMode && step > 0 && cbtCurrentSection < cbtTotalSections - 1) {
+        showToast("End of Section! Tap 'Lock & Next Section 🔒' to continue.");
       }
     }
 
