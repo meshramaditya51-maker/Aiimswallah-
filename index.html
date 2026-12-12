@@ -157,7 +157,7 @@
               <h1 class="font-black text-sm sm:text-base tracking-tight leading-none">
                 <span class="text-amber-400">AIIMS</span><span class="text-cyan-300">WALLAH</span>
               </h1>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">☁️ Synced</span>
+              <span id="cloudSyncBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">☁️ Synced</span>
             </div>
             <p id="headerUserSubtitle" class="text-[11px] text-slate-300 truncate mt-0.5">Student Dashboard</p>
           </div>
@@ -1413,6 +1413,8 @@
       document.getElementById("authGateway").classList.add("hidden");
       document.getElementById("mainAppShell").classList.remove("hidden");
       const isAdmin = currentUser?.role === "admin";
+      const syncBadge = document.getElementById("cloudSyncBadge");
+      if (syncBadge) syncBadge.classList.toggle("hidden", !isAdmin);
       document.getElementById("switchPortalBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminPortalView").classList.toggle("hidden", !isAdmin);
       document.getElementById("studentPortalView").classList.toggle("hidden", isAdmin);
@@ -2445,7 +2447,7 @@
         <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
           <div class="flex items-start justify-between gap-2">
             <p class="font-extrabold text-slate-900">Q${idx + 1}. ${item.question}</p>
-            <button type="button" onclick="explainScorecardQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold shrink-0">✨ AI Explain</button>
+            <button id="scAiBtn_${idx}" type="button" onclick="explainScorecardQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0">✨ AI Explain</button>
           </div>
           <p class="text-emerald-700 font-bold">✓ Correct Answer: ${(item.options || [])[item.correct] || ""}</p>
           ${item.chosen !== undefined && item.chosen !== item.correct ? `<p class="text-rose-600 font-semibold">✗ Your Answer: ${(item.options || [])[item.chosen] || ""}</p>` : ""}
@@ -2457,13 +2459,48 @@
       document.getElementById("scorecardModal").classList.remove("hidden");
     }
 
-    function explainScorecardQuestion(idx) {
+    async function explainScorecardQuestion(idx) {
       if (!currentScorecardRec || !currentScorecardRec.reviewItems[idx]) return;
       const item = currentScorecardRec.reviewItems[idx];
       const box = document.getElementById(`scAiExp_${idx}`);
+      const btn = document.getElementById(`scAiBtn_${idx}`);
       if (!box) return;
+
+      const opts = item.options || [];
+      const correctOpt = opts[item.correct] || "";
+      const correctLetter = ["A", "B", "C", "D"][item.correct] || "A";
+      const wrongSummary = opts
+        .map((opt, i) => (i !== item.correct ? `• Option ${["A", "B", "C", "D"][i]} (${opt}): Incorrect for this clinical presentation.` : null))
+        .filter(Boolean)
+        .join("\n");
+
       box.classList.remove("hidden");
-      box.textContent = `✨ AI Clinical Breakdown:\n• Right Choice: ${(item.options || [])[item.correct] || ""}\n• Core Rationale: ${item.rationale || "Focus on airway, hemodynamic stability, and immediate nursing safety."}\n• NORCET Exam Tip: Eliminate delayed or passive actions when acute physiological instability is present.`;
+      const apiKey = (appState.geminiKey || "").trim();
+
+      if (apiKey) {
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Thinking..."; }
+        box.textContent = "⏳ Generating personalized AIIMS NORCET clinical explanation...";
+        const prompt = `You are a senior AIIMS NORCET Nursing Faculty. Explain this MCQ concisely in bullet points:\nQuestion: ${item.question}\nOptions: A) ${opts[0] || ""} | B) ${opts[1] || ""} | C) ${opts[2] || ""} | D) ${opts[3] || ""}\nCorrect Answer: ${correctLetter}) ${correctOpt}\nInclude:\n1. Why ${correctLetter} is correct (clinical mechanism/guideline)\n2. Briefly why the other options are incorrect\n3. One high-yield NORCET Exam Pearl.`;
+        for (const modelName of ["gemini-3.8-flash", "gemini-3-flash-preview"]) {
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (res.ok && ans) {
+              if (btn) { btn.disabled = false; btn.textContent = "✨ AI Explained"; }
+              box.textContent = ans;
+              return;
+            }
+          } catch (e) {}
+        }
+        if (btn) { btn.disabled = false; btn.textContent = "✨ AI Explain"; }
+      }
+
+      box.textContent = `✨ AI Clinical Breakdown:\n• Correct Answer (${correctLetter}): ${correctOpt}\n• Clinical Concept: ${item.rationale || "Directly addresses the primary physiological priority and evidence-based nursing protocol."}\n• Why Other Options Are Ruled Out:\n${wrongSummary}\n• NORCET Exam Pearl: Always match the intervention directly to the patient's immediate life-threatening physiology or standard AHA/WHO guideline.`;
     }
 
     function startMistakeNotebookCbt() {
