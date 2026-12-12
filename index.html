@@ -200,8 +200,8 @@
       <section id="stab-home" class="space-y-5">
         <div class="bg-slate-900 text-white rounded-3xl p-4 sm:p-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">⏳ Live Exam Countdown</span>
-            <h3 id="examCountdownTitle" class="font-black text-sm sm:text-base mt-0.5">AIIMS NORCET-11 Target Exam</h3>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">🎓 Student Dashboard</span>
+            <h3 id="examCountdownTitle" class="font-black text-sm sm:text-base mt-0.5">Welcome, Student</h3>
           </div>
           <div id="examCountdownBoxes" class="flex items-center gap-2 text-center"></div>
         </div>
@@ -2645,7 +2645,11 @@
       if (emBtn) emBtn.href = `mailto:${supEmail}`;
 
       const cdTitle = document.getElementById("examCountdownTitle");
-      if (cdTitle) cdTitle.textContent = appState.targetExamName || "AIIMS NORCET-11 Prelims";
+      if (cdTitle) {
+        cdTitle.textContent = (currentUser && currentUser.role === "student" && currentUser.name)
+          ? `Welcome, ${currentUser.name} 👋`
+          : (appState.targetExamName || "Student Portal");
+      }
       const targetMs = new Date((appState.targetExamDate || "2027-04-11") + "T09:00:00").getTime();
       const diffMs = Math.max(0, targetMs - Date.now());
       const days = Math.floor(diffMs / DAY_MS);
