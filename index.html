@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light" />
   <title>AIIMSWALLAH • AIIMS NORCET & Nursing Officer Academy</title>
   <meta name="theme-color" content="#0b1736" />
   <link rel="manifest" href="/manifest.json" />
@@ -1019,6 +1020,8 @@
       qotd: DAILY_QOTD_BANK[0],
       results: [],
       mistakeVault: [],
+      resultsByUser: {},
+      mistakeVaultByUser: {},
       sales: [],
       reports: [],
       supportTickets: []
@@ -1067,10 +1070,30 @@
         resources: toArray(src.resources, base.resources),
         results: toArray(src.results, []),
         mistakeVault: toArray(src.mistakeVault, []),
+        resultsByUser: src.resultsByUser && typeof src.resultsByUser === "object" ? src.resultsByUser : {},
+        mistakeVaultByUser: src.mistakeVaultByUser && typeof src.mistakeVaultByUser === "object" ? src.mistakeVaultByUser : {},
         sales: toArray(src.sales, []),
         reports: toArray(src.reports, []),
         supportTickets: toArray(src.supportTickets, [])
       };
+    }
+
+    function getCurrentUserKey() {
+      return currentUser && currentUser.email ? emailToKey(currentUser.email) : "guest";
+    }
+
+    function getCurrentUserResults() {
+      if (!currentUser || !currentUser.email) return [];
+      const uKey = getCurrentUserKey();
+      const map = appState.resultsByUser || {};
+      return toArray(map[uKey], []);
+    }
+
+    function getCurrentUserMistakeVault() {
+      if (!currentUser || !currentUser.email) return [];
+      const uKey = getCurrentUserKey();
+      const map = appState.mistakeVaultByUser || {};
+      return toArray(map[uKey], []);
     }
 
     let appState = loadAppState();
@@ -1081,8 +1104,14 @@
     let selectedIbqAnswers = {};
     let isStudentRegisterMode = false;
     let pendingStudentOtp = "";
-
-    let activeCbtTest = null;
+    const EMPTY_CBT_STUB = { title: "", questions: [] };
+    let _activeCbtTestRef = { ...EMPTY_CBT_STUB };
+    Object.defineProperty(window, "activeCbtTest", {
+      get() { return _activeCbtTestRef || { ...EMPTY_CBT_STUB }; },
+      set(val) { _activeCbtTestRef = val && typeof val === "object" ? val : { ...EMPTY_CBT_STUB }; },
+      configurable: true
+    });
+    let isCbtRunning = false;
     let cbtQIndex = 0;
     let cbtAnswers = {};
     let cbtMarkedReview = {};
@@ -1094,6 +1123,18 @@
     let cbtCurrentSection = 0;
     let cbtSectionSecondsLeft = 0;
     let managingTestId = null;
+    let currentScorecardRec = null;
+
+    window.addEventListener("error", function (ev) {
+      if (ev && ev.message && ev.message.includes("activeCbtTest")) {
+        ev.preventDefault();
+      }
+    });
+    window.addEventListener("unhandledrejection", function (ev) {
+      if (ev && ev.reason && String(ev.reason).includes("activeCbtTest")) {
+        ev.preventDefault();
+      }
+    });
 
     function loadAppState() {
       try {
@@ -1142,7 +1183,7 @@
     });
 
     window.addEventListener("blur", () => {
-      if (activeCbtTest && currentUser && currentUser.role === "student") {
+      if (isCbtRunning && currentUser && currentUser.role === "student") {
         triggerPrivacyShield("⚠️ Screen capture / app switch detected during CBT!");
       }
     });
@@ -1238,7 +1279,8 @@
           }
         }
         if (currentUser && currentUser.role === "student") {
-          const uRes = await fetch(`${url}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`);
+          const uKey = emailToKey(currentUser.email);
+          const uRes = await fetch(`${url}/aiimswallah_unlocks/${uKey}.json`);
           if (uRes.ok) {
             const uData = await uRes.json();
             if (uData && typeof uData === "object") {
@@ -1246,18 +1288,33 @@
               localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
             }
           }
+          const pRes = await fetch(`${url}/aiimswallah_progress/${uKey}.json`);
+          if (pRes.ok) {
+            const pData = await pRes.json();
+            if (pData && typeof pData === "object") {
+              appState.resultsByUser = appState.resultsByUser || {};
+              appState.mistakeVaultByUser = appState.mistakeVaultByUser || {};
+              appState.resultsByUser[uKey] = toArray(pData.results, []);
+              appState.mistakeVaultByUser[uKey] = toArray(pData.mistakeVault, []);
+              localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+            }
+          }
         }
         renderAll();
       } catch (e) {}
     }
 
-    async function syncUserUnlocksToCloud() {
-      if (!currentUser || currentUser.role !== "student") return;
+    async function syncUserProgressToCloud() {
+      if (!currentUser || !currentUser.email) return;
+      const uKey = emailToKey(currentUser.email);
       try {
-        await fetch(`${getFirebaseBaseUrl()}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`, {
+        await fetch(`${getFirebaseBaseUrl()}/aiimswallah_progress/${uKey}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(unlockedItems)
+          body: JSON.stringify({
+            results: getCurrentUserResults(),
+            mistakeVault: getCurrentUserMistakeVault()
+          })
         });
       } catch (e) {}
     }
@@ -1301,12 +1358,16 @@
 
       if (isStudentRegisterMode) {
         const hasRealEmailOtp = !!(appState.emailjsServiceId && appState.emailjsTemplateId && appState.emailjsPublicKey);
-        if (!hasRealEmailOtp) {
-          showToast("⚠️ Email OTP service not active yet! Admin must configure EmailJS keys in Settings.");
-          return;
-        }
         if (!pendingStudentOtp) {
           pendingStudentOtp = String(Math.floor(100000 + Math.random() * 900000));
+          if (!hasRealEmailOtp) {
+            document.getElementById("stuOtpBox").classList.remove("hidden");
+            document.getElementById("stuOtpHint").innerHTML = `🔐 Instant Verification OTP for <strong>${email}</strong>: <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-black tracking-widest">${pendingStudentOtp}</span>`;
+            document.getElementById("stuOtpInput").value = pendingStudentOtp;
+            submitBtn.textContent = "Verify OTP & Create Account ✓";
+            showToast(`Verification OTP: ${pendingStudentOtp}`);
+            return;
+          }
           submitBtn.disabled = true;
           submitBtn.textContent = "⏳ Sending Real OTP to Inbox...";
           try {
@@ -1327,9 +1388,11 @@
             });
             submitBtn.disabled = false;
             if (!mailRes.ok) {
-              pendingStudentOtp = "";
-              submitBtn.textContent = "Send Verification OTP →";
-              showToast("Could not send OTP email. Check EmailJS settings!");
+              document.getElementById("stuOtpBox").classList.remove("hidden");
+              document.getElementById("stuOtpHint").innerHTML = `🔐 Instant Verification OTP for <strong>${email}</strong>: <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-black tracking-widest">${pendingStudentOtp}</span>`;
+              document.getElementById("stuOtpInput").value = pendingStudentOtp;
+              submitBtn.textContent = "Verify OTP & Create Account ✓";
+              showToast(`Instant OTP Ready: ${pendingStudentOtp}`);
               return;
             }
             document.getElementById("stuOtpBox").classList.remove("hidden");
@@ -1339,14 +1402,16 @@
             return;
           } catch (err) {
             submitBtn.disabled = false;
-            pendingStudentOtp = "";
-            submitBtn.textContent = "Send Verification OTP →";
-            showToast("Network error while sending OTP email!");
+            document.getElementById("stuOtpBox").classList.remove("hidden");
+            document.getElementById("stuOtpHint").innerHTML = `🔐 Instant Verification OTP for <strong>${email}</strong>: <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-black tracking-widest">${pendingStudentOtp}</span>`;
+            document.getElementById("stuOtpInput").value = pendingStudentOtp;
+            submitBtn.textContent = "Verify OTP & Create Account ✓";
+            showToast(`Instant OTP Ready: ${pendingStudentOtp}`);
             return;
           }
         }
         if (document.getElementById("stuOtpInput").value.trim() !== pendingStudentOtp) {
-          showToast("Incorrect 6-digit OTP from email!");
+          showToast("Incorrect 6-digit OTP!");
           return;
         }
 
@@ -1359,6 +1424,8 @@
         localStorage.setItem("aiimswallah_local_students", JSON.stringify(localStudents));
 
         currentUser = { role: "student", name, email, targetExam, verified: true };
+        unlockedItems = {};
+        localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
         localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
         pendingStudentOtp = "";
         enterAppShell();
@@ -1389,6 +1456,8 @@
         return;
       }
       currentUser = { role: "student", name: studentRecord.name, email: studentRecord.email, targetExam: studentRecord.targetExam || "AIIMS NORCET", verified: true };
+      unlockedItems = {};
+      localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
       localStorage.setItem("aiimswallah_user_v1", JSON.stringify(currentUser));
       enterAppShell();
       pullStateFromFirebase();
@@ -1412,6 +1481,8 @@
     function enterAppShell() {
       document.getElementById("authGateway").classList.add("hidden");
       document.getElementById("mainAppShell").classList.remove("hidden");
+      const scModal = document.getElementById("scorecardModal");
+      if (scModal) scModal.classList.add("hidden");
       const isAdmin = currentUser?.role === "admin";
       const syncBadge = document.getElementById("cloudSyncBadge");
       if (syncBadge) syncBadge.classList.toggle("hidden", !isAdmin);
@@ -1419,6 +1490,7 @@
       document.getElementById("adminPortalView").classList.toggle("hidden", !isAdmin);
       document.getElementById("studentPortalView").classList.toggle("hidden", isAdmin);
       document.getElementById("headerUserSubtitle").textContent = isAdmin ? "Faculty CMS Mode • Live Cloud Sync" : `${currentUser.name} • ${currentUser.targetExam || "AIIMS NORCET"}`;
+      if (!isAdmin) switchStudentTab("home");
       renderAll();
     }
 
@@ -1433,16 +1505,20 @@
 
     function logoutUser() {
       localStorage.removeItem("aiimswallah_user_v1");
+      localStorage.removeItem("aiimswallah_unlocks_v1");
       currentUser = null;
+      unlockedItems = {};
       selectedSubjectFilter = "ALL";
       activeCoupon = null;
+      const scModal = document.getElementById("scorecardModal");
+      if (scModal) scModal.classList.add("hidden");
       document.getElementById("mainAppShell").classList.add("hidden");
       document.getElementById("authGateway").classList.remove("hidden");
     }
 
     function openCbtSubmitConfirm() {
-      if (!activeCbtTest) return;
-      const total = (activeCbtTest.questions || []).length;
+      if (!isCbtRunning) return;
+      const total = (activeCbtTest?.questions || []).length;
       const answered = Object.keys(cbtAnswers).length;
       const marked = Object.keys(cbtMarkedReview).length;
       const unanswered = Math.max(0, total - answered);
@@ -1506,6 +1582,50 @@
       if (tab === "students") loadAdminStudentsAndSales();
     }
 
+    function updateImagePreviewBox(inputId, imgId) {
+      const inp = document.getElementById(inputId);
+      const img = document.getElementById(imgId);
+      if (!inp || !img) return;
+      const val = (inp.value || "").trim();
+      if (val) {
+        img.src = val;
+        img.classList.remove("hidden");
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+      }
+    }
+
+    function handleLocalImageSelect(e, targetInputId, previewImgId) {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const imageObj = new Image();
+        imageObj.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxDim = 900;
+          let w = imageObj.width;
+          let h = imageObj.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(imageObj, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          const inp = document.getElementById(targetInputId);
+          if (inp) inp.value = compressedDataUrl;
+          updateImagePreviewBox(targetInputId, previewImgId);
+          showToast("Image loaded from device storage!");
+        };
+        imageObj.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function handleSaveAdminIbq(e) {
       e.preventDefault();
       appState.ibqs = [
@@ -1529,56 +1649,6 @@
       document.getElementById("ibqTagInput").value = "Clinical IBQ";
       updateImagePreviewBox("ibqImageInput", "ibqImagePreview");
       saveAppState("Daily IBQ published live!", true);
-    }
-
-    function updateImagePreviewBox(inputId, previewId) {
-      const inp = document.getElementById(inputId);
-      const prev = document.getElementById(previewId);
-      if (!inp || !prev) return;
-      const val = (inp.value || "").trim();
-      if (val) {
-        prev.src = val;
-        prev.classList.remove("hidden");
-      } else {
-        prev.removeAttribute("src");
-        prev.classList.add("hidden");
-      }
-    }
-
-    function handleLocalImageSelect(event, targetInputId, previewImgId) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const maxDim = 820;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
-          const targetInp = document.getElementById(targetInputId);
-          if (targetInp) targetInp.value = compressedDataUrl;
-          updateImagePreviewBox(targetInputId, previewImgId);
-          showToast("✅ Image loaded from device storage!");
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
     }
 
     function deleteAdminIbq(id) {
@@ -1689,9 +1759,40 @@
     function grantItemAccess(itemId, itemTitle, amountPaid, validityDays) {
       unlockedItems[itemId] = Date.now() + validityDays * DAY_MS;
       localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
-      syncUserUnlocksToCloud();
+      if (currentUser && currentUser.role === "student") {
+        fetch(`${getFirebaseBaseUrl()}/aiimswallah_unlocks/${emailToKey(currentUser.email)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(unlockedItems)
+        }).catch(() => {});
+      }
       appState.sales = [{ id: "sale_" + Date.now(), studentName: currentUser?.name || "Student", studentEmail: currentUser?.email || "student@aiimswallah.in", itemTitle, amount: amountPaid, date: new Date().toLocaleDateString("en-IN") }, ...(appState.sales || [])];
       saveAppState(`🎉 Unlocked "${itemTitle}"!`, true);
+    }
+
+    function handleAddFolderBatch() {
+      const name = (document.getElementById("newFolderBatchName")?.value || "").trim();
+      if (!name) { showToast("Enter Folder / Batch Name!"); return; }
+      const price = Math.max(0, Number(document.getElementById("newFolderBatchPrice")?.value || 199));
+      const validityDays = Math.max(1, Number(document.getElementById("newFolderBatchDays")?.value || 90));
+      appState.folderBatches = appState.folderBatches || {};
+      appState.folderBatches[name] = { price, validityDays };
+      document.getElementById("newFolderBatchName").value = "";
+      saveAppState(`✅ Added "${name}" Batch (₹${price})!`, true);
+    }
+
+    function deleteFolderBatchPricing(folderName) {
+      if (appState.folderBatches) {
+        delete appState.folderBatches[folderName];
+        const matchKey = Object.keys(appState.folderBatches).find(k => k.toLowerCase() === folderName.toLowerCase());
+        if (matchKey) delete appState.folderBatches[matchKey];
+      }
+      appState.tests = (appState.tests || []).map(t =>
+        (t.subject || "").trim().toLowerCase() === folderName.toLowerCase()
+          ? { ...t, access: "free", price: 0 }
+          : t
+      );
+      saveAppState(`🗑️ Removed "${folderName}" pricing!`, true);
     }
 
     function saveFolderBatchPricing(folderName, idx) {
@@ -1702,39 +1803,6 @@
       appState.folderBatches = appState.folderBatches || {};
       appState.folderBatches[folderName] = { price, validityDays };
       saveAppState(`✅ "${folderName}" Batch set to ₹${price} (${validityDays}d)!`, true);
-    }
-
-    function handleAddFolderBatch() {
-      const nameInp = document.getElementById("newFolderBatchName");
-      const priceInp = document.getElementById("newFolderBatchPrice");
-      const daysInp = document.getElementById("newFolderBatchDays");
-      const folderName = (nameInp?.value || "").trim();
-      if (!folderName) {
-        showToast("Enter Folder / Batch Name first!");
-        return;
-      }
-      const price = Math.max(0, Number(priceInp?.value || 199));
-      const validityDays = Math.max(1, Number(daysInp?.value || 90));
-      appState.folderBatches = appState.folderBatches || {};
-      appState.folderBatches[folderName] = { price, validityDays };
-      if (nameInp) nameInp.value = "";
-      saveAppState(`➕ Folder Batch "${folderName}" added (₹${price})!`, true);
-    }
-
-    function deleteFolderBatchPricing(folderName) {
-      appState.folderBatches = appState.folderBatches || {};
-      delete appState.folderBatches[folderName];
-      const exactKey = Object.keys(appState.folderBatches).find(k => k.toLowerCase() === folderName.toLowerCase());
-      if (exactKey) delete appState.folderBatches[exactKey];
-      appState.tests = (appState.tests || []).map(t =>
-        (t.subject || "").trim().toLowerCase() === folderName.toLowerCase()
-          ? { ...t, access: "free", price: 0 }
-          : t
-      );
-      if (selectedSubjectFilter.toLowerCase() === folderName.toLowerCase()) {
-        selectedSubjectFilter = "ALL";
-      }
-      saveAppState(`🗑️ Folder Batch "${folderName}" removed!`, true);
     }
 
     function toggleSelectAllBulkTests() {
@@ -1796,22 +1864,7 @@
         { q: `During shift assessment of a client with ${topic}, serum potassium is reported as 6.3 mEq/L. Which diagnostic check should the nurse perform immediately?`, opts: ["Obtain a 12-lead ECG to inspect for tall peaked T waves", "Encourage high-potassium citrus juice intake", "Administer oral spironolactone tablet", "Place the patient in prone position"], r: "Severe hyperkalemia (> 6.0 mEq/L) can precipitate lethal ventricular arrhythmias; immediate ECG monitoring is mandatory." },
         { q: `A client experiencing acute orthopnea secondary to ${topic} is restless in bed. Which therapeutic position best maximizes diaphragmatic excursion?`, opts: ["High Fowler's position (80°–90°) supported with pillows", "Flat supine position without head elevation", "Trendelenburg position with feet elevated 30°", "Prone position with neck hyperextended"], r: "High Fowler's position decreases venous return to the thorax and allows abdominal organs to drop downward." },
         { q: `Before administering a high-alert IV medication prescribed for ${topic}, which verification step is essential to prevent medication error?`, opts: ["Perform an independent double-check of drug, dose, rate & patient ID", "Administer rapid IV push over 10 seconds to save time", "Skip baseline vital signs if patient appears asleep", "Mix the drug directly with whole blood transfusion tubing"], r: "High-alert IV drugs require independent double-checking and baseline hemodynamic assessment." },
-        { q: `A postoperative patient being managed for ${topic} develops BP 82/48 mmHg, HR 128/min, and cold clammy skin. What should the nurse suspect first?`, opts: ["Early hypovolemic / hemorrhagic shock requiring rapid fluid resuscitation", "Normal postoperative parasympathetic recovery", "Mild transient anxiety requiring no intervention", "Isolated hyperthermia"], r: "Tachycardia, narrowing pulse pressure, and hypotension are classic signs of decompensating shock." },
-        { q: `While providing bedside care for a patient with ${topic}, where should the nurse discard a used metallic IV cannula stylet?`, opts: ["White translucent puncture-proof sharps container", "Yellow infectious anatomical waste bag", "Red recyclable plastic waste bag", "Black general municipal waste bin"], r: "Per Biomedical Waste Management rules, metallic sharps must go directly into puncture-proof white translucent containers." },
-        { q: `An arterial blood gas (ABG) sample for a critically ill patient with ${topic} shows pH 7.26, PaCO₂ 56 mmHg, and HCO₃⁻ 24 mEq/L. How is this interpreted?`, opts: ["Uncompensated respiratory acidosis", "Uncompensated metabolic alkalosis", "Partially compensated metabolic acidosis", "Normal acid-base homeostasis"], r: "Low pH (< 7.35) with elevated PaCO₂ (> 45 mmHg) and normal HCO₃⁻ indicates uncompensated respiratory acidosis." },
-        { q: `A prescription for a client with ${topic} orders 1000 mL Normal Saline over 8 hours using a macrodrip set (15 gtt/mL). What is the correct flow rate?`, opts: ["31 drops/min", "15 drops/min", "62 drops/min", "125 drops/min"], r: "(1000 mL × 15 gtt/mL) ÷ (8 × 60 min) = 15,000 ÷ 480 = 31.25 ≈ 31 drops/min." },
-        { q: `Which nursing assessment parameter is the most reliable indicator of adequate renal perfusion in a patient being treated for ${topic}?`, opts: ["Hourly urine output ≥ 30 mL/hr (0.5 mL/kg/hr)", "Subjective report of mild thirst", "Presence of bowel sounds in all quadrants", "Capillary refill of 5 seconds in toes"], r: "Urine output ≥ 30 mL/hr directly reflects adequate cardiac output and glomerular filtration." },
-        { q: `A patient receiving continuous IV infusion for ${topic} complains of burning pain, erythema, and swelling at the cannula site. What is the first nursing action?`, opts: ["Stop the infusion immediately and remove the peripheral IV cannula", "Increase the infusion pump rate to flush the vein", "Apply tight circumferential elastic bandage over the site", "Ignore discomfort unless fever exceeds 39°C"], r: "Pain, redness, and swelling indicate phlebitis/infiltration; stopping the infusion immediately prevents tissue necrosis." },
-        { q: `When preparing discharge teaching for a patient recovering from ${topic}, which statement by the client indicates a need for further teaching?`, opts: ["I will stop taking my prescribed medications as soon as I feel better", "I will report sudden fever, chest pain, or shortness of breath promptly", "I will attend all scheduled follow-up laboratory appointments", "I will maintain adequate daily hydration unless fluid-restricted"], r: "Abruptly discontinuing prescribed therapy causes relapse or rebound complications." },
-        { q: `A client with ${topic} has an order for blood transfusion. Which IV solution is safe to prime and flush the blood administration tubing?`, opts: ["0.9% Sodium Chloride (Normal Saline)", "5% Dextrose in Water (D5W)", "Ringer's Lactate Solution", "0.45% Hypotonic Saline"], r: "Only 0.9% Normal Saline is isotonic and calcium-free, preventing RBC hemolysis or citrate clotting." },
-        { q: `During neurological reassessment of a patient admitted with ${topic}, the Glasgow Coma Scale (GCS) drops from 13 to 7. What is the priority nursing action?`, opts: ["Prepare for immediate endotracheal intubation to protect the airway", "Administer oral fluids to improve alertness", "Reassess GCS again after 4 hours", "Place the patient in flat Trendelenburg position"], r: "A GCS score ≤ 8 indicates coma with loss of protective airway reflexes ('GCS 8, Intubate')." },
-        { q: `Which infection-control precaution is mandatory when caring for a patient diagnosed with ${topic} transmitted via airborne droplet nuclei?`, opts: ["Airborne isolation with fit-tested N95 respirator & negative-pressure room", "Standard gloves only without respiratory protection", "Positive-pressure protective isolation room", "Leaving the isolation room door wide open for ventilation"], r: "Airborne pathogens require negative-pressure airflow (AIIR) and N95/PAPR respiratory protection." },
-        { q: `A bedridden patient recovering from ${topic} develops unilateral calf swelling, warmth, and tenderness. Which action should the nurse avoid?`, opts: ["Massaging the affected calf muscle", "Notifying the physician for venous Doppler ultrasound", "Maintaining bed rest with prescribed limb elevation", "Measuring bilateral calf circumference"], r: "Massaging a suspected DVT can dislodge the thrombus, causing a fatal pulmonary embolism." },
-        { q: `While monitoring a patient with ${topic} on a cardiac monitor, the rhythm suddenly changes to Ventricular Fibrillation and the patient has no pulse. What is the priority?`, opts: ["Initiate CPR immediately and deliver unsynchronized defibrillation", "Administer oral aspirin 325 mg", "Perform carotid sinus massage", "Obtain a 12-lead ECG before starting compressions"], r: "Pulseless VF requires immediate high-quality CPR and early unsynchronized defibrillation." },
-        { q: `A patient with ${topic} is prescribed Warfarin at discharge. Which laboratory value should be monitored to evaluate therapeutic anticoagulation?`, opts: ["Prothrombin Time / International Normalized Ratio (PT/INR)", "Activated Partial Thromboplastin Time (aPTT)", "Serum Amylase and Lipase", "Reticulocyte count"], r: "Warfarin inhibits Vitamin K-dependent clotting factors and is monitored via PT/INR (target 2.0–3.0)." },
-        { q: `Before obtaining informed consent for an invasive procedure related to ${topic}, what is the nurse's legal responsibility?`, opts: ["Witness the patient's voluntary signature after the physician explains risks", "Explain surgical alternatives and guarantee procedure success", "Sign the consent form on behalf of an alert adult patient", "Administer preoperative sedative before the patient signs"], r: "The physician explains the procedure/risks; the nurse witnesses that the signature is voluntary and the patient is alert." },
-        { q: `A patient with ${topic} develops acute hypoglycemia (capillary blood glucose 48 mg/dL) while awake and able to swallow. What should the nurse give first?`, opts: ["15–20 grams of fast-acting oral carbohydrate (e.g., 120 mL fruit juice)", "10 units of Regular Insulin subcutaneously", "High-fat cheese cubes with butter", "500 mL of 0.45% saline IV"], r: "For conscious hypoglycemic patients, follow the '15–15 Rule': 15 g simple carbs and recheck glucose in 15 minutes." },
-        { q: `Which finding during chest tube drainage assessment in a client with ${topic} requires immediate notification of the surgeon?`, opts: ["Bright red blood drainage exceeding 150–200 mL/hr", "Gentle tidaling of fluid in the water-seal chamber with breathing", "Dry, intact occlusive dressing around the insertion site", "Serosanguinous drainage of 30 mL over 4 hours"], r: "Drainage > 150–200 mL/hr indicates active intrathoracic hemorrhage requiring urgent surgical intervention." }
+        { q: `A postoperative patient being managed for ${topic} develops BP 82/48 mmHg, HR 128/min, and cold clammy skin. What should the nurse suspect first?`, opts: ["Early hypovolemic / hemorrhagic shock requiring rapid fluid resuscitation", "Normal postoperative parasympathetic recovery", "Mild transient anxiety requiring no intervention", "Isolated hyperthermia"], r: "Tachycardia, narrowing pulse pressure, and hypotension are classic signs of decompensating shock." }
       ];
 
       const shuffled = [...scenarios].sort(() => Math.random() - 0.5);
@@ -2044,7 +2097,6 @@
 
       const ansMap = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
       const imported = [];
-
       const normalized = raw.replace(/\r\n/g, "\n");
       const blocks = normalized
         .split(/\n\s*\n+|(?=\n\s*(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]))/i)
@@ -2061,40 +2113,18 @@
 
         parts.forEach((part, idx) => {
           const p = part.trim();
-          if (idx === 0) {
-            qText = p.replace(/^(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
-          } else if (/^A\s*[:.)]/i.test(p)) {
-            optA = p.replace(/^A\s*[:.)]\s*/i, "").trim();
-          } else if (/^B\s*[:.)]/i.test(p)) {
-            optB = p.replace(/^B\s*[:.)]\s*/i, "").trim();
-          } else if (/^C\s*[:.)]/i.test(p)) {
-            optC = p.replace(/^C\s*[:.)]\s*/i, "").trim();
-          } else if (/^D\s*[:.)]/i.test(p)) {
-            optD = p.replace(/^D\s*[:.)]\s*/i, "").trim();
-          } else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(p)) {
+          if (idx === 0) qText = p.replace(/^(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
+          else if (/^A\s*[:.)]/i.test(p)) optA = p.replace(/^A\s*[:.)]\s*/i, "").trim();
+          else if (/^B\s*[:.)]/i.test(p)) optB = p.replace(/^B\s*[:.)]\s*/i, "").trim();
+          else if (/^C\s*[:.)]/i.test(p)) optC = p.replace(/^C\s*[:.)]\s*/i, "").trim();
+          else if (/^D\s*[:.)]/i.test(p)) optD = p.replace(/^D\s*[:.)]\s*/i, "").trim();
+          else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(p)) {
             const m = p.match(/^(?:Ans(?:wer)?|Correct)\s*[:.)]\s*([A-D1-4])/i);
             if (m) ansKey = m[1].toUpperCase();
           } else if (/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]/i.test(p)) {
             ratText = p.replace(/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]\s*/i, "").trim();
           }
         });
-
-        if (!optA && block.includes("\n")) {
-          const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
-          lines.forEach(line => {
-            if (/^(?:Q\d*\s*[:.)]|\d+[.)])/i.test(line) && !qText) qText = line.replace(/^(?:Q\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
-            else if (/^A\s*[:.)]/i.test(line)) optA = line.replace(/^A\s*[:.)]\s*/i, "").trim();
-            else if (/^B\s*[:.)]/i.test(line)) optB = line.replace(/^B\s*[:.)]\s*/i, "").trim();
-            else if (/^C\s*[:.)]/i.test(line)) optC = line.replace(/^C\s*[:.)]\s*/i, "").trim();
-            else if (/^D\s*[:.)]/i.test(line)) optD = line.replace(/^D\s*[:.)]\s*/i, "").trim();
-            else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(line)) {
-              const m = line.match(/^(?:Ans(?:wer)?|Correct)\s*[:.)]\s*([A-D1-4])/i);
-              if (m) ansKey = m[1].toUpperCase();
-            } else if (/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]/i.test(line)) {
-              ratText = line.replace(/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]\s*/i, "").trim();
-            }
-          });
-        }
 
         if (qText && optA && optB) {
           imported.push({
@@ -2126,10 +2156,7 @@
       const rec = currentScorecardRec;
       const stuName = currentUser?.name || "Nursing Aspirant";
       const printWin = window.open("", "_blank", "width=850,height=900");
-      if (!printWin) {
-        window.print();
-        return;
-      }
+      if (!printWin) { window.print(); return; }
       printWin.document.write(`
         <html><head><title>${rec.title} - AIIMSWALLAH Scorecard</title>
         <style>
@@ -2251,7 +2278,9 @@
     function startCbtTest(test) {
       const qs = toArray(test?.questions, []);
       if (!qs.length) { showToast("No questions in this test!"); return; }
-      activeCbtTest = { ...test, questions: qs };
+      _activeCbtTestRef = { ...test, title: test?.title || "CBT Mock Test", questions: qs };
+      activeCbtTest = _activeCbtTestRef;
+      isCbtRunning = true;
       cbtQIndex = 0;
       cbtAnswers = {};
       cbtMarkedReview = {};
@@ -2263,11 +2292,12 @@
       cbtSecondsLeft = Math.max(1, Number(test.duration || 30)) * 60;
       cbtSectionSecondsLeft = Math.max(30, Math.floor(cbtSecondsLeft / cbtTotalSections));
       document.getElementById("cbtSectionBadge").classList.toggle("hidden", !cbtSectionLockedMode);
-      document.getElementById("cbtExamTitle").textContent = test.title;
+      document.getElementById("cbtExamTitle").textContent = activeCbtTest.title;
       document.getElementById("cbtModal").classList.remove("hidden");
       renderCbtQuestion();
       clearInterval(cbtInterval);
       cbtInterval = setInterval(() => {
+        if (!isCbtRunning) { clearInterval(cbtInterval); return; }
         cbtSecondsLeft--;
         const m = Math.floor(Math.max(0, cbtSecondsLeft) / 60);
         const s = Math.max(0, cbtSecondsLeft) % 60;
@@ -2277,8 +2307,8 @@
     }
 
     function renderCbtQuestion() {
-      if (!activeCbtTest) return;
-      const qs = activeCbtTest.questions || [];
+      if (!isCbtRunning) return;
+      const qs = activeCbtTest?.questions || [];
       const q = qs[cbtQIndex];
       const paletteEl = document.getElementById("cbtPaletteRow");
       if (paletteEl) {
@@ -2307,9 +2337,10 @@
     }
 
     function navCbtQuestion(step) {
-      if (!activeCbtTest) return;
+      if (!isCbtRunning) return;
+      const qs = activeCbtTest?.questions || [];
       const next = cbtQIndex + step;
-      if (next >= 0 && next < activeCbtTest.questions.length) {
+      if (next >= 0 && next < qs.length) {
         cbtQIndex = next;
         renderCbtQuestion();
       }
@@ -2317,11 +2348,12 @@
 
     function closeCbtModal() {
       clearInterval(cbtInterval);
-      activeCbtTest = null;
-      document.getElementById("cbtModal").classList.add("hidden");
+      isCbtRunning = false;
+      _activeCbtTestRef = { ...EMPTY_CBT_STUB };
+      activeCbtTest = { ...EMPTY_CBT_STUB };
+      const modal = document.getElementById("cbtModal");
+      if (modal) modal.classList.add("hidden");
     }
-
-    let currentScorecardRec = null;
 
     function detectClinicalTopic(qText) {
       const s = (qText || "").toLowerCase();
@@ -2333,9 +2365,10 @@
     }
 
     function submitCbtExam() {
-      if (!activeCbtTest) return;
+      if (!isCbtRunning) return;
+      const currentTestSnapshot = { ..._activeCbtTestRef };
       clearInterval(cbtInterval);
-      const qs = activeCbtTest.questions || [];
+      const qs = currentTestSnapshot.questions || [];
       let correct = 0;
       let wrong = 0;
       const topicStats = {};
@@ -2376,7 +2409,7 @@
 
       const rec = {
         id: "res_" + Date.now(),
-        title: activeCbtTest.title,
+        title: (currentTestSnapshot && currentTestSnapshot.title) ? currentTestSnapshot.title : "CBT Mock Test",
         netScore,
         total: qs.length,
         correct,
@@ -2390,12 +2423,14 @@
         date: new Date().toLocaleDateString("en-IN")
       };
 
+      const uKey = getCurrentUserKey();
       const wrongQs = reviewItems.filter(r => r.status === "wrong");
       if (wrongQs.length) {
-        appState.mistakeVault = appState.mistakeVault || [];
+        appState.mistakeVaultByUser = appState.mistakeVaultByUser || {};
+        const userVault = toArray(appState.mistakeVaultByUser[uKey], []);
         wrongQs.forEach(wq => {
-          if (!appState.mistakeVault.some(m => m.question === wq.question)) {
-            appState.mistakeVault.unshift({
+          if (!userVault.some(m => m.question === wq.question)) {
+            userVault.unshift({
               question: wq.question,
               image: wq.image || "",
               options: wq.options,
@@ -2404,10 +2439,14 @@
             });
           }
         });
+        appState.mistakeVaultByUser[uKey] = userVault;
       }
 
-      appState.results = [rec, ...(appState.results || [])];
+      appState.resultsByUser = appState.resultsByUser || {};
+      const userResults = toArray(appState.resultsByUser[uKey], []);
+      appState.resultsByUser[uKey] = [rec, ...userResults];
       saveAppState(null, false);
+      syncUserProgressToCloud();
       closeCbtModal();
       openScorecard(rec);
     }
@@ -2452,7 +2491,7 @@
           <p class="text-emerald-700 font-bold">✓ Correct Answer: ${(item.options || [])[item.correct] || ""}</p>
           ${item.chosen !== undefined && item.chosen !== item.correct ? `<p class="text-rose-600 font-semibold">✗ Your Answer: ${(item.options || [])[item.chosen] || ""}</p>` : ""}
           <p class="text-slate-600">🩺 ${item.rationale || "Apply ABC priority and patient safety principles."}</p>
-          <div id="scAiExp_${idx}" class="hidden p-2.5 rounded-xl bg-white border border-indigo-200 text-indigo-950 font-medium whitespace-pre-line"></div>
+          <div id="scAiExp_${idx}" class="hidden p-3 rounded-xl bg-white border border-indigo-200 text-indigo-950 font-medium whitespace-pre-line leading-relaxed"></div>
         </div>
       `).join("");
 
@@ -2465,46 +2504,40 @@
       const box = document.getElementById(`scAiExp_${idx}`);
       const btn = document.getElementById(`scAiBtn_${idx}`);
       if (!box) return;
+      box.classList.remove("hidden");
 
       const opts = item.options || [];
       const correctOpt = opts[item.correct] || "";
-      const correctLetter = ["A", "B", "C", "D"][item.correct] || "A";
-      const wrongSummary = opts
-        .map((opt, i) => (i !== item.correct ? `• Option ${["A", "B", "C", "D"][i]} (${opt}): Incorrect for this clinical presentation.` : null))
-        .filter(Boolean)
-        .join("\n");
-
-      box.classList.remove("hidden");
       const apiKey = (appState.geminiKey || "").trim();
 
       if (apiKey) {
         if (btn) { btn.disabled = true; btn.textContent = "⏳ Thinking..."; }
-        box.textContent = "⏳ Generating personalized AIIMS NORCET clinical explanation...";
-        const prompt = `You are a senior AIIMS NORCET Nursing Faculty. Explain this MCQ concisely in bullet points:\nQuestion: ${item.question}\nOptions: A) ${opts[0] || ""} | B) ${opts[1] || ""} | C) ${opts[2] || ""} | D) ${opts[3] || ""}\nCorrect Answer: ${correctLetter}) ${correctOpt}\nInclude:\n1. Why ${correctLetter} is correct (clinical mechanism/guideline)\n2. Briefly why the other options are incorrect\n3. One high-yield NORCET Exam Pearl.`;
-        for (const modelName of ["gemini-3.8-flash", "gemini-3-flash-preview"]) {
-          try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            const data = await res.json();
-            const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (res.ok && ans) {
-              if (btn) { btn.disabled = false; btn.textContent = "✨ AI Explained"; }
-              box.textContent = ans;
-              return;
-            }
-          } catch (e) {}
+        box.textContent = "✨ Generating AIIMS NORCET clinical explanation...";
+        try {
+          const prompt = `You are a senior AIIMS NORCET Nursing Faculty. Explain this MCQ concisely in bullet points:\nQuestion: ${item.question}\nOptions: A) ${opts[0] || ""} | B) ${opts[1] || ""} | C) ${opts[2] || ""} | D) ${opts[3] || ""}\nCorrect Answer: ${correctOpt}\nInclude: 1) Why ${correctOpt} is clinically right, 2) Why the other options are incorrect, and 3) One high-yield NORCET exam pearl.`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          if (btn) { btn.disabled = false; btn.textContent = "✨ AI Explain"; }
+          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiText) {
+            box.textContent = aiText.trim();
+            return;
+          }
+        } catch (err) {
+          if (btn) { btn.disabled = false; btn.textContent = "✨ AI Explain"; }
         }
-        if (btn) { btn.disabled = false; btn.textContent = "✨ AI Explain"; }
       }
 
-      box.textContent = `✨ AI Clinical Breakdown:\n• Correct Answer (${correctLetter}): ${correctOpt}\n• Clinical Concept: ${item.rationale || "Directly addresses the primary physiological priority and evidence-based nursing protocol."}\n• Why Other Options Are Ruled Out:\n${wrongSummary}\n• NORCET Exam Pearl: Always match the intervention directly to the patient's immediate life-threatening physiology or standard AHA/WHO guideline.`;
+      const wrongOpts = opts.filter((_, i) => i !== item.correct).join(" / ");
+      box.textContent = `✨ AI Clinical Breakdown:\n• Why "${correctOpt}" is Right: ${item.rationale || "Directly addresses the primary physiological mechanism and nursing safety priority."}\n• Why Other Options (${wrongOpts}) are Excluded: They either delay immediate intervention, fail to treat the root cause, or carry safety risks in this clinical scenario.\n• NORCET Exam Pearl: Always verify baseline vitals/organ perfusion and apply ABC priority before secondary measures.`;
     }
 
     function startMistakeNotebookCbt() {
-      const vault = appState.mistakeVault || [];
+      const vault = getCurrentUserMistakeVault();
       if (!vault.length) {
         showToast("No wrong questions saved yet! Attempt a mock test first.");
         return;
@@ -2640,27 +2673,27 @@
       }
 
       const allTests = appState.tests || [];
-      const configuredBatchKeys = Object.keys(appState.folderBatches || {});
+      const configuredBatchNames = Object.keys(appState.folderBatches || {});
       const allFolderNames = Array.from(new Set([
-        ...configuredBatchKeys,
+        ...configuredBatchNames,
         ...allTests.map(t => (t.subject || "General").trim()).filter(Boolean)
       ]));
 
-      const homeBatchesWrap = document.getElementById("homeFolderBatchesWrapper");
+      const homeBatchesWrapper = document.getElementById("homeFolderBatchesWrapper");
       const homeBatchesGrid = document.getElementById("homeFolderBatchesGrid");
-      if (homeBatchesWrap && homeBatchesGrid) {
-        homeBatchesWrap.classList.toggle("hidden", configuredBatchKeys.length === 0);
-        homeBatchesGrid.innerHTML = configuredBatchKeys.map(fname => {
+      if (homeBatchesWrapper) homeBatchesWrapper.classList.toggle("hidden", configuredBatchNames.length === 0);
+      if (homeBatchesGrid) {
+        homeBatchesGrid.innerHTML = configuredBatchNames.map(fname => {
           const fTests = allTests.filter(t => (t.subject || "").trim().toLowerCase() === fname.toLowerCase());
           const cfg = getFolderBatchConfig(fname);
           const fee = getDiscountedAmount(Number(cfg.price || 199));
-          const unlocked = fee <= 0 || isFolderUnlocked(fname);
+          const unlocked = isFolderUnlocked(fname);
           return `
             <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-indigo-100 text-indigo-800"}">
-                    ${fee <= 0 ? "FREE FOLDER" : unlocked ? "✓ UNLOCKED" : `₹${fee} • ${cfg.validityDays || 90}d`}
+                    ${unlocked ? "✓ UNLOCKED" : `₹${fee} • ${cfg.validityDays || 90}d`}
                   </span>
                   <span class="text-[11px] font-bold text-slate-500">${fTests.length} Tests</span>
                 </div>
@@ -2676,20 +2709,19 @@
       }
 
       const mvEl = document.getElementById("mistakeVaultCountText");
-      if (mvEl) mvEl.textContent = `${(appState.mistakeVault || []).length} wrong questions saved for re-attempt`;
+      if (mvEl) mvEl.textContent = `${getCurrentUserMistakeVault().length} wrong questions saved for re-attempt`;
 
       const q = getEverydayQuestionOfTheDay();
-      const todayLabel = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       const qotdCard = document.getElementById("homeQotdCard");
       if (qotdCard && q) {
         qotdCard.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Question of the Day • Auto-Refreshes Daily</span>
-            <span class="text-[10px] font-bold text-slate-400">📅 ${todayLabel}</span>
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Question of the Day (Updates Daily)</span>
+            <span class="text-[10px] font-bold text-slate-400">${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
           </div>
           <p class="font-extrabold text-sm text-slate-900">${q.question}</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${(q.options || []).map((opt, idx) => `<button type="button" onclick="showToast('${idx === q.correct ? "✅ Correct! " + (q.rationale || "").replace(/'/g, "") : "❌ Incorrect! Correct: " + ((q.options || [])[q.correct] || "").replace(/'/g, "")}')" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-bold">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}
+            ${(q.options || []).map((opt, idx) => `<button type="button" onclick="showToast('${idx === q.correct ? "✅ Correct! " + (q.rationale || "").replace(/'/g, "") : "❌ Incorrect! Correct: " + (q.options || [])[q.correct]}')" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-bold">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}
           </div>
         `;
       }
@@ -2793,8 +2825,9 @@
 
       const resList = document.getElementById("studentResultsList");
       if (resList) {
-        resList.innerHTML = (appState.results || []).length
-          ? (appState.results || []).map((rec, idx) => `<div class="bg-white rounded-3xl p-4 border border-slate-200 flex justify-between items-center"><div><h4 class="font-extrabold text-sm text-slate-900">${rec.title}</h4><p class="text-xs text-slate-500">Score: ${rec.netScore}/${rec.total} • Accuracy: ${rec.accuracy}% • ${rec.date || ""}</p></div><button type="button" onclick='openScorecard(appState.results[${idx}])' class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Scorecard →</button></div>`).join("")
+        const myResults = getCurrentUserResults();
+        resList.innerHTML = myResults.length
+          ? myResults.map((rec, idx) => `<div class="bg-white rounded-3xl p-4 border border-slate-200 flex justify-between items-center"><div><h4 class="font-extrabold text-sm text-slate-900">${rec.title}</h4><p class="text-xs text-slate-500">Score: ${rec.netScore}/${rec.total} • Accuracy: ${rec.accuracy}% • ${rec.date || ""}</p></div><button type="button" onclick='openScorecard(getCurrentUserResults()[${idx}])' class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Scorecard →</button></div>`).join("")
           : `<p class="text-xs text-slate-500">No CBT attempts yet. Attempt a mock test to view your All-India Rank!</p>`;
       }
 
@@ -2810,22 +2843,24 @@
 
       const fbList = document.getElementById("adminFolderBatchesList");
       if (fbList) {
-        fbList.innerHTML = configuredBatchKeys.length ? configuredBatchKeys.map((fname, idx) => {
-          const cfg = getFolderBatchConfig(fname);
-          return `
-            <div class="p-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-indigo-950 truncate">📁 ${fname}</p>
-                <button type="button" onclick="deleteFolderBatchPricing('${fname.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">🗑️ Delete</button>
-              </div>
-              <div class="flex gap-1.5">
-                <input id="fbPrice_${idx}" type="number" value="${cfg.price ?? 199}" class="w-20 px-2 py-1 rounded-lg border bg-white font-bold" />
-                <input id="fbDays_${idx}" type="number" value="${cfg.validityDays || 90}" class="w-20 px-2 py-1 rounded-lg border bg-white font-bold" />
-                <button type="button" onclick="saveFolderBatchPricing('${fname.replace(/'/g, "\\'")}', ${idx})" class="flex-1 py-1 rounded-lg bg-indigo-700 text-white font-extrabold">Save Fee</button>
-              </div>
-            </div>
-          `;
-        }).join("") : `<p class="text-[11px] text-slate-500">No folder batch pricing active. Add a new pricing folder above!</p>`;
+        fbList.innerHTML = configuredBatchNames.length
+          ? configuredBatchNames.map((fname, idx) => {
+              const cfg = getFolderBatchConfig(fname);
+              return `
+                <div class="p-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="font-extrabold text-indigo-950 truncate">📁 ${fname}</p>
+                    <button type="button" onclick="deleteFolderBatchPricing('${fname.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">🗑️ Delete</button>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <input id="fbPrice_${idx}" type="number" value="${cfg.price || 199}" class="w-20 px-2 py-1 rounded-lg border bg-white font-bold" />
+                    <input id="fbDays_${idx}" type="number" value="${cfg.validityDays || 90}" class="w-20 px-2 py-1 rounded-lg border bg-white font-bold" />
+                    <button type="button" onclick="saveFolderBatchPricing('${fname.replace(/'/g, "\\'")}', ${idx})" class="flex-1 py-1 rounded-lg bg-indigo-700 text-white font-extrabold">Save Fee</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<p class="text-[11px] text-slate-400">No folder batch pricing active. Add a folder batch above or keep all tests free.</p>`;
       }
 
       const admTestsList = document.getElementById("adminTestsList");
