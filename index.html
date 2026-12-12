@@ -2042,8 +2042,16 @@
       const test = appState.tests.find(t => t.id === managingTestId);
       if (!test) return;
       test.questions = toArray(test.questions, []);
-      const raw = (document.getElementById("qmBulkTextarea").value || "").trim();
+      let raw = (document.getElementById("qmBulkTextarea").value || "").trim();
       if (!raw) { showToast("Pehle questions paste karein!"); return; }
+
+      if (/%20|%7C|%3A|%0A/i.test(raw)) {
+        try {
+          raw = decodeURIComponent(raw);
+        } catch (e) {
+          raw = raw.replace(/%20/gi, " ").replace(/%7C/gi, "|").replace(/%3A/gi, ":").replace(/%0A/gi, "\n");
+        }
+      }
 
       const ansMap = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
       const imported = [];
