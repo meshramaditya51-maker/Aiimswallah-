@@ -1489,7 +1489,7 @@
       document.getElementById("switchPortalBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminPortalView").classList.toggle("hidden", !isAdmin);
       document.getElementById("studentPortalView").classList.toggle("hidden", isAdmin);
-      document.getElementById("headerUserSubtitle").textContent = isAdmin ? "Faculty CMS Mode • Live Cloud Sync" : `${currentUser.name} • ${currentUser.targetExam || "AIIMS NORCET"}`;
+      document.getElementById("headerUserSubtitle").textContent = isAdmin ? "Faculty CMS Mode • Live Cloud Sync" : `${currentUser.name || "Student"}`;
       if (!isAdmin) switchStudentTab("home");
       renderAll();
     }
