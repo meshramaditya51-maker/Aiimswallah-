@@ -42,37 +42,6 @@
 </head>
 <body class="text-slate-800 antialiased" oncontextmenu="return false;">
 
-  <!-- QUICK EXPORT BAR FOR OWNER (Only visible to Admin; automatically stripped from downloaded/copied index.html) -->
-  <div id="ownerExportToolbar" class="hidden bg-slate-950 text-white px-3 py-2 border-b border-amber-400/40 flex flex-wrap items-center justify-between gap-2 text-xs">
-    <span class="font-extrabold text-amber-300">🔐 Owner Export Mode (Hidden from Students)</span>
-    <div class="flex items-center gap-2">
-      <button type="button" onclick="downloadCleanIndexHtml()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">
-        ⬇️ Download Clean index.html
-      </button>
-      <button type="button" onclick="openCodeCopyModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black">
-        📋 Copy Clean Code
-      </button>
-    </div>
-  </div>
-
-  <!-- FALLBACK CODE COPY MODAL (Works 100% on iPhone / Android / Sandboxed Preview) -->
-  <div id="codeCopyModal" class="fixed inset-0 z-[250] hidden bg-slate-950/90 flex items-center justify-center p-3">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-5 space-y-3 text-xs">
-      <div class="flex items-center justify-between border-b pb-2.5">
-        <h3 class="font-black text-sm text-slate-900">📋 Copy Complete index.html Code</h3>
-        <button type="button" onclick="document.getElementById('codeCopyModal').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-slate-100 font-bold">✕ Close</button>
-      </div>
-      <p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
-        ✅ Code automatically select ho gaya hai! Agar auto-copy na ho to box par tap karke <strong>Copy</strong> dabayein, ya upar <strong>⬇️ Download index.html</strong> button use karein.
-      </p>
-      <textarea id="cleanSourceTextarea" rows="10" readonly class="w-full p-3 rounded-2xl border border-slate-300 bg-slate-50 font-mono text-[11px] text-slate-800"></textarea>
-      <div class="flex gap-2">
-        <button type="button" onclick="selectAndCopyTextarea()" class="flex-1 py-2.5 rounded-xl bg-indigo-700 text-white font-black">📋 Select All & Copy</button>
-        <button type="button" onclick="downloadCleanIndexHtml()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-black">⬇️ Download index.html File</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Anti-Screenshot Privacy Blur Shield -->
   <div id="privacyShieldOverlay" class="fixed inset-0 z-[200] hidden bg-slate-950/95 backdrop-blur-2xl flex items-center justify-center p-6 text-center text-white">
     <div class="max-w-sm space-y-3">
@@ -254,6 +223,7 @@
           </div>
         </div>
 
+        <!-- Exam Folder / Batch Cards -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-black text-sm text-slate-900">🗂️ Exam-Wise Subscription Batches (1 Fee = Full Folder Access)</h3>
@@ -298,7 +268,7 @@
         <div id="studentTestGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- DAILY IBQs -->
+      <!-- DAILY IMAGE-BASED QUESTIONS (IBQs) -->
       <section id="stab-ibqs" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -319,7 +289,7 @@
         <div id="studentFlashcardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- PDF NOTES & VIDEOS -->
+      <!-- PDF NOTES & VIDEO CLASSES -->
       <section id="stab-resources" class="hidden space-y-4">
         <h3 class="font-black text-base text-slate-900">📚 Rapid Revision PDF Notes & Video Lectures</h3>
         <div id="studentResourceGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
@@ -435,20 +405,24 @@
             </div>
             <div>
               <label class="font-bold text-slate-600 block mb-1">Describe Your Problem</label>
-              <textarea id="supMessageInput" rows="3" required placeholder="Apni problem detail mein likhein..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+              <textarea id="supMessageInput" rows="3" required placeholder="Apni problem detail mein likhein (e.g., MPSC Batch payment ID, test name)..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold">Send Support Request →</button>
           </form>
 
           <div class="md:col-span-6 bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-3 text-xs">
-            <h4 class="font-black text-sm text-slate-900">❓ Quick FAQs</h4>
+            <h4 class="font-black text-sm text-slate-900">❓ Quick FAQs (Instant Solutions)</h4>
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <p class="font-extrabold text-slate-900">1. Ek folder unlock karne par kitne tests khulenge?</p>
               <p class="text-slate-600">Jis folder (jaise MPSC Nursing Exam ya AIIMS NORCET) ko aap unlock karenge, us folder ke andar ke <strong>saare maujooda aur naye tests</strong> ek saath khul jayenge.</p>
             </div>
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <p class="font-extrabold text-slate-900">2. Payment ke baad batch locked dikhe to kya karein?</p>
-              <p class="text-slate-600">App ko ek baar Logout karke usi registered email se dubara Login karein, ya Support Ticket submit karein.</p>
+              <p class="text-slate-600">App ko ek baar Logout karke usi registered email se dubara Login karein, ya baayein taraf Support Ticket submit karein—team 15 min mein activate kar degi.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <p class="font-extrabold text-slate-900">3. Test submit karne ke baad AI Explanation kahan dikhega?</p>
+              <p class="text-slate-600">Test submit hote hi full-screen Scorecard khulta hai jahan har question ke saamne <strong>✨ AI Explain</strong> button diya gaya hai.</p>
             </div>
           </div>
         </div>
@@ -548,7 +522,7 @@
           <div class="bg-white rounded-3xl p-4 border-2 border-indigo-200 space-y-3 text-xs">
             <div>
               <h3 class="font-black text-sm text-indigo-950">🗂️ Exam Folder / Batch Subscription Pricing</h3>
-              <p class="text-[11px] text-slate-500">Har folder ki apni single subscription fee set karein.</p>
+              <p class="text-[11px] text-slate-500">Har folder ki apni single subscription fee set karein (e.g., MPSC alag, NORCET alag).</p>
             </div>
             <div id="adminFolderBatchesList" class="space-y-2.5"></div>
           </div>
@@ -556,7 +530,7 @@
         <div id="adminTestsList" class="lg:col-span-7 space-y-3"></div>
       </section>
 
-      <!-- ADMIN TAB: DAILY IBQs -->
+      <!-- ADMIN TAB: DAILY IMAGE-BASED QUESTIONS (IBQs) -->
       <section id="atab-ibqs" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5">
           <form onsubmit="handleSaveAdminIbq(event)" class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5 text-xs">
@@ -785,7 +759,7 @@
     </div>
   </div>
 
-  <!-- LEGAL, PRIVACY & REFUND POLICY MODAL -->
+  <!-- LEGAL, PRIVACY & REFUND POLICY MODAL (PLAY STORE & RAZORPAY COMPLIANCE) -->
   <div id="legalPolicyModal" class="fixed inset-0 z-[70] hidden bg-slate-950/80 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -809,7 +783,7 @@
     </div>
   </div>
 
-  <!-- QUESTION MANAGER MODAL -->
+  <!-- QUESTION MANAGER MODAL (WITH ADD, BULK PASTE & EDIT QUESTION) -->
   <div id="questionManagerModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -1037,55 +1011,6 @@
     let cbtCurrentSection = 0;
     let cbtSectionSecondsLeft = 0;
     let managingTestId = null;
-    let currentScorecardRec = null;
-
-    function getCleanProductionHtml() {
-      const clone = document.documentElement.cloneNode(true);
-      const bar = clone.querySelector("#ownerExportToolbar");
-      if (bar) bar.remove();
-      const modal = clone.querySelector("#codeCopyModal");
-      if (modal) modal.remove();
-      return "<!DOCTYPE html>\n" + clone.outerHTML;
-    }
-
-    function openCodeCopyModal() {
-      const code = getCleanProductionHtml();
-      const ta = document.getElementById("cleanSourceTextarea");
-      if (ta) ta.value = code;
-      document.getElementById("codeCopyModal").classList.remove("hidden");
-      setTimeout(selectAndCopyTextarea, 100);
-    }
-
-    function selectAndCopyTextarea() {
-      const ta = document.getElementById("cleanSourceTextarea");
-      if (!ta) return;
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
-      try {
-        if (document.execCommand("copy")) {
-          showToast("✅ Code copy ho gaya! Ab GitHub par paste karein.");
-        }
-      } catch (e) {}
-    }
-
-    function downloadCleanIndexHtml() {
-      try {
-        const code = getCleanProductionHtml();
-        const blob = new Blob([code], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "index.html";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        showToast("⬇️ index.html download shuru ho gaya!");
-      } catch (e) {
-        openCodeCopyModal();
-      }
-    }
 
     function loadAppState() {
       try {
@@ -1405,8 +1330,6 @@
       document.getElementById("authGateway").classList.add("hidden");
       document.getElementById("mainAppShell").classList.remove("hidden");
       const isAdmin = currentUser?.role === "admin";
-      const exportBar = document.getElementById("ownerExportToolbar");
-      if (exportBar) exportBar.classList.toggle("hidden", !isAdmin);
       document.getElementById("switchPortalBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminPortalView").classList.toggle("hidden", !isAdmin);
       document.getElementById("studentPortalView").classList.toggle("hidden", isAdmin);
@@ -1428,8 +1351,6 @@
       currentUser = null;
       selectedSubjectFilter = "ALL";
       activeCoupon = null;
-      const exportBar = document.getElementById("ownerExportToolbar");
-      if (exportBar) exportBar.classList.add("hidden");
       document.getElementById("mainAppShell").classList.add("hidden");
       document.getElementById("authGateway").classList.remove("hidden");
     }
@@ -1711,7 +1632,17 @@
         { q: `An arterial blood gas (ABG) sample for a critically ill patient with ${topic} shows pH 7.26, PaCO₂ 56 mmHg, and HCO₃⁻ 24 mEq/L. How is this interpreted?`, opts: ["Uncompensated respiratory acidosis", "Uncompensated metabolic alkalosis", "Partially compensated metabolic acidosis", "Normal acid-base homeostasis"], r: "Low pH (< 7.35) with elevated PaCO₂ (> 45 mmHg) and normal HCO₃⁻ indicates uncompensated respiratory acidosis." },
         { q: `A prescription for a client with ${topic} orders 1000 mL Normal Saline over 8 hours using a macrodrip set (15 gtt/mL). What is the correct flow rate?`, opts: ["31 drops/min", "15 drops/min", "62 drops/min", "125 drops/min"], r: "(1000 mL × 15 gtt/mL) ÷ (8 × 60 min) = 15,000 ÷ 480 = 31.25 ≈ 31 drops/min." },
         { q: `Which nursing assessment parameter is the most reliable indicator of adequate renal perfusion in a patient being treated for ${topic}?`, opts: ["Hourly urine output ≥ 30 mL/hr (0.5 mL/kg/hr)", "Subjective report of mild thirst", "Presence of bowel sounds in all quadrants", "Capillary refill of 5 seconds in toes"], r: "Urine output ≥ 30 mL/hr directly reflects adequate cardiac output and glomerular filtration." },
-        { q: `A patient receiving continuous IV infusion for ${topic} complains of burning pain, erythema, and swelling at the cannula site. What is the first nursing action?`, opts: ["Stop the infusion immediately and remove the peripheral IV cannula", "Increase the infusion pump rate to flush the vein", "Apply tight circumferential elastic bandage over the site", "Ignore discomfort unless fever exceeds 39°C"], r: "Pain, redness, and swelling indicate phlebitis/infiltration; stopping the infusion immediately prevents tissue necrosis." }
+        { q: `A patient receiving continuous IV infusion for ${topic} complains of burning pain, erythema, and swelling at the cannula site. What is the first nursing action?`, opts: ["Stop the infusion immediately and remove the peripheral IV cannula", "Increase the infusion pump rate to flush the vein", "Apply tight circumferential elastic bandage over the site", "Ignore discomfort unless fever exceeds 39°C"], r: "Pain, redness, and swelling indicate phlebitis/infiltration; stopping the infusion immediately prevents tissue necrosis." },
+        { q: `When preparing discharge teaching for a patient recovering from ${topic}, which statement by the client indicates a need for further teaching?`, opts: ["I will stop taking my prescribed medications as soon as I feel better", "I will report sudden fever, chest pain, or shortness of breath promptly", "I will attend all scheduled follow-up laboratory appointments", "I will maintain adequate daily hydration unless fluid-restricted"], r: "Abruptly discontinuing prescribed therapy causes relapse or rebound complications." },
+        { q: `A client with ${topic} has an order for blood transfusion. Which IV solution is safe to prime and flush the blood administration tubing?`, opts: ["0.9% Sodium Chloride (Normal Saline)", "5% Dextrose in Water (D5W)", "Ringer's Lactate Solution", "0.45% Hypotonic Saline"], r: "Only 0.9% Normal Saline is isotonic and calcium-free, preventing RBC hemolysis or citrate clotting." },
+        { q: `During neurological reassessment of a patient admitted with ${topic}, the Glasgow Coma Scale (GCS) drops from 13 to 7. What is the priority nursing action?`, opts: ["Prepare for immediate endotracheal intubation to protect the airway", "Administer oral fluids to improve alertness", "Reassess GCS again after 4 hours", "Place the patient in flat Trendelenburg position"], r: "A GCS score ≤ 8 indicates coma with loss of protective airway reflexes ('GCS 8, Intubate')." },
+        { q: `Which infection-control precaution is mandatory when caring for a patient diagnosed with ${topic} transmitted via airborne droplet nuclei?`, opts: ["Airborne isolation with fit-tested N95 respirator & negative-pressure room", "Standard gloves only without respiratory protection", "Positive-pressure protective isolation room", "Leaving the isolation room door wide open for ventilation"], r: "Airborne pathogens require negative-pressure airflow (AIIR) and N95/PAPR respiratory protection." },
+        { q: `A bedridden patient recovering from ${topic} develops unilateral calf swelling, warmth, and tenderness. Which action should the nurse avoid?`, opts: ["Massaging the affected calf muscle", "Notifying the physician for venous Doppler ultrasound", "Maintaining bed rest with prescribed limb elevation", "Measuring bilateral calf circumference"], r: "Massaging a suspected DVT can dislodge the thrombus, causing a fatal pulmonary embolism." },
+        { q: `While monitoring a patient with ${topic} on a cardiac monitor, the rhythm suddenly changes to Ventricular Fibrillation and the patient has no pulse. What is the priority?`, opts: ["Initiate CPR immediately and deliver unsynchronized defibrillation", "Administer oral aspirin 325 mg", "Perform carotid sinus massage", "Obtain a 12-lead ECG before starting compressions"], r: "Pulseless VF requires immediate high-quality CPR and early unsynchronized defibrillation." },
+        { q: `A patient with ${topic} is prescribed Warfarin at discharge. Which laboratory value should be monitored to evaluate therapeutic anticoagulation?`, opts: ["Prothrombin Time / International Normalized Ratio (PT/INR)", "Activated Partial Thromboplastin Time (aPTT)", "Serum Amylase and Lipase", "Reticulocyte count"], r: "Warfarin inhibits Vitamin K-dependent clotting factors and is monitored via PT/INR (target 2.0–3.0)." },
+        { q: `Before obtaining informed consent for an invasive procedure related to ${topic}, what is the nurse's legal responsibility?`, opts: ["Witness the patient's voluntary signature after the physician explains risks", "Explain surgical alternatives and guarantee procedure success", "Sign the consent form on behalf of an alert adult patient", "Administer preoperative sedative before the patient signs"], r: "The physician explains the procedure/risks; the nurse witnesses that the signature is voluntary and the patient is alert." },
+        { q: `A patient with ${topic} develops acute hypoglycemia (capillary blood glucose 48 mg/dL) while awake and able to swallow. What should the nurse give first?`, opts: ["15–20 grams of fast-acting oral carbohydrate (e.g., 120 mL fruit juice)", "10 units of Regular Insulin subcutaneously", "High-fat cheese cubes with butter", "500 mL of 0.45% saline IV"], r: "For conscious hypoglycemic patients, follow the '15–15 Rule': 15 g simple carbs and recheck glucose in 15 minutes." },
+        { q: `Which finding during chest tube drainage assessment in a client with ${topic} requires immediate notification of the surgeon?`, opts: ["Bright red blood drainage exceeding 150–200 mL/hr", "Gentle tidaling of fluid in the water-seal chamber with breathing", "Dry, intact occlusive dressing around the insertion site", "Serosanguinous drainage of 30 mL over 4 hours"], r: "Drainage > 150–200 mL/hr indicates active intrathoracic hemorrhage requiring urgent surgical intervention." }
       ];
 
       const shuffled = [...scenarios].sort(() => Math.random() - 0.5);
@@ -1942,6 +1873,7 @@
 
       const ansMap = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
       const imported = [];
+
       const normalized = raw.replace(/\r\n/g, "\n");
       const blocks = normalized
         .split(/\n\s*\n+|(?=\n\s*(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]))/i)
@@ -1958,18 +1890,40 @@
 
         parts.forEach((part, idx) => {
           const p = part.trim();
-          if (idx === 0) qText = p.replace(/^(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
-          else if (/^A\s*[:.)]/i.test(p)) optA = p.replace(/^A\s*[:.)]\s*/i, "").trim();
-          else if (/^B\s*[:.)]/i.test(p)) optB = p.replace(/^B\s*[:.)]\s*/i, "").trim();
-          else if (/^C\s*[:.)]/i.test(p)) optC = p.replace(/^C\s*[:.)]\s*/i, "").trim();
-          else if (/^D\s*[:.)]/i.test(p)) optD = p.replace(/^D\s*[:.)]\s*/i, "").trim();
-          else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(p)) {
+          if (idx === 0) {
+            qText = p.replace(/^(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
+          } else if (/^A\s*[:.)]/i.test(p)) {
+            optA = p.replace(/^A\s*[:.)]\s*/i, "").trim();
+          } else if (/^B\s*[:.)]/i.test(p)) {
+            optB = p.replace(/^B\s*[:.)]\s*/i, "").trim();
+          } else if (/^C\s*[:.)]/i.test(p)) {
+            optC = p.replace(/^C\s*[:.)]\s*/i, "").trim();
+          } else if (/^D\s*[:.)]/i.test(p)) {
+            optD = p.replace(/^D\s*[:.)]\s*/i, "").trim();
+          } else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(p)) {
             const m = p.match(/^(?:Ans(?:wer)?|Correct)\s*[:.)]\s*([A-D1-4])/i);
             if (m) ansKey = m[1].toUpperCase();
           } else if (/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]/i.test(p)) {
             ratText = p.replace(/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]\s*/i, "").trim();
           }
         });
+
+        if (!optA && block.includes("\n")) {
+          const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+          lines.forEach(line => {
+            if (/^(?:Q\d*\s*[:.)]|\d+[.)])/i.test(line) && !qText) qText = line.replace(/^(?:Q\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
+            else if (/^A\s*[:.)]/i.test(line)) optA = line.replace(/^A\s*[:.)]\s*/i, "").trim();
+            else if (/^B\s*[:.)]/i.test(line)) optB = line.replace(/^B\s*[:.)]\s*/i, "").trim();
+            else if (/^C\s*[:.)]/i.test(line)) optC = line.replace(/^C\s*[:.)]\s*/i, "").trim();
+            else if (/^D\s*[:.)]/i.test(line)) optD = line.replace(/^D\s*[:.)]\s*/i, "").trim();
+            else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(line)) {
+              const m = line.match(/^(?:Ans(?:wer)?|Correct)\s*[:.)]\s*([A-D1-4])/i);
+              if (m) ansKey = m[1].toUpperCase();
+            } else if (/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]/i.test(line)) {
+              ratText = line.replace(/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]\s*/i, "").trim();
+            }
+          });
+        }
 
         if (qText && optA && optB) {
           imported.push({
@@ -2001,7 +1955,10 @@
       const rec = currentScorecardRec;
       const stuName = currentUser?.name || "Nursing Aspirant";
       const printWin = window.open("", "_blank", "width=850,height=900");
-      if (!printWin) { window.print(); return; }
+      if (!printWin) {
+        window.print();
+        return;
+      }
       printWin.document.write(`
         <html><head><title>${rec.title} - AIIMSWALLAH Scorecard</title>
         <style>
@@ -2196,6 +2153,8 @@
       activeCbtTest = null;
       document.getElementById("cbtModal").classList.add("hidden");
     }
+
+    let currentScorecardRec = null;
 
     function detectClinicalTopic(qText) {
       const s = (qText || "").toLowerCase();
