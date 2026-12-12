@@ -224,7 +224,7 @@
         </div>
 
         <!-- Exam Folder / Batch Cards -->
-        <div class="space-y-2.5">
+        <div id="homeFolderBatchesWrapper" class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-black text-sm text-slate-900">🗂️ Exam-Wise Subscription Batches (1 Fee = Full Folder Access)</h3>
             <span class="text-[11px] font-bold text-indigo-700">Separate Batch per Exam</span>
@@ -518,11 +518,20 @@
             <button type="button" onclick="applyBulkFolderSubscription()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black shadow">✓ Set Single Subscription for Selected Tests</button>
           </div>
 
-          <!-- FOLDER BATCH PRICING MANAGER -->
+          <!-- FOLDER BATCH PRICING MANAGER (ADD, EDIT & DELETE) -->
           <div class="bg-white rounded-3xl p-4 border-2 border-indigo-200 space-y-3 text-xs">
             <div>
-              <h3 class="font-black text-sm text-indigo-950">🗂️ Exam Folder / Batch Subscription Pricing</h3>
-              <p class="text-[11px] text-slate-500">Har folder ki apni single subscription fee set karein (e.g., MPSC alag, NORCET alag).</p>
+              <h3 class="font-black text-sm text-indigo-950">🗂️ Exam Folder / Batch Subscription Pricing (Add / Delete)</h3>
+              <p class="text-[11px] text-slate-500">Naya folder batch add karein, fee update karein, ya kisi bhi folder pricing ko delete karein.</p>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <p class="font-extrabold text-slate-800">➕ Add New Pricing Folder / Batch</p>
+              <input id="newFolderBatchName" type="text" placeholder="Folder Name (e.g., ESIC / RRB Staff Nurse)" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold" />
+              <div class="flex gap-1.5">
+                <input id="newFolderBatchPrice" type="number" min="0" value="199" placeholder="Fee ₹" class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold" />
+                <input id="newFolderBatchDays" type="number" min="1" value="90" placeholder="Days" class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-bold" />
+                <button type="button" onclick="handleAddFolderBatch()" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">+ Add Batch</button>
+              </div>
             </div>
             <div id="adminFolderBatchesList" class="space-y-2.5"></div>
           </div>
@@ -845,6 +854,51 @@
     const DEFAULT_FIREBASE_URL = "https://aiimswallah-c2974-default-rtdb.asia-southeast1.firebasedatabase.app";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    const DAILY_QOTD_BANK = [
+      {
+        question: "A patient on Heparin infusion develops an aPTT of 115 seconds (control 30 sec) with hematuria. Which antidote should the nurse prepare?",
+        options: ["Vitamin K", "Protamine Sulfate", "N-acetylcysteine", "Flumazenil"],
+        correct: 1,
+        rationale: "Protamine sulfate is the specific chemical antagonist that neutralizes unfractionated heparin."
+      },
+      {
+        question: "Which IV fluid is safe to prime and administer along with Packed Red Blood Cells (PRBC)?",
+        options: ["3% NaCl", "5% Dextrose", "Ringer's Lactate", "0.9% Normal Saline"],
+        correct: 3,
+        rationale: "Only 0.9% Normal Saline is isotonic and calcium-free, preventing RBC hemolysis and citrate clotting."
+      },
+      {
+        question: "A patient receiving Magnesium Sulfate for severe preeclampsia develops absent patellar reflexes and RR 10/min. Which antidote is indicated?",
+        options: ["10% Calcium Gluconate", "Naloxone", "Atropine Sulfate", "Protamine Sulfate"],
+        correct: 0,
+        rationale: "10% Calcium Gluconate (10 mL IV slowly) antagonizes magnesium at the neuromuscular junction."
+      },
+      {
+        question: "Which immediate position should a nurse place a child with Tetralogy of Fallot experiencing a cyanotic 'Tet spell'?",
+        options: ["Supine flat", "Knee-chest position", "Reverse Trendelenburg", "Prone position"],
+        correct: 1,
+        rationale: "Knee-chest position increases systemic vascular resistance, reducing right-to-left shunting across the VSD."
+      },
+      {
+        question: "After death of a person, within how many hours should the cornea ideally be retrieved for corneal transplantation?",
+        options: ["2 Hours", "6 Hours", "24 Hours", "48 Hours"],
+        correct: 1,
+        rationale: "Cornea must ideally be retrieved within 6 hours of death for optimal graft viability."
+      },
+      {
+        question: "Which snake venom in India predominantly causes rapid Disseminated Intravascular Coagulation (DIC) and bleeding?",
+        options: ["Cobra", "Krait", "Viper", "Sea snake"],
+        correct: 2,
+        rationale: "Viper venom is hemotoxic/vasculotoxic, triggering defibrination and rapid DIC, whereas Cobra/Krait are neurotoxic."
+      },
+      {
+        question: "Which intravenous cannula color corresponds to 18 Gauge (flow rate 90 mL/min)?",
+        options: ["Pink", "Green", "Blue", "Yellow"],
+        correct: 1,
+        rationale: "Green IV cannula is 18G (90 mL/min), ideal for rapid fluid resuscitation and packed RBC transfusion."
+      }
+    ];
+
     const DEFAULT_DATA = {
       ticker: "AIIMS NORCET & MPSC Nursing Exam Folder Batches, Daily IBQs & 24/7 AI Tutor Live!",
       targetExamName: "AIIMS NORCET-11 Prelims",
@@ -942,18 +996,26 @@
           url: "https://aiims.edu"
         }
       ],
-      qotd: {
-        question: "A patient on Heparin infusion develops an aPTT of 115 seconds (control 30 sec) with hematuria. Which antidote should the nurse prepare?",
-        options: ["Vitamin K", "Protamine Sulfate", "N-acetylcysteine", "Flumazenil"],
-        correct: 1,
-        rationale: "Protamine sulfate is the specific chemical antagonist that neutralizes unfractionated heparin."
-      },
+      qotd: DAILY_QOTD_BANK[0],
       results: [],
       mistakeVault: [],
       sales: [],
       reports: [],
       supportTickets: []
     };
+
+    function getEverydayQuestionOfTheDay() {
+      const pool = [...DAILY_QOTD_BANK];
+      (appState?.tests || []).forEach(t => {
+        toArray(t?.questions, []).forEach(q => {
+          if (q && q.question && Array.isArray(q.options) && q.options.length >= 2) {
+            pool.push(q);
+          }
+        });
+      });
+      const dayNumber = Math.floor(Date.now() / DAY_MS);
+      return pool[dayNumber % pool.length] || DAILY_QOTD_BANK[0];
+    }
 
     function toArray(val, fallback = []) {
       if (Array.isArray(val)) return val;
@@ -971,10 +1033,13 @@
           options: toArray(q?.options, ["Option A", "Option B", "Option C", "Option D"])
         }))
       }));
+      const mergedFolderBatches = src.folderBatches && typeof src.folderBatches === "object"
+        ? { ...src.folderBatches }
+        : (src.folderBatches === null ? {} : { ...base.folderBatches });
       return {
         ...base,
         ...src,
-        folderBatches: { ...(base.folderBatches || {}), ...(src.folderBatches && typeof src.folderBatches === "object" ? src.folderBatches : {}) },
+        folderBatches: mergedFolderBatches,
         coupons: toArray(src.coupons, base.coupons),
         ibqs: toArray(src.ibqs, base.ibqs),
         tests,
@@ -1564,6 +1629,39 @@
       appState.folderBatches = appState.folderBatches || {};
       appState.folderBatches[folderName] = { price, validityDays };
       saveAppState(`✅ "${folderName}" Batch set to ₹${price} (${validityDays}d)!`, true);
+    }
+
+    function handleAddFolderBatch() {
+      const nameInp = document.getElementById("newFolderBatchName");
+      const priceInp = document.getElementById("newFolderBatchPrice");
+      const daysInp = document.getElementById("newFolderBatchDays");
+      const folderName = (nameInp?.value || "").trim();
+      if (!folderName) {
+        showToast("Enter Folder / Batch Name first!");
+        return;
+      }
+      const price = Math.max(0, Number(priceInp?.value || 199));
+      const validityDays = Math.max(1, Number(daysInp?.value || 90));
+      appState.folderBatches = appState.folderBatches || {};
+      appState.folderBatches[folderName] = { price, validityDays };
+      if (nameInp) nameInp.value = "";
+      saveAppState(`➕ Folder Batch "${folderName}" added (₹${price})!`, true);
+    }
+
+    function deleteFolderBatchPricing(folderName) {
+      appState.folderBatches = appState.folderBatches || {};
+      delete appState.folderBatches[folderName];
+      const exactKey = Object.keys(appState.folderBatches).find(k => k.toLowerCase() === folderName.toLowerCase());
+      if (exactKey) delete appState.folderBatches[exactKey];
+      appState.tests = (appState.tests || []).map(t =>
+        (t.subject || "").trim().toLowerCase() === folderName.toLowerCase()
+          ? { ...t, access: "free", price: 0 }
+          : t
+      );
+      if (selectedSubjectFilter.toLowerCase() === folderName.toLowerCase()) {
+        selectedSubjectFilter = "ALL";
+      }
+      saveAppState(`🗑️ Folder Batch "${folderName}" removed!`, true);
     }
 
     function toggleSelectAllBulkTests() {
@@ -2432,25 +2530,27 @@
       }
 
       const allTests = appState.tests || [];
-      const folderNames = Array.from(new Set([
-        ...Object.keys(appState.folderBatches || {}),
+      const configuredBatchKeys = Object.keys(appState.folderBatches || {});
+      const allFolderNames = Array.from(new Set([
+        ...configuredBatchKeys,
         ...allTests.map(t => (t.subject || "General").trim()).filter(Boolean)
       ]));
 
+      const homeBatchesWrap = document.getElementById("homeFolderBatchesWrapper");
       const homeBatchesGrid = document.getElementById("homeFolderBatchesGrid");
-      if (homeBatchesGrid) {
-        homeBatchesGrid.innerHTML = folderNames.map(fname => {
+      if (homeBatchesWrap && homeBatchesGrid) {
+        homeBatchesWrap.classList.toggle("hidden", configuredBatchKeys.length === 0);
+        homeBatchesGrid.innerHTML = configuredBatchKeys.map(fname => {
           const fTests = allTests.filter(t => (t.subject || "").trim().toLowerCase() === fname.toLowerCase());
-          const hasPaidTests = fTests.some(t => t.access === "paid");
           const cfg = getFolderBatchConfig(fname);
           const fee = getDiscountedAmount(Number(cfg.price || 199));
-          const unlocked = !hasPaidTests || isFolderUnlocked(fname);
+          const unlocked = fee <= 0 || isFolderUnlocked(fname);
           return `
             <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-indigo-100 text-indigo-800"}">
-                    ${!hasPaidTests ? "FREE FOLDER" : unlocked ? "✓ UNLOCKED" : `₹${fee} • ${cfg.validityDays || 90}d`}
+                    ${fee <= 0 ? "FREE FOLDER" : unlocked ? "✓ UNLOCKED" : `₹${fee} • ${cfg.validityDays || 90}d`}
                   </span>
                   <span class="text-[11px] font-bold text-slate-500">${fTests.length} Tests</span>
                 </div>
@@ -2468,21 +2568,25 @@
       const mvEl = document.getElementById("mistakeVaultCountText");
       if (mvEl) mvEl.textContent = `${(appState.mistakeVault || []).length} wrong questions saved for re-attempt`;
 
-      const q = appState.qotd || DEFAULT_DATA.qotd;
+      const q = getEverydayQuestionOfTheDay();
+      const todayLabel = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       const qotdCard = document.getElementById("homeQotdCard");
       if (qotdCard && q) {
         qotdCard.innerHTML = `
-          <span class="text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Question of the Day</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">🎯 Question of the Day • Auto-Refreshes Daily</span>
+            <span class="text-[10px] font-bold text-slate-400">📅 ${todayLabel}</span>
+          </div>
           <p class="font-extrabold text-sm text-slate-900">${q.question}</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${(q.options || []).map((opt, idx) => `<button type="button" onclick="showToast('${idx === q.correct ? "✅ Correct! " + (q.rationale || "").replace(/'/g, "") : "❌ Incorrect! Correct: " + (q.options || [])[q.correct]}')" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-bold">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}
+            ${(q.options || []).map((opt, idx) => `<button type="button" onclick="showToast('${idx === q.correct ? "✅ Correct! " + (q.rationale || "").replace(/'/g, "") : "❌ Incorrect! Correct: " + ((q.options || [])[q.correct] || "").replace(/'/g, "")}')" class="text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs font-bold">${["A", "B", "C", "D"][idx]}. ${opt}</button>`).join("")}
           </div>
         `;
       }
 
       const filterBar = document.getElementById("studentSubjectFilterBar");
       if (filterBar) {
-        const tabs = ["ALL", ...folderNames];
+        const tabs = ["ALL", ...allFolderNames];
         filterBar.innerHTML = tabs.map(sub => `
           <button type="button" onclick="selectedSubjectFilter='${sub.replace(/'/g, "\\'")}';renderAll()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap ${selectedSubjectFilter === sub ? "bg-indigo-700 text-white" : "bg-white text-slate-700 border border-slate-200"}">
             ${sub === "ALL" ? "All Folders" : "📁 " + sub}
@@ -2596,19 +2700,22 @@
 
       const fbList = document.getElementById("adminFolderBatchesList");
       if (fbList) {
-        fbList.innerHTML = folderNames.map((fname, idx) => {
+        fbList.innerHTML = configuredBatchKeys.length ? configuredBatchKeys.map((fname, idx) => {
           const cfg = getFolderBatchConfig(fname);
           return `
             <div class="p-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-1.5">
-              <p class="font-extrabold text-indigo-950">📁 ${fname}</p>
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-extrabold text-indigo-950 truncate">📁 ${fname}</p>
+                <button type="button" onclick="deleteFolderBatchPricing('${fname.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">🗑️ Delete</button>
+              </div>
               <div class="flex gap-1.5">
-                <input id="fbPrice_${idx}" type="number" value="${cfg.price || 199}" class="w-20 px-2 py-1 rounded-lg border bg-white font-bold" />
+                <input id="fbPrice_${idx}" type="number" value="${cfg.price ?? 199}" class="w-20 px-2 py-1 rounded-lg border bg-white font-bold" />
                 <input id="fbDays_${idx}" type="number" value="${cfg.validityDays || 90}" class="w-20 px-2 py-1 rounded-lg border bg-white font-bold" />
                 <button type="button" onclick="saveFolderBatchPricing('${fname.replace(/'/g, "\\'")}', ${idx})" class="flex-1 py-1 rounded-lg bg-indigo-700 text-white font-extrabold">Save Fee</button>
               </div>
             </div>
           `;
-        }).join("");
+        }).join("") : `<p class="text-[11px] text-slate-500">No folder batch pricing active. Add a new pricing folder above!</p>`;
       }
 
       const admTestsList = document.getElementById("adminTestsList");
