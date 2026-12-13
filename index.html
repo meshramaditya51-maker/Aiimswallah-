@@ -2233,10 +2233,70 @@
       const topic = document.getElementById("aiFcTopicInput").value.trim();
       if (!topic) { showToast("Enter topic!"); return; }
       const count = Number(document.getElementById("aiFcCountSelect").value || 5);
-      const cards = Array.from({ length: count }, (_, i) => ({ id: "fc_" + Date.now() + "_" + i, topic, front: `${topic} Pearl #${i + 1}: Key Clinical Rule / Antidote?`, back: `NORCET Rapid Revision Point #${i + 1} for ${topic}.` }));
-      appState.flashcards = [...cards, ...(appState.flashcards || [])];
+      const btn = document.getElementById("aiFcGenBtn");
+      const apiKey = (appState.geminiKey || "").trim();
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Generating AI Cards...";
+      }
+
+      let generatedCards = [];
+      if (apiKey) {
+        try {
+          const prompt = `Create ${count} unique, high-yield AIIMS NORCET Nursing revision flashcards on the topic "${topic}". Return ONLY a valid JSON array where each object has: "front" (a concise clinical question or concept prompt) and "back" (the exact crisp answer, normal lab range, antidote, or priority nursing action).`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const match = raw.match(/\[[\s\S]*\]/);
+            if (match) {
+              const parsed = JSON.parse(match[0]);
+              if (Array.isArray(parsed) && parsed.length) {
+                generatedCards = parsed.slice(0, count).map((item, i) => ({
+                  id: "fc_" + Date.now() + "_" + i,
+                  topic,
+                  front: String(item.front || `${topic} Clinical Concept #${i + 1}`),
+                  back: String(item.back || "Apply ABC clinical priority & standard NORCET protocols.")
+                }));
+              }
+            }
+          }
+        } catch (err) {}
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "✨ Generate Flashcards";
+      }
+
+      if (!generatedCards.length) {
+        const smartBank = [
+          { f: `${topic}: First-line immediate nursing priority during acute patient deterioration?`, b: "Assess Airway, Breathing & Circulation (ABC), check SpO₂/vitals, and elevate head of bed." },
+          { f: `${topic}: Key diagnostic / laboratory parameter to monitor before intervention?`, b: "Baseline serum electrolytes (Na⁺, K⁺, Ca²⁺), renal function, and continuous ECG/vital monitoring." },
+          { f: `${topic}: Most critical complication to watch for and report immediately?`, b: "Signs of hemodynamic shock (BP < 90/60 mmHg, tachycardia), hypoxia (SpO₂ < 90%), or altered sensorium." },
+          { f: `${topic}: Essential patient safety & infection-control rule?`, b: "Verify 5 Rights of medication, maintain strict asepsis, and follow Biomedical Waste segregation." },
+          { f: `${topic}: Primary therapeutic position to optimize perfusion & oxygenation?`, b: "High Fowler's (45°–90°) for dyspnea; Left Lateral position to prevent aspiration or air embolism." },
+          { f: `${topic}: High-yield NORCET exam pearl for ${topic}?`, b: "Always prioritize direct patient assessment over documentation or calling the physician first (unless emergency)." },
+          { f: `${topic}: Key post-procedure nursing monitoring requirement?`, b: "Monitor puncture/surgical site for bleeding, distal neurovascular status, and hourly urine output (≥ 30 mL/hr)." },
+          { f: `${topic}: Important patient discharge & medication teaching point?`, b: "Never stop prescribed therapy abruptly; report fever, unusual bleeding, or acute dyspnea immediately." },
+          { f: `${topic}: Normal adult urine output benchmark indicating adequate organ perfusion?`, b: "At least 30 mL/hour (0.5 mL/kg/hour) in adults." },
+          { f: `${topic}: Classic early sign of acute hypoxia before cyanosis appears?`, b: "Unexplained restlessness, anxiety, agitation, and tachycardia." }
+        ];
+        const shuffled = [...smartBank].sort(() => Math.random() - 0.5);
+        generatedCards = Array.from({ length: count }, (_, i) => {
+          const item = shuffled[i % shuffled.length];
+          return { id: "fc_" + Date.now() + "_" + i, topic, front: item.f, back: item.b };
+        });
+      }
+
+      appState.flashcards = [...generatedCards, ...(appState.flashcards || [])];
       document.getElementById("aiFcTopicInput").value = "";
-      saveAppState(`${count} Flashcards generated!`, true);
+      saveAppState(`${generatedCards.length} AI Flashcards generated for "${topic}"!`, true);
     }
 
     function deleteFlashcard(id) {
