@@ -1039,7 +1039,6 @@
     let isStudentRegisterMode = false;
     let pendingStudentOtp = "";
 
-    // Null-proof CBT test state so external/preview evaluation of activeCbtTest.title never crashes
     const EMPTY_CBT_TEST = Object.freeze({ id: "", title: "", questions: [] });
     let _activeCbtTestRef = EMPTY_CBT_TEST;
     let isCbtRunning = false;
@@ -1449,7 +1448,6 @@
               submitBtn.disabled = false;
             }
           }
-          // Instant on-screen verification fallback so student registration is never blocked
           document.getElementById("stuOtpBox").classList.remove("hidden");
           document.getElementById("stuOtpHint").textContent = `✅ Instant Verification OTP for ${email}: ${pendingStudentOtp}`;
           document.getElementById("stuOtpInput").value = pendingStudentOtp;
@@ -1471,7 +1469,6 @@
         localStudents[userKey] = newStudent;
         localStorage.setItem("aiimswallah_local_students", JSON.stringify(localStudents));
 
-        // Reset unlocks & modals for fresh student
         unlockedItems = {};
         localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
         document.getElementById("scorecardModal").classList.add("hidden");
@@ -3117,6 +3114,12 @@
       Object.entries(setMap).forEach(([elId, val]) => {
         const el = document.getElementById(elId);
         if (el && document.activeElement !== el) el.value = val;
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
       });
     }
 
