@@ -1,12 +1,8 @@
-[
-     {
-       "relation": ["delegate_permission/common.handle_all_urls"],
-       "target": {
-         "namespace": "android_app",
-         "package_name": "in.aiimswallah.app",
-         "sha256_cert_fingerprints": [
-           "2D:88:42:27:63:C1:95:80:9C:0C:55:81:9A:CA:58:5E:DF:C4:FC:04:07:A0:4A:6B:83:30:26:8A:AE:09:CA:3F"
-         ]
-       }
-     }
-   ]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "in.aiimswallah.app",
+        "sha256_cert_fingerprints": ["5D:E9:69:60:41:31:BC:D3:3C:94:2C:08:E7:10:4B:E9:F4:F3:58:5B:49:13:D5:A2:16:4E:EE:EC:F7:EE:11:4C"]
+      }
+    }]
