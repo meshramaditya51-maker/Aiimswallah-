@@ -1671,7 +1671,76 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
         "Current Affairs 2026": { price: 99, validityDays: 90 }
       };
       hasInitialCloudSyncCompleted = true;
-      saveAppState(`🎉 Restored all ${appState.tests.length} separate tests & synced to Cloud!`, true);
+      pullLegacyNodesAndMerge(true);
+    }
+
+    async function pullLegacyNodesAndMerge(showConfirmToast = false) {
+      const url = getFirebaseBaseUrl();
+      if (!url) return;
+      const legacyNodes = ["aiimswallah_content", "aiimswallah_live", "aiimswallahLive", "aiimswallah_catalog"];
+      const existingTests = toArray(appState.tests, []);
+      const seenTitles = new Set(existingTests.map(t => (t.title || "").trim().toLowerCase()));
+      const seenIds = new Set(existingTests.map(t => t.id));
+      let addedCount = 0;
+
+      for (const node of legacyNodes) {
+        try {
+          const res = await fetch(`${url}/${node}.json`);
+          if (!res.ok) continue;
+          const d = await res.json();
+          if (!d || typeof d !== "object") continue;
+
+          if (!appState.razorpayKey && (d.razorpayKeyId || d.razorpayKey)) appState.razorpayKey = d.razorpayKeyId || d.razorpayKey;
+          if (!appState.geminiKey && (d.geminiApiKey || d.geminiKey)) appState.geminiKey = d.geminiApiKey || d.geminiKey;
+          if (!appState.emailjsPublicKey && (d.emailJsPublicKey || d.emailjsPublicKey)) appState.emailjsPublicKey = d.emailJsPublicKey || d.emailjsPublicKey;
+          if (!appState.emailjsServiceId && (d.emailJsServiceId || d.emailjsServiceId)) appState.emailjsServiceId = d.emailJsServiceId || d.emailjsServiceId;
+          if (!appState.emailjsTemplateId && (d.emailJsTemplateId || d.emailjsTemplateId)) appState.emailjsTemplateId = d.emailJsTemplateId || d.emailjsTemplateId;
+
+          const nodeTests = toArray(d.tests, []);
+          nodeTests.forEach((nt, idx) => {
+            if (!nt || typeof nt !== "object" || !nt.title) return;
+            const normTitle = nt.title.trim().toLowerCase();
+            const qs = toArray(nt.questions, []).map(q => ({
+              ...q,
+              options: toArray(q?.options, ["Option A", "Option B", "Option C", "Option D"])
+            }));
+            if (qs.length > 0 && !seenTitles.has(normTitle) && (!nt.id || !seenIds.has(nt.id))) {
+              const recoveredObj = {
+                ...nt,
+                id: nt.id || `legacy_${node}_${idx}_${Date.now()}`,
+                subject: nt.subject || "AIIMS NORCET",
+                access: nt.access || "paid",
+                negativeMarks: nt.negativeMarks !== undefined ? Number(nt.negativeMarks) : 0.33,
+                questions: qs
+              };
+              existingTests.unshift(recoveredObj);
+              seenTitles.add(normTitle);
+              seenIds.add(recoveredObj.id);
+              addedCount++;
+            }
+          });
+
+          const nodeFcs = toArray(d.flashcards, []);
+          if (nodeFcs.length) {
+            const fcFronts = new Set((appState.flashcards || []).map(f => f.front));
+            nodeFcs.forEach(f => { if (f && f.front && !fcFronts.has(f.front)) { appState.flashcards.push(f); fcFronts.add(f.front); } });
+          }
+
+          const nodeRes = toArray(d.resources, []);
+          if (nodeRes.length) {
+            const resTitles = new Set((appState.resources || []).map(r => r.title));
+            nodeRes.forEach(r => { if (r && r.title && !resTitles.has(r.title)) { appState.resources.push(r); resTitles.add(r.title); } });
+          }
+        } catch (e) {}
+      }
+
+      appState.tests = existingTests;
+      saveAppState(
+        showConfirmToast
+          ? `🎉 All ${appState.tests.length} Tests (including Grand Tests) + Razorpay/Gemini Keys restored!`
+          : (addedCount > 0 ? `🎉 Recovered ${addedCount} Grand Tests from Cloud!` : null),
+        true
+      );
     }
 
     function exportTestsBackupJson() {
@@ -1713,6 +1782,7 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
           }
         }
         hasInitialCloudSyncCompleted = true;
+        await pullLegacyNodesAndMerge(false);
         if (currentUser && currentUser.role === "student") {
           const uKey = emailToKey(currentUser.email);
           const uRes = await fetch(`${url}/aiimswallah_unlocks/${uKey}.json`);
