@@ -438,7 +438,15 @@
           <h2 class="font-black text-base text-slate-900">⚙️ AIIMSWALLAH Live Faculty CMS</h2>
           <p class="text-xs text-slate-500">Saare changes Firebase Realtime Cloud par sync hote hain — bina Play Store update ke live!</p>
         </div>
-        <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">Save & Sync Cloud Now ☁️</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportTestsBackupJson()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow">📥 Export JSON Backup</button>
+          <label class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow cursor-pointer">
+            📤 Import JSON Backup
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importTestsBackupJson(event)" />
+          </label>
+          <button type="button" onclick="restoreCloudBackup()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">♻️ Restore Cloud Backup</button>
+          <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">Save & Sync Cloud Now ☁️</button>
+        </div>
       </div>
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -1046,6 +1054,7 @@
     let selectedIbqAnswers = {};
     let isStudentRegisterMode = false;
     let pendingStudentOtp = "";
+    let hasInitialCloudSyncCompleted = false;
 
     const EMPTY_CBT_TEST = Object.freeze({ id: "", title: "", questions: [] });
     let _activeCbtTestRef = EMPTY_CBT_TEST;
@@ -1287,41 +1296,134 @@
       return { price: fallbackPrice, validityDays: 90 };
     }
 
-    async function pushStateToFirebase() {
+    async function pushStateToFirebase(forceOverwrite = false) {
       const url = getFirebaseBaseUrl();
       if (!url) return;
+      if (!hasInitialCloudSyncCompleted && !forceOverwrite) {
+        await pullStateFromFirebase();
+      }
+      const localTests = toArray(appState.tests, []);
       try {
+        const checkRes = await fetch(`${url}/aiimswallah_cms.json`);
+        if (checkRes.ok) {
+          const remoteData = await checkRes.json();
+          const remoteTests = remoteData && typeof remoteData === "object" ? toArray(remoteData.tests, []) : [];
+          // Anti-Wipe Guard: Never let a fresh/default 1-test state overwrite existing cloud tests!
+          if (!forceOverwrite && remoteTests.length > 1 && localTests.length <= 1) {
+            appState = normalizeAppState({ ...appState, ...remoteData });
+            localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+            renderAll();
+            showToast(`🛡️ Protected! Restored ${remoteTests.length} existing tests from Cloud.`);
+            return;
+          }
+          // Preserve previous cloud state into rolling backup slot before updating
+          if (remoteTests.length > 0 && localTests.length >= remoteTests.length) {
+            fetch(`${url}/aiimswallah_cms_snapshot_prev.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(remoteData)
+            }).catch(() => {});
+          }
+        }
+      } catch (e) {}
+
+      const payload = {
+        ticker: appState.ticker,
+        targetExamName: appState.targetExamName,
+        targetExamDate: appState.targetExamDate,
+        proPrice: appState.proPrice,
+        discountPct: appState.discountPct,
+        proValidityDays: appState.proValidityDays,
+        showProBanner: appState.showProBanner !== false,
+        geminiKey: appState.geminiKey || "",
+        razorpayKey: appState.razorpayKey || "",
+        supportWhatsapp: appState.supportWhatsapp || "919999999999",
+        supportEmail: appState.supportEmail || "support@aiimswallah.in",
+        emailjsServiceId: appState.emailjsServiceId || "",
+        emailjsTemplateId: appState.emailjsTemplateId || "",
+        emailjsPublicKey: appState.emailjsPublicKey || "",
+        folderBatches: appState.folderBatches || {},
+        coupons: appState.coupons || [],
+        ibqs: appState.ibqs || [],
+        tests: localTests,
+        flashcards: appState.flashcards || [],
+        resources: appState.resources || [],
+        qotd: appState.qotd,
+        sales: appState.sales || [],
+        reports: appState.reports || [],
+        supportTickets: appState.supportTickets || []
+      };
+      try {
+        if (localTests.length > 1) {
+          fetch(`${url}/aiimswallah_cms_backup.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        }
         await fetch(`${url}/aiimswallah_cms.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ticker: appState.ticker,
-            targetExamName: appState.targetExamName,
-            targetExamDate: appState.targetExamDate,
-            proPrice: appState.proPrice,
-            discountPct: appState.discountPct,
-            proValidityDays: appState.proValidityDays,
-            showProBanner: appState.showProBanner !== false,
-            geminiKey: appState.geminiKey || "",
-            razorpayKey: appState.razorpayKey || "",
-            supportWhatsapp: appState.supportWhatsapp || "919999999999",
-            supportEmail: appState.supportEmail || "support@aiimswallah.in",
-            emailjsServiceId: appState.emailjsServiceId || "",
-            emailjsTemplateId: appState.emailjsTemplateId || "",
-            emailjsPublicKey: appState.emailjsPublicKey || "",
-            folderBatches: appState.folderBatches || {},
-            coupons: appState.coupons || [],
-            ibqs: appState.ibqs || [],
-            tests: appState.tests || [],
-            flashcards: appState.flashcards || [],
-            resources: appState.resources || [],
-            qotd: appState.qotd,
-            sales: appState.sales || [],
-            reports: appState.reports || [],
-            supportTickets: appState.supportTickets || []
-          })
+          body: JSON.stringify(payload)
         });
       } catch (e) {}
+    }
+
+    function exportTestsBackupJson() {
+      try {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `AIIMSWALLAH_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast("📥 Backup JSON file downloaded!");
+      } catch (e) {
+        showToast("Could not export backup.");
+      }
+    }
+
+    function importTestsBackupJson(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && typeof parsed === "object" && (parsed.tests || parsed.ibqs || parsed.flashcards)) {
+            appState = normalizeAppState({ ...appState, ...parsed });
+            hasInitialCloudSyncCompleted = true;
+            saveAppState(`✅ Restored ${(appState.tests || []).length} tests from JSON Backup!`, true);
+          } else {
+            showToast("Invalid backup JSON file!");
+          }
+        } catch (err) {
+          showToast("Error reading backup JSON file!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function restoreCloudBackup() {
+      const url = getFirebaseBaseUrl();
+      if (!url) return;
+      showToast("⏳ Checking Firebase Cloud Backups...");
+      try {
+        for (const path of ["aiimswallah_cms_backup.json", "aiimswallah_cms_snapshot_prev.json"]) {
+          const res = await fetch(`${url}/${path}`);
+          const backup = res.ok ? await res.json() : null;
+          if (backup && typeof backup === "object" && toArray(backup.tests, []).length > 1) {
+            appState = normalizeAppState({ ...appState, ...backup });
+            hasInitialCloudSyncCompleted = true;
+            saveAppState(`♻️ Restored ${appState.tests.length} Tests from Cloud Backup!`, true);
+            return;
+          }
+        }
+        showToast("No multi-test cloud backup found. Re-import from your Bulk Paste files!");
+      } catch (e) {
+        showToast("Could not connect to Firebase backup.");
+      }
     }
 
     async function pullStateFromFirebase() {
@@ -1332,10 +1434,16 @@
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === "object") {
+            const remoteTests = toArray(data.tests, []);
+            const localTests = toArray(appState.tests, []);
+            if (remoteTests.length <= 1 && localTests.length > 1) {
+              data.tests = localTests;
+            }
             appState = normalizeAppState({ ...appState, ...data });
             localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
           }
         }
+        hasInitialCloudSyncCompleted = true;
         if (currentUser && currentUser.role === "student") {
           const uKey = emailToKey(currentUser.email);
           const uRes = await fetch(`${url}/aiimswallah_unlocks/${uKey}.json`);
@@ -2226,7 +2334,7 @@
             <span style="color:#475569;">Rationale: ${item.rationale || ""}</span>
           </div>
         `).join("")}
-        <script>window.onload = function(){ window.print(); };<\/script>
+        <script>window.onload = function(){ window.print(); };<` + `/script>
         </body></html>
       `);
       printWin.document.close();
@@ -2684,7 +2792,7 @@
       document.getElementById("scorecardModal").classList.remove("hidden");
     }
 
-    async function explainScorecardQuestion(idx) {
+    function explainScorecardQuestion(idx) {
       if (!currentScorecardRec || !currentScorecardRec.reviewItems[idx]) return;
       const item = currentScorecardRec.reviewItems[idx];
       const box = document.getElementById(`scAiExp_${idx}`);
@@ -2701,20 +2809,24 @@
       const apiKey = (appState.geminiKey || "").trim();
       if (apiKey) {
         box.textContent = "⏳ Gemini AI is analyzing all 4 options & clinical priority...";
-        try {
-          const prompt = `You are an expert AIIMS NORCET Nursing Officer Educator. Explain this MCQ concisely in 4 short bullet points:\nQuestion: ${item.question}\nOptions: ${opts.map((o, i) => `${["A", "B", "C", "D"][i]}) ${o}`).join(", ")}\nCorrect Answer: ${rightOpt}\nInclude: 1) Why ${rightOpt} is clinically best, 2) Why the other options are incorrect/lower priority, and 3) One high-yield NORCET exam pearl.`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (aiText) {
-            box.textContent = `✨ Gemini AI Clinical Breakdown:\n${aiText.trim()}`;
-            return;
-          }
-        } catch (e) {}
+        (async () => {
+          try {
+            const prompt = `You are an expert AIIMS NORCET Nursing Officer Educator. Explain this MCQ concisely in 4 short bullet points:\nQuestion: ${item.question}\nOptions: ${opts.map((o, i) => `${["A", "B", "C", "D"][i]}) ${o}`).join(", ")}\nCorrect Answer: ${rightOpt}\nInclude: 1) Why ${rightOpt} is clinically best, 2) Why the other options are incorrect/lower priority, and 3) One high-yield NORCET exam pearl.`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (aiText) {
+              box.textContent = `✨ Gemini AI Clinical Breakdown:\n${aiText.trim()}`;
+              return;
+            }
+          } catch (e) {}
+          box.textContent = `✨ AI Clinical Breakdown:\n• ✅ Why "${rightOpt}" is Correct: ${item.rationale || "Directly addresses the primary physiological mechanism and immediate patient safety."}\n• ❌ Why Other Options Are Distractors (${wrongOpts}): These choices either fail to address the root clinical mechanism, risk secondary complications, or represent lower-priority actions.\n• 🎯 NORCET Exam Pearl: Always compare all 4 options against ABC (Airway, Breathing, Circulation) and exact standard clinical values.`;
+        })();
+        return;
       }
 
       box.textContent = `✨ AI Clinical Breakdown:\n• ✅ Why "${rightOpt}" is Correct: ${item.rationale || "Directly addresses the primary physiological mechanism and immediate patient safety."}\n• ❌ Why Other Options Are Distractors (${wrongOpts}): These choices either fail to address the root clinical mechanism, risk secondary complications, or represent lower-priority actions.\n• 🎯 NORCET Exam Pearl: Always compare all 4 options against ABC (Airway, Breathing, Circulation) and exact standard clinical values.`;
