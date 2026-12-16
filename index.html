@@ -267,7 +267,7 @@
       <section id="stab-tests" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 class="font-black text-base text-slate-900">📝 CBT Mock Test Series (Folder-Wise)</h3>
-          <span class="text-xs font-bold text-slate-500">+1.0 Correct • -0.33 Negative Marking</span>
+          <span class="text-xs font-bold text-slate-500">+1.0 Correct • -0.33 / -0.25 Negative Marking</span>
         </div>
         <div id="studentSubjectFilterBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="studentBatchBannerBox"></div>
@@ -439,12 +439,8 @@
           <p class="text-xs text-slate-500">Saare changes Firebase Realtime Cloud par sync hote hain — bina Play Store update ke live!</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="exportTestsBackupJson()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow">📥 Export JSON Backup</button>
-          <label class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow cursor-pointer">
-            📤 Import JSON Backup
-            <input type="file" accept=".json,application/json" class="hidden" onchange="importTestsBackupJson(event)" />
-          </label>
-          <button type="button" onclick="restoreCloudBackup()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">♻️ Restore Cloud Backup</button>
+          <button type="button" onclick="restoreAllPreviousTests()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">⚡ Restore All 14 Previous Tests</button>
+          <button type="button" onclick="exportTestsBackupJson()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow">📥 Export JSON</button>
           <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">Save & Sync Cloud Now ☁️</button>
         </div>
       </div>
@@ -654,7 +650,7 @@
             <p id="revTotalSales" class="text-2xl font-black text-slate-900 mt-1">0</p>
           </div>
           <div class="bg-white rounded-3xl p-4 border border-slate-200">
-            <span class="text-[10px] font-extrabold uppercase text-slate-500">👥 Registered Students</span>
+            <span class="text-[10px] font-extrabold uppercase text-slate-500">👥 Total Logged-In Students</span>
             <p id="revTotalStudents" class="text-2xl font-black text-indigo-700 mt-1">0</p>
           </div>
         </div>
@@ -677,7 +673,16 @@
           <div id="adminReportsList" class="space-y-2 text-xs"></div>
         </div>
         <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
-          <h3 class="font-extrabold text-sm text-slate-900">👥 Registered Students & Moderation</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">👥 All Logged-In & Registered Students (Cloud + Local Vault)</h3>
+              <p class="text-[11px] text-slate-500">Har student ka Email, Target Exam, Joining Date, Last Login aur Login Count yahan permanent surakshit rehta hai.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="loadAdminStudentsAndSales()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs">🔄 Refresh Cloud</button>
+              <button type="button" onclick="exportStudentsCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">📥 Download CSV</button>
+            </div>
+          </div>
           <div id="adminStudentsList" class="space-y-2 text-xs"></div>
         </div>
       </section>
@@ -736,7 +741,7 @@
     </main>
   </div>
 
-  <!-- CBT EXAM MODAL (CLEAN - NO WATERMARK OVERLAY) -->
+  <!-- CBT EXAM MODAL -->
   <div id="cbtModal" class="fixed inset-0 z-50 hidden bg-slate-50 w-screen h-screen overflow-hidden flex flex-col">
     <div class="bg-slate-950 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-800">
       <div class="min-w-0">
@@ -897,6 +902,333 @@
     const DEFAULT_FIREBASE_URL = "https://aiimswallah-c2974-default-rtdb.asia-southeast1.firebasedatabase.app";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    function parsePipeQuestionsBlock(raw) {
+      const ansMap = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+      const out = [];
+      const blocks = String(raw || "")
+        .replace(/\r\n/g, "\n")
+        .split(/\n\s*\n+|(?=\n\s*(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]))/i)
+        .map(b => b.trim())
+        .filter(Boolean);
+      blocks.forEach(block => {
+        const cleanBlock = block.replace(/\n+/g, " ");
+        const parts = cleanBlock.split(/\s*\|\s*(?=(?:A|B|C|D|Ans|Answer|Correct|Rat|Rationale|Exp|Explanation)\s*[:.)])/i);
+        let qText = "", optA = "", optB = "", optC = "", optD = "", ansKey = "A", ratText = "Apply clinical priority & safety.";
+        parts.forEach((part, idx) => {
+          const p = part.trim();
+          if (idx === 0) qText = p.replace(/^(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
+          else if (/^A\s*[:.)]/i.test(p)) optA = p.replace(/^A\s*[:.)]\s*/i, "").trim();
+          else if (/^B\s*[:.)]/i.test(p)) optB = p.replace(/^B\s*[:.)]\s*/i, "").trim();
+          else if (/^C\s*[:.)]/i.test(p)) optC = p.replace(/^C\s*[:.)]\s*/i, "").trim();
+          else if (/^D\s*[:.)]/i.test(p)) optD = p.replace(/^D\s*[:.)]\s*/i, "").trim();
+          else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(p)) {
+            const m = p.match(/^(?:Ans(?:wer)?|Correct)\s*[:.)]\s*([A-D1-4])/i);
+            if (m) ansKey = m[1].toUpperCase();
+          } else if (/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]/i.test(p)) {
+            ratText = p.replace(/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]\s*/i, "").trim();
+          }
+        });
+        if (qText && optA && optB) {
+          out.push({ question: qText, options: [optA, optB, optC || "None", optD || "All"], correct: ansMap[ansKey] ?? 0, rationale: ratText });
+        }
+      });
+      return out;
+    }
+
+    function buildPreviousRecoveredTests() {
+      const packs = [
+        {
+          id: "t_norcet_s1_p1", title: "AIIMS NORCET Set 1 - Part 1: Fundamentals of Nursing (20 MCQs)", subject: "AIIMS NORCET", access: "paid", neg: 0.33,
+          raw: `Q: A patient with acute pulmonary edema is severely dyspneic with SpO2 85% and pink frothy sputum. Which immediate position should the nurse place the patient in? | A: Supine with feet elevated | B: High Fowler's position with legs dependent | C: Left Sims' lateral position | D: Trendelenburg position | Ans: B | Rat: High Fowler's position with legs dangling decreases venous return (preload) to the congested left ventricle and maximizes diaphragmatic expansion.
+Q: While removing a central venous catheter (CVC), which maneuver and position prevent venous air embolism? | A: Deep inspiration in sitting position | B: Valsalva maneuver in left lateral Trendelenburg position | C: Rapid coughing in supine position | D: Prone position with neck extended | Ans: B | Rat: The Valsalva maneuver increases intrathoracic pressure, and left lateral Trendelenburg (Durant's) position traps any air bubbles in the right ventricular apex away from the pulmonary artery.
+Q: Which intravenous cannula gauge and color code is most appropriate for rapid fluid resuscitation and packed RBC transfusion in an adult trauma patient? | A: 24G Yellow | B: 22G Blue | C: 18G Green | D: 26G Violet | Ans: C | Rat: An 18G Green IV cannula delivers ~90 mL/min and has a wide bore that prevents mechanical RBC hemolysis during blood transfusion.
+Q: According to Biomedical Waste Management guidelines, where must a nurse discard a used metallic IV cannula stylet and suturing needle? | A: Yellow infectious bag | B: Red recyclable plastic bag | C: White translucent puncture-proof container | D: Black general waste bin | Ans: C | Rat: Sharp metallic items must go directly into puncture-proof white translucent containers to prevent needlestick injuries.
+Q: A post-lumbar puncture patient complains of a throbbing occipital headache that worsens on sitting up. What is the priority nursing intervention? | A: Place in High Fowler's position | B: Maintain flat supine position and encourage oral/IV hydration | C: Restrict all fluids for 24 hours | D: Apply ice pack to the lumbar puncture site | Ans: B | Rat: Post-dural puncture headache results from CSF leakage; lying flat reduces hydrostatic pressure at the dural tear and hydration promotes CSF replenishment.
+Q: Which oxygen delivery device delivers the most precise, fixed FiO2 (24%–60%) for a patient with chronic hypercapnic COPD? | A: Nasal cannula | B: Simple face mask | C: Venturi mask | D: Non-rebreather mask | Ans: C | Rat: Venturi masks use color-coded jet adapters (Bernoulli principle) to deliver an exact FiO2 independent of the patient's respiratory rate or tidal volume.
+Q: What is the target oxygen saturation (SpO2) range for a patient admitted with acute exacerbation of COPD? | A: 98% – 100% | B: 88% – 92% | C: 80% – 84% | D: 95% – 99% | Ans: B | Rat: Keeping SpO2 at 88%–92% ensures adequate oxygenation while preventing hyperoxia-induced hypercapnia (Haldane effect and V/Q mismatch).
+Q: A patient receives a unit of packed red blood cells (PRBCs). Within 15 minutes, the patient develops chills, fever, flank pain, and dark urine. What is the first nursing action? | A: Slow the transfusion rate to 10 drops/min | B: Stop the blood transfusion immediately and keep the vein open with 0.9% Normal Saline using new tubing | C: Administer oral paracetamol and continue monitoring | D: Flush the existing blood tubing with 5% Dextrose | Ans: B | Rat: Acute hemolytic transfusion reaction requires immediate cessation of blood infusion and maintaining IV access with fresh 0.9% NS tubing before notifying the physician and blood bank.
+Q: Which method is the gold standard for confirming initial placement of a newly inserted nasogastric (NG) feeding tube before starting feeds? | A: Auscultating air insufflation over the epigastrium | B: Chest/Abdominal X-ray visualization | C: Observing for coughing or cyanosis | D: Measuring external tube length alone | Ans: B | Rat: Radiographic X-ray confirmation is the only definitive gold standard to ensure the tube tip lies below the diaphragm in the stomach and not in the bronchial tree.
+Q: What is the maximum duration a nurse should apply continuous suction during endotracheal suctioning of an adult patient? | A: 5 seconds | B: 10 – 15 seconds | C: 30 seconds | D: 45 seconds | Ans: B | Rat: Limiting suctioning to 10–15 seconds per pass prevents severe alveolar hypoxia, atelectasis, and vagal-induced bradycardia.
+Q: When administering a cleansing soap-suds enema to an adult patient, in which position should the nurse place the client? | A: Right Sims' position | B: Left Sims' position | C: Lithotomy position | D: Prone position | Ans: B | Rat: Left Sims' position places the descending and sigmoid colon downward, utilizing gravity to facilitate deeper solution flow.
+Q: What is the minimum recommended duration for hand rubbing with an alcohol-based hand rub when hands are not visibly soiled? | A: 5 – 10 seconds | B: 20 – 30 seconds | C: 60 – 90 seconds | D: 2 minutes | Ans: B | Rat: WHO hand hygiene guidelines mandate 20–30 seconds for alcohol hand rub and 40–60 seconds for soap-and-water handwashing.
+Q: A nurse is caring for a patient with active pulmonary tuberculosis. Which infection-control precaution is mandatory? | A: Droplet precautions with surgical mask | B: Airborne precautions with fit-tested N95 respirator and negative-pressure room | C: Contact precautions with gown and gloves only | D: Positive-pressure protective isolation | Ans: B | Rat: Mycobacterium tuberculosis spreads via airborne droplet nuclei (< 5 microns), requiring Airborne Infection Isolation Room (AIIR) and N95 respiratory protection.
+Q: Immediately following a percutaneous right-sided liver biopsy, in which position should the nurse place the patient? | A: Left lateral decubitus position | B: Right lateral position with a small pillow under the costal margin | C: High Fowler's position | D: Supine with knees flexed | Ans: B | Rat: Lying on the right side compresses the liver capsule against the chest wall, promoting tamponade and preventing post-biopsy hemorrhage.
+Q: What is the normal adult serum osmolality range? | A: 135 – 145 mOsm/kg | B: 275 – 295 mOsm/kg | C: 310 – 340 mOsm/kg | D: 210 – 240 mOsm/kg | Ans: B | Rat: Normal plasma osmolality is 275–295 mOsm/kg, tightly regulated by ADH (vasopressin) and thirst mechanisms.
+Q: Which blood pressure cuff size error produces a falsely HIGH blood pressure reading? | A: Cuff bladder too wide | B: Cuff bladder too narrow or wrapped too loosely | C: Arm positioned above heart level | D: Deflating the cuff too rapidly | Ans: B | Rat: A cuff that is too narrow or loose requires excessive inflation pressure to occlude the brachial artery, yielding an artificially elevated BP reading.
+Q: A patient with a Foley catheter has had zero urine output for the past 2 hours after abdominal surgery. What should the nurse check first? | A: Administer IV furosemide 40 mg | B: Inspect the catheter tubing for kinks, dependent loops, or obstruction | C: Remove the Foley catheter immediately | D: Obtain a renal ultrasound | Ans: B | Rat: Mechanical obstruction or kinking of the drainage tubing is the most common reversible cause of sudden anuria in catheterized patients.
+Q: Which electrolyte imbalance is indicated by positive Chvostek's sign and Trousseau's sign? | A: Hyperkalemia | B: Hypocalcemia | C: Hypernatremia | D: Hypermagnesemia | Ans: B | Rat: Low ionized calcium increases peripheral neuromuscular excitability, eliciting facial nerve twitching (Chvostek's) and carpal spasm during cuff inflation (Trousseau's).
+Q: A nurse prepares to instill ear drops in an adult patient. How should the pinna be pulled to straighten the external auditory canal? | A: Downward and backward | B: Upward and backward | C: Downward and forward | D: Straight outward | Ans: B | Rat: In adults and children > 3 years, the pinna is pulled upward and backward; in infants/children < 3 years, it is pulled downward and backward.
+Q: Which parenteral nutrition complication occurs if a Total Parenteral Nutrition (TPN) infusion is abruptly discontinued? | A: Severe hyperglycemia | B: Rebound hypoglycemia | C: Hyperkalemia | D: Metabolic alkalosis | Ans: B | Rat: High endogenous insulin levels stimulated by concentrated dextrose in TPN continue acting after abrupt cessation, causing rapid rebound hypoglycemia; infuse 10% Dextrose if TPN runs out.`
+        },
+        {
+          id: "t_norcet_s1_p2", title: "AIIMS NORCET Set 1 - Part 2: Medical-Surgical Nursing (20 MCQs)", subject: "AIIMS NORCET", access: "paid", neg: 0.33,
+          raw: `Q: A patient arrives in the emergency room with crushing substernal chest pain radiating to the left arm, diaphoresis, and ST-segment elevation in leads V1–V4. Which coronary artery is most likely occluded? | A: Right Coronary Artery (RCA) | B: Left Anterior Descending (LAD) artery | C: Left Circumflex (LCx) artery | D: Posterior Descending Artery | Ans: B | Rat: Leads V1–V4 reflect the anterior wall of the left ventricle supplied by the Left Anterior Descending (LAD) artery ('widow-maker').
+Q: Before administering sublingual Nitroglycerin to a patient with acute angina, which assessment finding requires the nurse to withhold the medication? | A: Heart rate 84 beats/min | B: Blood pressure 86/54 mmHg | C: Respiratory rate 20 breaths/min | D: SpO2 95% on room air | Ans: B | Rat: Nitroglycerin is a potent vasodilator that lowers preload and systemic BP; giving it when systolic BP < 90 mmHg can precipitate profound hypotension.
+Q: A client with heart failure prescribed Digoxin and Furosemide reports nausea, blurred yellow-green halos, and has an apical pulse of 52 beats/min. Which lab result most likely contributed to this toxicity? | A: Serum Na+ 140 mEq/L | B: Serum K+ 2.9 mEq/L | C: Serum Ca2+ 9.5 mg/dL | D: Serum Mg2+ 2.0 mEq/L | Ans: B | Rat: Loop diuretic-induced hypokalemia (< 3.5 mEq/L) increases myocardial binding of digoxin to Na+/K+-ATPase pumps, precipitating digitalis toxicity.
+Q: Which triad of clinical signs (Cushing's Triad) indicates late Increased Intracranial Pressure (ICP) and impending brainstem herniation? | A: Hypotension, tachycardia, tachypnea | B: Systolic hypertension with widening pulse pressure, bradycardia, and irregular respiration | C: Hypotension, muffled heart sounds, JVD | D: Fever, nuchal rigidity, photophobia | Ans: B | Rat: Cushing's triad reflects brainstem ischemia from rising ICP, triggering sympathetic hypertension followed by baroreceptor bradycardia.
+Q: A patient admitted with ischemic stroke arrives 90 minutes after symptom onset. Which diagnostic test is mandatory before administering IV Alteplase (tPA)? | A: Carotid duplex ultrasound | B: Non-contrast CT scan of the brain | C: Lumbar puncture | D: Electroencephalogram (EEG) | Ans: B | Rat: A non-contrast head CT rapidly excludes intracranial hemorrhage, which is an absolute contraindication to fibrinolytic therapy.
+Q: During neurological assessment, a head-injury patient opens eyes only to painful stimuli, utters incomprehensible sounds, and shows abnormal flexion (decorticate posturing). What is the Glasgow Coma Scale (GCS) score? | A: 6 | B: 7 | C: 8 | D: 9 | Ans: B | Rat: Eye opening to pain (E2) + Incomprehensible sounds (V2) + Abnormal flexion (M3) = 7. A GCS <= 8 indicates coma requiring airway intubation.
+Q: A patient with a closed chest tube drainage system for pneumothorax exhibits continuous bubbling in the water-seal chamber. How should the nurse interpret this finding? | A: Normal lung re-expansion | B: Presence of an air leak in the drainage system | C: Obstruction of the chest tube | D: Excessive suction pressure | Ans: B | Rat: Intermittent tidaling and bubbling during expiration/coughing are normal initially, whereas continuous bubbling indicates an air leak.
+Q: If a chest tube accidentally disconnects from the water-seal drainage unit, what is the immediate priority nursing action? | A: Clamp the chest tube tightly with two hemostats | B: Submerge the open distal end of the chest tube 2 cm below sterile water | C: Apply an airtight petroleum gauze over the open tube tip | D: Ask the patient to inhale deeply and hold breath | Ans: B | Rat: Placing the open tube end into sterile water creates a temporary water seal that lets air escape while preventing atmospheric air from entering.
+Q: A patient with Diabetic Ketoacidosis (DKA) has blood glucose 510 mg/dL, pH 7.18, and serum potassium 3.0 mEq/L. What is the priority nursing intervention before starting IV Regular Insulin? | A: Administer IV regular insulin bolus immediately | B: Hold insulin and initiate prescribed IV potassium replacement first | C: Administer IV sodium bicarbonate | D: Restrict IV normal saline | Ans: B | Rat: Insulin drives extracellular potassium into cells; starting insulin when K+ < 3.3 mEq/L can cause fatal hypokalemic cardiac arrest.
+Q: Following a subtotal thyroidectomy, a patient develops stridor, hoarseness, and severe respiratory distress. Which emergency equipment should be immediately available at the bedside? | A: Incentive spirometer | B: Tracheostomy tray and suction apparatus | C: Nasogastric tube | D: Sengstaken-Blakemore tube | Ans: B | Rat: Post-thyroidectomy hematoma or bilateral recurrent laryngeal nerve injury can cause acute airway obstruction requiring emergency tracheostomy.
+Q: Which classic symptom triad characterizes Cardiac Tamponade (Beck's Triad)? | A: Hypertension, bradycardia, bradypnea | B: Hypotension, Jugular Venous Distension (JVD), and muffled heart sounds | C: Jaundice, fever, right upper quadrant pain | D: Tremor, exophthalmos, tachycardia | Ans: B | Rat: Fluid in the pericardial sac compresses the heart chambers, reducing cardiac output, backing up venous blood, and muffling heart tones.
+Q: A patient with Cirrhosis and esophageal varices is prescribed oral Lactulose. Which clinical outcome confirms that Lactulose is effective? | A: Increased urine output > 60 mL/hr | B: 2–3 soft stools per day and improved mental alertness (decreased serum ammonia) | C: Resolution of peripheral pitting edema | D: Normalization of prothrombin time | Ans: B | Rat: Lactulose traps ammonia (NH3) as ammonium (NH4+) in the acidic colon and expels it via stool, reversing hepatic encephalopathy.
+Q: Which nursing assessment is essential before using a patient's forearm Arteriovenous (AV) fistula for hemodialysis? | A: Measure blood pressure in the fistula arm | B: Palpate for a thrill and auscultate for a bruit over the fistula | C: Draw routine venous blood samples from the fistula | D: Apply a tight tourniquet above the fistula | Ans: B | Rat: A palpable thrill and audible bruit confirm fistula patency; BP cuffs and venipuncture are strictly contraindicated on that arm.
+Q: A patient with Myasthenia Gravis develops severe generalized muscle weakness, dysphagia, and respiratory insufficiency. Which diagnostic test differentiates Myasthenic Crisis from Cholinergic Crisis? | A: Lumbar puncture | B: Edrophonium (Tensilon) test | C: Electromyography (EMG) | D: Serum creatine kinase | Ans: B | Rat: Edrophonium temporarily improves muscle strength in Myasthenic Crisis but worsens weakness in Cholinergic Crisis.
+Q: Which dietary modification is most appropriate for a patient diagnosed with Celiac Disease? | A: High-protein, low-fat diet | B: Strict lifelong gluten-free diet (avoid wheat, barley, rye) | C: Low-purine diet | D: High-fiber bran and whole wheat diet | Ans: B | Rat: Gluten triggers autoimmune villous atrophy in the small intestine; eliminating wheat, barley, and rye restores mucosal absorption.
+Q: A patient with Acute Pancreatitis reports severe epigastric pain radiating to the back. Which position provides the greatest pain relief? | A: Flat supine position | B: Sitting upright and leaning forward (or fetal side-lying position) | C: Trendelenburg position | D: Prone position | Ans: B | Rat: Leaning forward flexes the spine and relieves tension on the inflamed retroperitoneal pancreas.
+Q: Which diagnostic test is the gold standard for confirming Acute Pulmonary Embolism (PE)? | A: Chest X-ray | B: CT Pulmonary Angiography (CTPA) | C: Sputum culture | D: Peak expiratory flow rate | Ans: B | Rat: CTPA directly visualizes filling defects (thrombi) inside the pulmonary arterial vasculature.
+Q: A patient with Ulcerative Colitis experiences 12 bloody stools per day, fever 38.8°C, tachycardia, and marked abdominal distension. Which life-threatening complication should the nurse suspect? | A: Pyloric stenosis | B: Toxic megacolon | C: Hiatal hernia | D: Appendicitis | Ans: B | Rat: Toxic megacolon is acute non-obstructive colonic dilation (> 6 cm) carrying a high risk of perforation and peritonitis.
+Q: Which finding in a patient with a plaster leg cast indicates Acute Compartment Syndrome? | A: Mild itching beneath the cast | B: Severe unrelieved pain on passive stretching of toes despite analgesics, with paresthesia | C: Warm pink toes with brisk capillary refill | D: Cast feeling slightly damp after application | Ans: B | Rat: Pain out of proportion to injury—especially pain with passive muscle stretch—and paresthesia are the earliest hallmarks of compartment syndrome.
+Q: A client with Addison's disease presents with BP 76/42 mmHg, serum Na+ 122 mEq/L, K+ 6.1 mEq/L, and confusion (Addisonian Crisis). What is the priority IV medication? | A: IV Regular Insulin | B: IV Hydrocortisone sodium succinate and 0.9% Normal Saline | C: IV Furosemide | D: IV Potassium Chloride | Ans: B | Rat: Addisonian crisis requires immediate IV glucocorticoid (hydrocortisone) replacement and rapid isotonic saline resuscitation.`
+        },
+        {
+          id: "t_norcet_s1_p3", title: "AIIMS NORCET Set 1 - Part 3: Critical Care & Calculations (20 MCQs)", subject: "AIIMS NORCET", access: "paid", neg: 0.33,
+          raw: `Q: According to AHA ACLS guidelines, what is the immediate next action after delivering an unsynchronized defibrillation shock (200 J) for Ventricular Fibrillation? | A: Check carotid pulse for 10 seconds | B: Resume high-quality chest compressions immediately for 2 minutes (5 cycles) | C: Administer IV Atropine 1 mg | D: Analyze cardiac rhythm immediately | Ans: B | Rat: Chest compressions must resume immediately after shock delivery without pausing for a pulse check to maintain coronary perfusion pressure.
+Q: Which two cardiac arrest rhythms are classified as NON-SHOCKABLE and managed with CPR and Epinephrine 1 mg IV rather than defibrillation? | A: Ventricular Fibrillation and Pulseless VT | B: Asystole and Pulseless Electrical Activity (PEA) | C: Supraventricular Tachycardia and Atrial Flutter | D: Torsades de Pointes and Ventricular Fibrillation | Ans: B | Rat: Asystole and PEA have no disorganized fibrillating myocardial activity; defibrillation further stuns the heart.
+Q: A 70 kg adult patient sustains deep partial-thickness burns covering 40% of total body surface area (TBSA). Using the Parkland formula, what is the required Ringer's Lactate infusion rate during the FIRST 8 hours post-burn? | A: 350 mL/hr | B: 700 mL/hr | C: 1,400 mL/hr | D: 560 mL/hr | Ans: B | Rat: Total 24-hr fluid = 4 mL × 70 kg × 40% = 11,200 mL. Half (5,600 mL) in first 8 hrs: 5,600 ÷ 8 = 700 mL/hr.
+Q: An arterial blood gas (ABG) analysis reveals: pH 7.30, PaCO2 58 mmHg, and HCO3- 29 mEq/L. How is this acid-base disturbance interpreted? | A: Uncompensated respiratory acidosis | B: Partially compensated respiratory acidosis | C: Fully compensated metabolic alkalosis | D: Uncompensated metabolic acidosis | Ans: B | Rat: pH < 7.35 with elevated PaCO2 > 45 mmHg and elevated HCO3- > 26 mEq/L (compensation underway, pH not yet normalized) = partially compensated respiratory acidosis.
+Q: A physician orders 1,200 mL of Normal Saline to infuse over 10 hours using a macrodrip set with a drop factor of 15 gtt/mL. What is the correct drip rate? | A: 20 drops/min | B: 30 drops/min | C: 45 drops/min | D: 60 drops/min | Ans: B | Rat: Flow rate = (1,200 mL × 15 gtt/mL) ÷ (10 hrs × 60 min) = 18,000 ÷ 600 = 30 drops/min.
+Q: A patient develops acute Anaphylactic Shock minutes after receiving IV Ceftriaxone, presenting with stridor, wheezing, and BP 74/40 mmHg. What is the first-line drug and route? | A: Hydrocortisone 100 mg IV | B: Epinephrine (1:1000) 0.3–0.5 mg IM into the anterolateral thigh | C: Diphenhydramine 50 mg IV | D: Albuterol nebulization | Ans: B | Rat: Intramuscular Epinephrine in the vastus lateralis rapidly reverses airway edema, bronchospasm, and vasodilatory shock.
+Q: Which specific antidote should be administered for life-threatening respiratory depression caused by an opioid (Morphine/Fentanyl) overdose? | A: Flumazenil | B: Naloxone | C: N-Acetylcysteine | D: Protamine Sulfate | Ans: B | Rat: Naloxone is a competitive opioid receptor antagonist that rapidly restores spontaneous respirations.
+Q: A patient brought to the emergency department after accidental Organophosphate insecticide ingestion exhibits pinpoint pupils, salivation, bronchorrhea, and bradycardia. Which two antidotes are indicated? | A: Naloxone and Flumazenil | B: Atropine Sulfate and Pralidoxime (2-PAM) | C: Vitamin K and Protamine Sulfate | D: Deferoxamine and Calcium Gluconate | Ans: B | Rat: Atropine blocks muscarinic cholinergic hypersecretions, while Pralidoxime reactivates acetylcholinesterase.
+Q: In disaster triage using color-coded tags, which priority tag is assigned to a victim with tension pneumothorax or airway obstruction who has a high chance of survival with immediate intervention? | A: Green (Minimal) | B: Yellow (Delayed) | C: Red (Immediate / Emergent) | D: Black (Expectant) | Ans: C | Rat: Red tags designate life-threatening, salvageable injuries requiring immediate life-saving resuscitation.
+Q: What is the specific antidote for Paracetamol (Acetaminophen) hepatotoxicity? | A: Atropine Sulfate | B: N-Acetylcysteine (NAC) | C: Glucagon | D: Digibind | Ans: B | Rat: N-Acetylcysteine replenishes hepatic glutathione stores to detoxify NAPQI.
+Q: During rapid IV infusion of Vancomycin, a patient develops flushing, erythema, and pruritus over the face, neck, and upper torso ('Red Man Syndrome'). What is the priority nursing action? | A: Administer IV Epinephrine immediately | B: Stop/slow the Vancomycin infusion, administer prescribed antihistamine, and infuse over at least 60–90 minutes | C: Discontinue Vancomycin permanently as a true allergy | D: Switch to rapid IV push | Ans: B | Rat: Red Man Syndrome is a rate-dependent histamine release prevented by slowing the infusion rate over >= 60 minutes.
+Q: Which ECG rhythm is characterized by saw-toothed 'F' waves with a regular atrial rate of 250–350 beats/min? | A: Ventricular Tachycardia | B: Atrial Flutter | C: Sinus Bradycardia | D: Complete Heart Block | Ans: B | Rat: Atrial flutter results from a macro-reentrant circuit in the right atrium producing classic saw-toothed flutter waves.
+Q: What is the first-line drug of choice to restore blood pressure in a patient with Septic Shock unresponsive to initial IV crystalloid resuscitation? | A: Dopamine | B: Norepinephrine | C: Dobutamine | D: Nitroprusside | Ans: B | Rat: Surviving Sepsis Campaign guidelines recommend Norepinephrine as the first-line vasopressor to achieve MAP >= 65 mmHg.
+Q: A patient with severe hyperkalemia (serum K+ 7.1 mEq/L) shows widened QRS complexes on ECG. Which IV medication is given first to immediately stabilize the myocardial membrane? | A: Oral Sodium Polystyrene Sulfonate | B: 10% Calcium Gluconate IV | C: IV Furosemide | D: Subcutaneous Regular Insulin | Ans: B | Rat: IV Calcium Gluconate acts within 1–3 minutes to antagonize potassium-induced cardiac membrane excitability.
+Q: Which classic symptom is seen in Neurogenic Shock following a high cervical spinal cord injury (T6 or above)? | A: Hypertension and tachycardia | B: Hypotension accompanied by bradycardia and warm, dry skin | C: Cold, clammy skin and narrow pulse pressure | D: Fever and bounding pulses | Ans: B | Rat: Loss of sympathetic vasomotor tone causes unopposed vagal stimulation, producing hypotension WITH bradycardia.
+Q: What is the therapeutic serum level range for Lithium in bipolar disorder? | A: 0.1 – 0.4 mEq/L | B: 0.6 – 1.2 mEq/L | C: 2.0 – 3.0 mEq/L | D: 3.5 – 5.0 mEq/L | Ans: B | Rat: Lithium has a narrow therapeutic window (0.6–1.2 mEq/L); levels > 1.5 mEq/L cause neurotoxicity.
+Q: Which antidote is used to treat severe Beta-Blocker overdose presenting with refractory bradycardia and hypotension? | A: Atropine only | B: Glucagon IV | C: Flumazenil | D: Vitamin K | Ans: B | Rat: Glucagon bypasses blocked beta-adrenergic receptors to stimulate myocardial cAMP production.
+Q: During adult single-rescuer CPR, what is the recommended chest compression depth and rate? | A: 1–1.5 inches at 60–80/min | B: At least 2 inches (5–6 cm) at 100–120 compressions/min | C: 3.5 inches at 140/min | D: 1 inch at 80–100/min | Ans: B | Rat: High-quality adult CPR requires a compression depth of 5–6 cm at 100–120/min with complete chest recoil.
+Q: Which drug is administered intravenously as a rapid 6 mg push followed by a 20 mL Normal Saline flush to terminate stable Supraventricular Tachycardia (SVT)? | A: Amiodarone | B: Adenosine | C: Lidocaine | D: Atropine | Ans: B | Rat: Adenosine transiently blocks AV nodal conduction and requires rapid proximal IV push + immediate NS flush.
+Q: A patient with Ethylene Glycol (antifreeze) or Methanol poisoning develops severe high-anion-gap metabolic acidosis. Which specific antidote blocks alcohol dehydrogenase? | A: Naloxone | B: Fomepizole (or Ethanol) | C: Deferoxamine | D: Protamine | Ans: B | Rat: Fomepizole inhibits alcohol dehydrogenase, preventing formation of toxic formic and oxalic acids.`
+        },
+        {
+          id: "t_norcet_s1_p4", title: "AIIMS NORCET Set 1 - Part 4: Obstetrics & Gynecology (20 MCQs)", subject: "AIIMS NORCET", access: "paid", neg: 0.33,
+          raw: `Q: A pregnant client at 35 weeks gestation presents with sudden, painless, bright red vaginal bleeding. Which procedure is strictly contraindicated? | A: Transabdominal ultrasound | B: Digital vaginal (per vaginum / PV) examination | C: External fetal heart rate monitoring | D: Blood typing and cross-matching | Ans: B | Rat: Painless bright red bleeding indicates Placenta Previa; a digital vaginal exam can lacerate the low-lying placenta.
+Q: A client at 36 weeks gestation arrives with severe abdominal pain, dark red vaginal bleeding, and a rigid, board-like tender uterus. Which condition should the nurse suspect? | A: Placenta Previa | B: Abruptio Placentae | C: Vasa Previa | D: Ectopic pregnancy | Ans: B | Rat: Premature separation of a normally implanted placenta causes dark bleeding and tetanic uterine hypertonicity ('board-like' uterus).
+Q: A patient receiving IV Magnesium Sulfate for severe preeclampsia develops absent patellar deep tendon reflexes, respiratory rate 10 breaths/min, and urine output 18 mL/hr. After stopping the infusion, which antidote should be given? | A: Protamine Sulfate | B: 10% Calcium Gluconate (10 mL IV slowly) | C: Naloxone | D: Oxytocin | Ans: B | Rat: Loss of patellar reflex and RR < 12/min indicate magnesium toxicity; 10% Calcium Gluconate directly antagonizes magnesium.
+Q: What is the most common cause of immediate Postpartum Hemorrhage (PPH)? | A: Retained placental fragments | B: Vaginal or cervical laceration | C: Uterine atony | D: Disseminated intravascular coagulation | Ans: C | Rat: Uterine atony accounts for 70%–80% of PPH cases; bimanual uterine massage and oxytocin are first-line.
+Q: During electronic fetal heart rate monitoring, the nurse observes repetitive LATE decelerations beginning after the peak of each contraction. What is the underlying cause and first nursing action? | A: Fetal head compression; continue routine monitoring | B: Uteroplacental insufficiency; turn mother to left lateral position, stop oxytocin, give O2 and IV fluids | C: Umbilical cord compression; perform vaginal exam | D: Fetal sleep cycle; stimulate fetal scalp | Ans: B | Rat: Late decelerations reflect uteroplacental insufficiency and fetal hypoxemia, requiring immediate left lateral positioning.
+Q: Upon rupture of membranes during active labor, the nurse sees a loop of umbilical cord protruding from the vagina and fetal bradycardia (80 bpm). What is the immediate priority action? | A: Gently push the cord back into the uterus | B: Insert two sterile gloved fingers into the vagina to lift the fetal presenting part off the cord and place mother in Knee-Chest / Trendelenburg position | C: Administer IV oxytocin to speed delivery | D: Place mother in High Fowler's position | Ans: B | Rat: Relieving mechanical compression of the prolapsed cord prevents fetal asphyxia until emergency cesarean delivery is performed.
+Q: Using Naegele's Rule, calculate the Expected Date of Delivery (EDD) for a pregnant woman whose Last Menstrual Period (LMP) began on July 10, 2026. | A: April 3, 2027 | B: April 17, 2027 | C: May 17, 2027 | D: March 17, 2027 | Ans: B | Rat: Naegele's Rule = First day of LMP (July 10) + 9 calendar months (April 10) + 7 days = April 17, 2027.
+Q: On a WHO Partograph during active labor, crossing which line indicates the need for immediate medical intervention, augmentation, or cesarean delivery? | A: Baseline line | B: Alert line | C: Action line (4 hours to the right of Alert line) | D: Descent line | Ans: C | Rat: Reaching or crossing the Action line on a partograph signifies prolonged/obstructed labor requiring immediate obstetric evaluation.
+Q: Which drug and dose is recommended by WHO for Active Management of Third Stage of Labor (AMTSL) immediately after delivery of the baby? | A: Methylergometrine 0.2 mg IV | B: Oxytocin 10 IU IM | C: Magnesium Sulfate 4 g IV | D: Misoprostol 25 mcg vaginally | Ans: B | Rat: Oxytocin 10 IU IM within 1 minute of birth stimulates rhythmic uterine contractions to expedite placental separation.
+Q: Which uterotonic medication is strictly CONTRAINDICATED in a postpartum patient with severe hypertension or preeclampsia? | A: Oxytocin | B: Methylergometrine (Methergine) | C: Misoprostol | D: Dinoprostone | Ans: B | Rat: Ergot alkaloids (Methylergometrine) cause potent systemic vasoconstriction and can precipitate hypertensive crisis.
+Q: When should Rh-negative unsensitized mothers receive Anti-D Immunoglobulin (RhoGAM) to prevent Rh isoimmunization? | A: At 12 weeks gestation only | B: At 28 weeks gestation and within 72 hours after delivering an Rh-positive infant | C: Only after the second pregnancy | D: At 36 weeks gestation only | Ans: B | Rat: Prophylactic Anti-D at 28 weeks and within 72 hours postpartum binds fetal Rh+ RBCs before maternal antibodies form.
+Q: What is the normal physiological sequence of Lochia discharge following vaginal delivery? | A: Lochia Alba → Lochia Serosa → Lochia Rubra | B: Lochia Rubra (days 1–4) → Lochia Serosa (days 5–9) → Lochia Alba (days 10–15) | C: Lochia Serosa → Lochia Rubra → Lochia Alba | D: Lochia Rubra → Lochia Alba → Lochia Serosa | Ans: B | Rat: Lochia progresses from bright red blood (Rubra) to pinkish-brown (Serosa) and finally yellowish-white (Alba).
+Q: Which hormone is detected in maternal urine and serum to confirm early pregnancy? | A: Progesterone | B: Human Chorionic Gonadotropin (hCG) | C: Estriol | D: Human Placental Lactogen (hPL) | Ans: B | Rat: Secreted by syncytiotrophoblast cells shortly after implantation, hCG maintains the corpus luteum.
+Q: A pregnant client at 26 weeks gestation is diagnosed with Polyhydramnios. Which amniotic fluid volume defines polyhydramnios? | A: < 200 mL | B: 800 – 1,000 mL | C: > 2,000 mL | D: 1,200 – 1,500 mL | Ans: C | Rat: Normal term amniotic fluid volume is 800–1,000 mL; > 2,000 mL is polyhydramnios, while < 200 mL is oligohydramnios.
+Q: Which fetal presentation and position is most favorable for normal vaginal delivery? | A: Frank breech, sacrum anterior | B: Vertex presentation, Left Occipito-Anterior (LOA) | C: Shoulder presentation, acromion anterior | D: Face presentation, mentum posterior | Ans: B | Rat: Vertex in LOA aligns the smallest fetal head diameter (suboccipitobregmatic, 9.5 cm) with the maternal pelvic inlet.
+Q: Which maneuver of Leopold's palpation determines whether the fetal presenting part is engaged in the maternal pelvic inlet? | A: First maneuver (Fundal grip) | B: Second maneuver (Lateral/Umbilical grip) | C: Third maneuver (Pawlik's grip) | D: Fourth maneuver (Pelvic grip) | Ans: D | Rat: The fourth Leopold maneuver assesses the degree of flexion and engagement of the presenting part in the pelvis.
+Q: What is the diagnostic triad of Preeclampsia after 20 weeks of gestation? | A: Fever, leukocytosis, foul lochia | B: Hypertension (BP >= 140/90 mmHg), Proteinuria, and/or end-organ dysfunction | C: Painless bleeding, soft uterus, normal BP | D: Hypotension, hypoglycemia, weight loss | Ans: B | Rat: Preeclampsia is characterized by new-onset hypertension after 20 weeks gestation with proteinuria or end-organ dysfunction.
+Q: Which antenatal supplement should be started preconceptionally and during the first trimester to prevent Neural Tube Defects (Spina Bifida)? | A: Vitamin B12 100 mcg | B: Folic Acid 400 mcg/day (4 mg if prior NTD) | C: Calcium 1,000 mg | D: Vitamin A 10,000 IU | Ans: B | Rat: Neural tube closure occurs by day 28 post-conception; daily folic acid prevents spina bifida and anencephaly.
+Q: A postpartum client on day 3 develops a unilateral swollen, warm, painful calf with positive Homan's sign. What is the priority nursing action? | A: Massage the affected calf muscle vigorously | B: Maintain bed rest, elevate the limb, avoid massaging, and notify the physician | C: Encourage vigorous ambulation | D: Apply tight elastic bandages | Ans: B | Rat: Deep Vein Thrombosis (DVT) requires immobilization and anticoagulation; massaging the calf can cause fatal pulmonary embolism.
+Q: Which condition is characterized by snowstorm appearance on ultrasound, hyperemesis gravidarum, and excessively elevated serum hCG levels? | A: Ectopic pregnancy | B: Hydatidiform mole (Molar pregnancy) | C: Placenta accreta | D: Missed abortion | Ans: B | Rat: Trophoblastic proliferation in a hydatidiform mole creates grape-like clusters ('snowstorm' on USG) and markedly elevated hCG.`
+        },
+        {
+          id: "t_norcet_s1_p5", title: "AIIMS NORCET Set 1 - Part 5: Pediatrics, CHN & Psychiatry (20 MCQs)", subject: "AIIMS NORCET", access: "paid", neg: 0.33,
+          raw: `Q: A 2-year-old child with Tetralogy of Fallot suddenly becomes deeply cyanotic, tachypneic, and irritable during blood sampling ('Tet spell'). What is the immediate priority nursing intervention? | A: Place the child flat supine | B: Place the child in the knee-chest position and administer oxygen | C: Administer IV Digoxin immediately | D: Encourage oral cold fluids | Ans: B | Rat: Knee-chest position increases systemic vascular resistance, reducing right-to-left shunting across the VSD.
+Q: A newborn exhibits the classic triad of coughing, choking, and cyanosis ('3 C's') during the first feeding, along with excessive frothy salivation. Which anomaly is suspected? | A: Pyloric stenosis | B: Tracheoesophageal Fistula (TEF) with esophageal atresia | C: Hirschsprung disease | D: Intussusception | Ans: B | Rat: A blind esophageal pouch overflows into the trachea during feeds, causing immediate aspiration; keep NPO and elevate head 30°–45°.
+Q: A 4-week-old infant presents with forceful, non-bilious projectile vomiting immediately after feeding and a palpable olive-shaped mass in the right upper quadrant. What is the diagnosis? | A: Intussusception | B: Hypertrophic Pyloric Stenosis | C: Celiac disease | D: Duodenal atresia | Ans: B | Rat: Hypertrophy of the pyloric sphincter obstructs gastric outflow proximal to the ampulla of Vater, causing non-bilious vomiting.
+Q: An 8-month-old infant presents with intermittent inconsolable crying (drawing knees to abdomen), a sausage-shaped abdominal mass, and 'currant-jelly' stools. Which condition is most likely? | A: Hirschsprung disease | B: Intussusception | C: Necrotizing enterocolitis | D: Meckel's diverticulum | Ans: B | Rat: Telescoping of a proximal bowel segment into a distal segment causes venous ischemia and 'currant-jelly' stools.
+Q: At what age does the anterior fontanelle (Bregma) normally close in a healthy child? | A: 6 – 8 weeks | B: 4 – 6 months | C: 12 – 18 months | D: 24 – 36 months | Ans: C | Rat: The posterior fontanelle closes by 6–8 weeks, while the diamond-shaped anterior fontanelle closes between 12 and 18 months.
+Q: A newborn is assessed at 1 minute after birth: Heart rate 124 bpm, slow/irregular cry, some flexion of extremities, grimace on suctioning, and pink body with blue extremities (acrocyanosis). What is the APGAR score? | A: 5 | B: 6 | C: 7 | D: 8 | Ans: B | Rat: HR > 100 (2) + Slow irregular cry (1) + Some flexion (1) + Grimace (1) + Acrocyanosis (1) = 6.
+Q: During phototherapy for neonatal hyperbilirubinemia, which nursing intervention is essential? | A: Apply oil-based lotion to the infant's skin | B: Cover the infant's eyes and genitalia with opaque shields and reposition every 2 hours | C: Keep phototherapy lights 100 cm away | D: Restrict breastfeeds during phototherapy | Ans: B | Rat: Opaque shields protect the retina and gonads from photic injury, and turning exposes maximum skin surface.
+Q: According to the National Immunization Schedule, what is the route, site, and dose of BCG vaccine at birth? | A: Intramuscular in thigh, 0.5 mL | B: Intradermal on left upper arm, 0.05 mL (0.1 mL after 1 month) | C: Subcutaneous on right upper arm, 0.5 mL | D: Oral drops, 2 drops | Ans: B | Rat: BCG is administered intradermally at the insertion of the left deltoid muscle using a tuberculin syringe.
+Q: Which vaccine in the National Immunization Schedule is the MOST sensitive to heat? | A: Tetanus Toxoid (Td) | B: Hepatitis B | C: Oral Polio Vaccine (OPV) | D: BCG | Ans: C | Rat: Live attenuated OPV loses potency rapidly upon heat exposure and requires sub-zero (-20°C) storage.
+Q: What is the recommended cold-chain storage temperature inside an Ice-Lined Refrigerator (ILR) at a Primary Health Centre (PHC)? | A: -15°C to -25°C | B: +2°C to +8°C | C: +10°C to +15°C | D: -4°C to 0°C | Ans: B | Rat: Maintaining +2°C to +8°C preserves vaccine potency while preventing freezing damage to aluminum-adjuvanted vaccines.
+Q: Bluish-white Koplik's spots on the buccal mucosa opposite the lower molars are pathognomonic of which childhood disease? | A: Varicella (Chickenpox) | B: Rubella | C: Measles (Rubeola) | D: Scarlet fever | Ans: C | Rat: Koplik's spots appear 1–2 days before the generalized maculopapular rash of Measles.
+Q: Which three indicators are combined to calculate the Physical Quality of Life Index (PQLI)? | A: Per capita GNP, life expectancy at birth, literacy | B: Infant Mortality Rate (IMR), Life Expectancy at Age 1 Year, and Basic Literacy Rate | C: Maternal mortality ratio, crude birth rate, income | D: BMI, schooling years, sanitation index | Ans: B | Rat: PQLI (scale 0–100) excludes economic income and averages IMR, life expectancy at age 1, and basic literacy rate.
+Q: A patient with Cholera passes profuse painless 'rice-water' stools and shows sunken eyes and poor skin turgor. What is the priority management? | A: Oral antibiotics only | B: Immediate rehydration with Ringer's Lactate (Plan C) or WHO low-osmolarity ORS | C: Anti-motility drugs (Loperamide) | D: High-fiber solid diet | Ans: B | Rat: Severe dehydration in cholera can cause fatal hypovolemic shock within hours; rapid isotonic fluid replacement is life-saving.
+Q: Which vector transmits Japanese Encephalitis (JE) in India? | A: Female Anopheles mosquito | B: Aedes aegypti mosquito | C: Culex tritaeniorhynchus mosquito | D: Sandfly (Phlebotomus) | Ans: C | Rat: Culex mosquitoes breed in irrigated rice fields and transmit Japanese Encephalitis to humans.
+Q: A patient with Schizophrenia says, 'The TV news anchor is sending secret coded messages directly to me.' Which symptom is the patient experiencing? | A: Delusion of grandeur | B: Delusion of reference | C: Visual hallucination | D: Flight of ideas | Ans: B | Rat: Delusion of reference is a fixed false belief that neutral broadcasts or gestures carry special personal meaning.
+Q: Which defense mechanism is demonstrated when a nursing student who failed an exam blames the teacher for writing unfair questions? | A: Sublimation | B: Projection | C: Reaction formation | D: Suppression | Ans: B | Rat: Projection involves attributing one's own unacceptable feelings or failures onto another person.
+Q: A patient prescribed a Monoamine Oxidase Inhibitor (MAOI) antidepressant (Phenelzine) must strictly avoid Tyramine-rich foods (aged cheese, red wine, fermented meats) to prevent which life-threatening emergency? | A: Severe hypoglycemia | B: Hypertensive crisis | C: Agranulocytosis | D: Neuroleptic malignant syndrome | Ans: B | Rat: MAOIs block breakdown of dietary tyramine, causing massive norepinephrine release and acute hypertensive crisis.
+Q: A patient receiving Haloperidol develops high fever (40.5°C), severe 'lead-pipe' muscle rigidity, autonomic instability, and elevated creatine kinase (CK). Which condition is occurring? | A: Tardive dyskinesia | B: Neuroleptic Malignant Syndrome (NMS) | C: Akathisia | D: Serotonin syndrome | Ans: B | Rat: NMS is a fatal idiosyncratic reaction to antipsychotics requiring immediate drug cessation, cooling, and Dantrolene/Bromocriptine.
+Q: Which laboratory parameter must be monitored weekly during the first 6 months of Clozapine therapy due to the risk of life-threatening agranulocytosis? | A: Serum amylase | B: White Blood Cell (WBC) count and Absolute Neutrophil Count (ANC) | C: Serum uric acid | D: Prothrombin time | Ans: B | Rat: Clozapine can cause severe neutropenia/agranulocytosis; regular WBC/ANC monitoring is mandatory.
+Q: Immediately after Electroconvulsive Therapy (ECT), in which position should the nurse place the unconscious recovering patient? | A: High Fowler's position | B: Side-lying (lateral recovery) position | C: Trendelenburg position | D: Flat supine with neck flexed | Ans: B | Rat: Side-lying recovery position prevents aspiration of oral secretions and maintains a patent airway.`
+        },
+        {
+          id: "t_norcet_s2_p1", title: "AIIMS NORCET Set 2 - Part 1: Clinical Procedures & ICU (20 MCQs)", subject: "AIIMS NORCET", access: "paid", neg: 0.33,
+          raw: `Q: A nurse is preparing to insert a nasogastric (NG) tube in an adult patient. How should the nurse accurately measure the required tube insertion length? | A: Tip of nose to earlobe to umbilicus | B: Tip of nose to earlobe to xiphoid process (NEX measurement) | C: Corner of mouth to angle of jaw to sternum | D: Bridge of nose to tragus of ear to clavicle | Ans: B | Rat: The NEX (Nose-Earlobe-Xiphoid) measurement accurately estimates the anatomical distance into the stomach.
+Q: Which intravenous solution is hypotonic and must NEVER be administered to a patient with increased intracranial pressure (ICP)? | A: 0.9% Sodium Chloride (Normal Saline) | B: 0.45% Sodium Chloride (Half-Normal Saline) | C: 3% Hypertonic Saline | D: Lactated Ringer's solution | Ans: B | Rat: Hypotonic solutions (0.45% NaCl) shift water into brain cells, worsening cerebral edema and elevating ICP.
+Q: When collecting a sterile urine specimen from an indwelling Foley catheter system, from which site should the nurse aspirate the sample? | A: Directly from the urinary drainage bag outlet spout | B: From the needleless sampling port on the catheter tubing using a sterile syringe | C: By disconnecting the catheter from the drainage tubing | D: From the balloon inflation valve | Ans: B | Rat: Aspirating from the disinfected sampling port preserves the closed sterile drainage system.
+Q: A patient with dysphagia following a right-sided stroke is being fed orally. Which nursing action best prevents aspiration during swallowing? | A: Tilt the patient's head backward while swallowing liquids | B: Place the patient upright at 90 degrees with chin tucked downward (chin-tuck maneuver) | C: Administer thin liquids through a drinking straw | D: Place food on the affected (left) paralyzed side of the mouth | Ans: B | Rat: Sitting upright at 90° and tucking the chin narrows the airway entrance and directs food down the esophagus.
+Q: Which color-coded intravenous cannula is 20 Gauge with a standard flow rate of 60 mL/min? | A: Green | B: Pink | C: Blue | D: Grey | Ans: B | Rat: A 20G Pink IV cannula delivers ~60 mL/min and is the standard gauge for routine adult IV infusions.
+Q: During blood transfusion, a patient develops sudden dyspnea, crackles at lung bases, jugular venous distension (JVD), and hypertension. Which transfusion complication is occurring? | A: Acute hemolytic reaction | B: Transfusion-Associated Circulatory Overload (TACO) | C: Anaphylactic transfusion reaction | D: Febrile non-hemolytic reaction | Ans: B | Rat: TACO results from rapid volume expansion exceeding cardiac capacity, causing acute cardiogenic pulmonary edema.
+Q: According to Biomedical Waste Management rules, where should expired cytotoxic (chemotherapy) drugs and discarded medicines be disposed of? | A: Red recyclable bag | B: Yellow cytotoxic/incineration bag | C: White puncture-proof container | D: Blue cardboard box | Ans: B | Rat: Expired or discarded cytotoxic drugs and pharmaceuticals are segregated into Yellow bags for incineration.
+Q: A nurse is assessing a patient's radial pulse and notes an irregular rhythm. What is the priority nursing action to obtain an accurate heart rate? | A: Count the radial pulse for 15 seconds and multiply by 4 | B: Auscultate the apical pulse at the 5th intercostal space midclavicular line for 1 full minute | C: Measure the carotid pulse on both sides simultaneously | D: Check capillary refill time in the fingernails | Ans: B | Rat: An irregular rhythm requires a full 60-second apical auscultation to accurately determine ventricular rate.
+Q: Which nursing intervention prevents foot drop in an unconscious, immobilized ICU patient? | A: Place pillows tightly under the popliteal space (knees) | B: Use a padded footboard or high-top sneakers to keep ankles in neutral dorsiflexion | C: Keep the patient in continuous Trendelenburg position | D: Massage the calves briskly every 4 hours | Ans: B | Rat: Supporting the feet in 90-degree neutral dorsiflexion prevents plantar flexion contracture (foot drop).
+Q: A patient has a stage 3 pressure injury over the sacrum with yellow slough covering the wound bed. Which dressing type promotes autolytic debridement while maintaining a moist wound environment? | A: Dry sterile woven gauze | B: Hydrocolloid or Hydrogel dressing | C: Alcohol-soaked gauze packing | D: Povidone-iodine wet-to-dry dressing | Ans: B | Rat: Moisture-retentive hydrocolloid/hydrogel dressings facilitate endogenous enzymes to liquefy necrotic slough painlessly.
+Q: What is the normal adult arterial partial pressure of oxygen (PaO2) on room air? | A: 35 – 45 mmHg | B: 80 – 100 mmHg | C: 50 – 65 mmHg | D: 110 – 130 mmHg | Ans: B | Rat: Normal adult PaO2 is 80–100 mmHg; values < 60 mmHg signify acute hypoxemia.
+Q: When administering an intramuscular (IM) injection to an adult using the Z-track technique, what is the primary purpose of displacing the skin laterally before needle insertion? | A: To reduce needle penetration depth | B: To seal the medication deep in the muscle and prevent leakage/staining of subcutaneous tissue | C: To speed up systemic absorption into capillaries | D: To eliminate the need for skin antisepsis | Ans: B | Rat: Releasing the displaced skin creates a zig-zag tissue path that traps irritating medications inside the muscle belly.
+Q: Which cranial nerve is tested when the nurse asks the patient to shrug both shoulders against resistance? | A: Cranial Nerve IX (Glossopharyngeal) | B: Cranial Nerve XI (Spinal Accessory) | C: Cranial Nerve XII (Hypoglossal) | D: Cranial Nerve VII (Facial) | Ans: B | Rat: Cranial Nerve XI innervates the trapezius and sternocleidomastoid muscles responsible for shoulder shrugging.
+Q: A patient with Clostridium difficile (C. difficile) infectious diarrhea is admitted. Which hand hygiene and isolation practice is mandatory? | A: Alcohol-based hand sanitizer and droplet precautions | B: Handwashing with soap and water plus Contact precautions (gown and gloves) | C: N95 respirator and negative-pressure room | D: Surgical mask only without gloves | Ans: B | Rat: Alcohol does not kill C. difficile spores; mechanical friction with soap and water plus Contact precautions are required.
+Q: What is the correct angle of needle insertion for an intradermal (ID) Mantoux tuberculin skin test? | A: 90 degrees | B: 10 – 15 degrees with bevel up | C: 45 degrees | D: 60 degrees | Ans: B | Rat: Inserting the needle at 10–15° bevel-up deposits the antigen just beneath the epidermis, raising a wheal.
+Q: Which laboratory value is the most sensitive indicator of acute nutritional status and protein depletion in hospitalized patients? | A: Serum Hemoglobin | B: Serum Prealbumin (half-life 2–3 days) | C: Serum Albumin (half-life 20 days) | D: Serum Creatinine | Ans: B | Rat: Prealbumin has a short 2–3 day half-life, responding much faster to acute protein depletion than albumin.
+Q: A patient receiving continuous enteral feeding via an NG tube has a gastric residual volume (GRV) of 350 mL. What is the appropriate nursing action? | A: Discard the residual and double the feeding rate | B: Hold the feeding per protocol, return/manage residual per policy, and notify the provider to assess gastric emptying | C: Flush the tube with 100 mL carbonated soda | D: Place the patient flat supine for 1 hour | Ans: B | Rat: High gastric residual volumes indicate delayed gastric emptying and high risk of vomiting and aspiration.
+Q: Which pulse site is palpated to assess peripheral perfusion in the lower extremity between the first and second metatarsal bones on the dorsum of the foot? | A: Posterior tibial pulse | B: Dorsalis pedis pulse | C: Popliteal pulse | D: Femoral pulse | Ans: B | Rat: The dorsalis pedis artery runs along the top of the foot lateral to the extensor hallucis longus tendon.
+Q: During sterile gloving, the nurse's gloved right hand accidentally touches the non-sterile cuff edge of the left glove. What should the nurse do? | A: Continue the sterile procedure quickly | B: Remove the contaminated gloves, perform hand hygiene, and apply a new pair of sterile gloves | C: Wipe the contaminated glove with an alcohol swab | D: Pull the sterile gown sleeve over the glove | Ans: B | Rat: Any contact between a sterile surface and an unsterile object renders the glove contaminated.
+Q: Which therapeutic position is recommended for a female patient undergoing a routine pelvic examination or vaginal delivery? | A: Sims' position | B: Lithotomy position | C: Fowler's position | D: Prone position | Ans: B | Rat: Lithotomy position provides optimal perineal and pelvic visualization.`
+        },
+        {
+          id: "t_norcet_s2_p2", title: "AIIMS NORCET Set 2 - Part 2: MSN Advanced Clinical (20 MCQs)", subject: "AIIMS NORCET", access: "paid", neg: 0.33,
+          raw: `Q: A patient with Right-Sided Heart Failure is being assessed by the nurse. Which clinical manifestation is most characteristic of right ventricular failure? | A: Pink frothy sputum and pulmonary crackles | B: Jugular venous distension (JVD), hepatomegaly, ascites, and pitting pedal edema | C: Orthopnea and paroxysmal nocturnal dyspnea | D: Decreased pulmonary artery wedge pressure | Ans: B | Rat: Right-sided heart failure causes systemic venous congestion backward into the vena cava.
+Q: A patient diagnosed with Infective Endocarditis develops painful, erythematous, pea-sized nodules on the pads of the fingers and toes. What are these lesions called? | A: Janeway lesions | B: Osler's nodes | C: Roth's spots | D: Koplik's spots | Ans: B | Rat: Osler's nodes are painful immune-complex nodules on finger/toe pads ('Osler = Ouch').
+Q: Following a cardiac catheterization via the right femoral artery, which nursing assessment has the highest priority during the first 4 hours? | A: Encouraging ambulation every hour | B: Assessing the groin puncture site for hematoma/bleeding and checking right pedal pulses, warmth, and capillary refill | C: Elevating the head of the bed to 75 degrees | D: Restricting oral fluid intake | Ans: B | Rat: Arterial puncture carries a high risk of groin hemorrhage and distal arterial thrombosis.
+Q: A patient with Chronic Kidney Disease (CKD) has serum potassium 6.8 mEq/L, serum creatinine 7.4 mg/dL, and peaked T waves. Which medication prescribed by the physician shifts potassium from the bloodstream INTO the cells? | A: Oral Calcium Carbonate | B: Regular Insulin 10 units IV along with 50 mL of 50% Dextrose (D50W) | C: IV 0.9% Normal Saline | D: Oral Ferrous Sulfate | Ans: B | Rat: IV Regular Insulin drives extracellular K+ into cells within 15–30 minutes, while Dextrose prevents hypoglycemia.
+Q: Which classic triad of symptoms is associated with Meniere's Disease of the inner ear? | A: Fever, otorrhea, mastoid tenderness | B: Episodic vertigo, tinnitus, and fluctuating sensorineural hearing loss | C: Diplopia, ptosis, dysarthria | D: Anosmia, epistaxis, facial pain | Ans: B | Rat: Endolymphatic hydrops in Meniere's disease produces severe spinning vertigo, roaring tinnitus, and fluctuating hearing loss.
+Q: A patient with Open-Angle Glaucoma is prescribed Pilocarpine eye drops. What is the therapeutic mechanism of this medication? | A: Dilates the pupil to improve retinal visualization | B: Constricts the pupil (miosis) and contracts ciliary muscle to open the trabecular meshwork for aqueous humor outflow | C: Decreases tear production | D: Paralyzes accommodation permanently | Ans: B | Rat: Cholinergic miotics pull the iris away from the drainage angle, lowering intraocular pressure (IOP).
+Q: A patient admitted with Suspected Bacterial Meningitis exhibits involuntary flexion of the hips and knees when the nurse passively flexes the patient's neck forward. What is this clinical sign called? | A: Kernig's sign | B: Brudzinski's sign | C: Babinski's sign | D: Trousseau's sign | Ans: B | Rat: Positive Brudzinski's neck sign indicates severe meningeal irritation.
+Q: Which dietary instruction should a nurse provide to a patient prescribed Phenytoin (Dilantin) for seizure control? | A: Stop taking the drug if urine turns pinkish-brown | B: Practice meticulous oral hygiene, soft toothbrushing, and regular dental visits to prevent gingival hyperplasia | C: Take the medication on an empty stomach with antacids | D: Double the dose if a seizure aura occurs | Ans: B | Rat: Gingival overgrowth is a classic adverse effect of phenytoin minimized by thorough oral hygiene.
+Q: A patient with Peptic Ulcer Disease reports sudden, severe, board-like abdominal rigidity and absent bowel sounds. What complication should the nurse suspect first? | A: Mild gastritis | B: Acute ulcer perforation with peritonitis | C: Dumping syndrome | D: Constipation | Ans: B | Rat: Sudden peritonitis from a perforated peptic ulcer produces a rigid 'board-like' abdomen and shock.
+Q: Following a Billroth II (gastrojejunostomy) surgery, a patient experiences dizziness, diaphoresis, palpitations, and diarrhea 20 minutes after eating a high-carbohydrate meal (Dumping Syndrome). Which dietary teaching prevents this? | A: Drink 500 mL of sweet fruit juice with each meal | B: Eat small, frequent, high-protein, high-fat, low-carbohydrate meals and lie down for 30 minutes after eating | C: Sit upright and walk briskly immediately after meals | D: Increase simple sugar intake | Ans: B | Rat: Avoiding simple sugars and fluids with meals plus lying recumbent slows rapid gastric emptying.
+Q: Which laboratory marker is elevated in Acute Pancreatitis and rises within 2–12 hours of symptom onset? | A: Serum Bilirubin | B: Serum Amylase and Serum Lipase | C: Serum Alkaline Phosphatase | D: Serum Troponin-T | Ans: B | Rat: Serum amylase rises rapidly and serum lipase remains elevated longer and is more pancreas-specific.
+Q: A patient with Graves' Disease (Hyperthyroidism) develops temperature 40.6°C (105°F), heart rate 168 beats/min, agitation, and delirium (Thyroid Storm). Which medication is CONTRAINDICATED for fever control in this patient? | A: Acetaminophen (Paracetamol) | B: Aspirin (Salicylates) | C: Cooling blanket | D: Propylthiouracil (PTU) | Ans: B | Rat: Salicylates (Aspirin) displace thyroid hormone from binding proteins, acutely worsening thyroid storm.
+Q: Which assessment finding in a patient with Cushing's Syndrome reflects excess cortisol secretion? | A: Severe hypotension and bronze skin hyperpigmentation | B: Moon face, buffalo hump, truncal obesity, purple abdominal striae, and hyperglycemia | C: Weight loss and cold intolerance | D: Hyponatremia and hyperkalemia | Ans: B | Rat: Hypercortisolism causes protein catabolism, abnormal fat redistribution, and insulin resistance.
+Q: A patient with a T4 spinal cord injury suddenly develops a pounding headache, BP 210/118 mmHg, bradycardia (48 bpm), and profuse sweating above the level of injury (Autonomic Dysreflexia). What is the FIRST nursing action? | A: Administer IV antihypertensive immediately while lying flat | B: Elevate the head of the bed to 90 degrees (High Fowler's) and check for bladder distension/kinked Foley catheter | C: Place the patient in Trendelenburg position | D: Apply cold compresses to the lower legs | Ans: B | Rat: Raising the head of the bed immediately lowers cerebral BP while identifying the noxious stimulus (full bladder/impaction).
+Q: Which diagnostic test confirms the diagnosis of Pernicious Anemia caused by lack of Intrinsic Factor? | A: Bone marrow biopsy | B: Schilling test / Anti-intrinsic factor antibodies and serum Vitamin B12 level | C: Hemoglobin electrophoresis | D: Coombs test | Ans: B | Rat: Autoimmune destruction of gastric parietal cells eliminates Intrinsic Factor needed for Vitamin B12 absorption.
+Q: A patient receiving chemotherapy develops an Absolute Neutrophil Count (ANC) of 400/mm³. Which protective precaution is essential? | A: Serve fresh raw salads and unpeeled fruits daily | B: Implement Neutropenic Precautions (private room, strict handwashing, no fresh flowers or raw unwashed foods) | C: Measure rectal temperatures every 4 hours | D: Administer live attenuated vaccines | Ans: B | Rat: Severe neutropenia (ANC < 500/mm³) places the patient at extreme risk for life-threatening sepsis.
+Q: Which classic symptom is seen in Parkinson's Disease due to dopamine depletion in the basal ganglia? | A: Intention tremor that worsens during voluntary movement | B: Resting 'pill-rolling' tremor, bradykinesia, cogwheel rigidity, and shuffling gait | C: Ascending symmetrical flaccid paralysis | D: Hyperreflexia and positive Babinski reflex | Ans: B | Rat: Loss of dopaminergic neurons in the substantia nigra produces resting pill-rolling tremors and bradykinesia.
+Q: A patient with Rheumatoid Arthritis is prescribed Methotrexate. Which important teaching point must the nurse emphasize? | A: Take double doses on weekends | B: Report any sore throat, fever, or unusual bruising immediately, and use reliable contraception (teratogenic) | C: Expect orange discoloration of urine | D: Discontinue folic acid supplements | Ans: B | Rat: Methotrexate causes bone marrow suppression, hepatotoxicity, and severe fetal teratogenicity.
+Q: Which arterial blood gas (ABG) abnormality is most common during the early phase of an Acute Asthma Attack due to hyperventilation? | A: Respiratory acidosis | B: Respiratory alkalosis (low PaCO2, elevated pH) | C: Metabolic acidosis | D: Metabolic alkalosis | Ans: B | Rat: Rapid tachypnea early in an asthma attack blows off CO2, causing respiratory alkalosis.
+Q: A patient with Chronic Liver Cirrhosis develops flapping tremors of the outstretched hands. What is this clinical sign called? | A: Chorea | B: Asterixis | C: Athetosis | D: Clonus | Ans: B | Rat: Asterixis ('liver flap') is a classic neuromuscular sign of hepatic encephalopathy.`
+        },
+        {
+          id: "t_burns_30", title: "AIIMS NORCET: Burns Nursing Management & Parkland Formula (30 MCQs)", subject: "Critical Care & Emergency", access: "free", neg: 0.33,
+          raw: `Q: A 60 kg adult patient arrives in the emergency department with deep partial-thickness thermal burns covering 40% of total body surface area (TBSA). Using the Parkland formula, what is the total Ringer's Lactate fluid requirement for the first 24 hours? | A: 4,800 mL | B: 7,200 mL | C: 9,600 mL | D: 12,000 mL | Ans: C | Rat: Parkland formula = 4 mL × Body Weight (60 kg) × %TBSA (40%) = 9,600 mL of Ringer's Lactate in the first 24 hours (with half given in the first 8 hours post-burn).
+Q: A 70 kg adult patient sustains 50% TBSA burns at 2:00 PM and arrives at the hospital at 4:00 PM. Using the Parkland formula, at what hourly rate should Ringer's Lactate be infused during the remaining initial 8-hour window? | A: 875 mL/hr | B: 1,167 mL/hr | C: 700 mL/hr | D: 1,400 mL/hr | Ans: B | Rat: Total 24-hr fluid = 4 mL × 70 × 50 = 14,000 mL. First 8-hr half = 7,000 mL calculated from the time of burn (2:00 PM to 10:00 PM). Since 2 hours already elapsed, 7,000 mL ÷ 6 remaining hours = 1,167 mL/hr.
+Q: Which intravenous crystalloid solution is the fluid of choice for initial resuscitation during the emergent phase of major thermal burns? | A: 5% Dextrose in Water (D5W) | B: Lactated Ringer's (Ringer's Lactate) solution | C: 0.45% Half-Normal Saline | D: 10% Dextrose in Normal Saline | Ans: B | Rat: Lactated Ringer's closely mimics extracellular fluid electrolyte composition, avoids hyperchloremic metabolic acidosis caused by large-volume Normal Saline, and provides lactate which buffers acidosis.
+Q: According to the Wallace Rule of Nines for an adult, what percentage of Total Body Surface Area (TBSA) is assigned to the entire anterior trunk (chest and abdomen) plus the perineum? | A: 9% | B: 18% | C: 19% | D: 27% | Ans: C | Rat: In the adult Rule of Nines, the anterior trunk accounts for 18% (9% chest + 9% abdomen) and the perineum accounts for 1%, totaling 19% TBSA.
+Q: Using the Rule of Nines in an adult burn victim, what percentage of TBSA is involved if the entire left upper extremity and the entire right lower extremity are burned? | A: 18% | B: 27% | C: 36% | D: 45% | Ans: B | Rat: In an adult, one entire upper extremity (arm + forearm + hand) = 9%, and one entire lower extremity (thigh + leg + foot) = 18%; 9% + 18% = 27% TBSA.
+Q: Why is the Lund and Browder chart preferred over the Wallace Rule of Nines when assessing TBSA in infants and young children? | A: Children have higher fluid requirements per kilogram | B: It accounts for age-related changes in body surface proportions (larger head and smaller legs in children) | C: It measures burn depth rather than surface area | D: It eliminates the need for weight measurement | Ans: B | Rat: Infants have a disproportionately larger head (~18%–19%) and smaller lower limbs (~13% each) compared to adults; the Lund and Browder chart adjusts percentages accurately by age.
+Q: Which clinical assessment finding is the MOST reliable indicator of adequate fluid resuscitation and end-organ perfusion in an adult burn patient? | A: Normal skin turgor on the forehead | B: Hourly urine output of 30–50 mL/hr (0.5 mL/kg/hr) | C: Heart rate of 115 beats/min | D: Absence of thirst | Ans: B | Rat: Hourly urine output (30–50 mL/hr in adults; 1 mL/kg/hr in children < 30 kg) directly reflects renal blood flow and cardiac output during burn shock resuscitation.
+Q: A patient rescued from a closed-room house fire presents with singed nasal hairs, soot-stained sputum, hoarseness, and inspiratory stridor. What is the immediate priority nursing intervention? | A: Administer oral pain analgesics | B: Prepare for immediate endotracheal intubation and deliver 100% humidified oxygen | C: Apply topical silver sulfadiazine cream to the face | D: Insert a Foley catheter first | Ans: B | Rat: Singed nasal hairs, carbonaceous sputum, hoarseness, and stridor indicate acute inhalation injury with impending upper airway edema; early prophylactic intubation is life-saving before airway closure occurs.
+Q: Which metabolic and electrolyte abnormalities are classically seen during the FIRST 24–48 hours (emergent/resuscitative phase) of a major burn injury? | A: Hypokalemia, hypernatremia, and metabolic alkalosis | B: Hyperkalemia, hyponatremia, and metabolic acidosis | C: Hypercalcemia and respiratory alkalosis | D: Hypoglycemia and hypokalemia | Ans: B | Rat: Massive cellular lysis releases intracellular potassium (hyperkalemia), sodium shifts into interstitial edema (hyponatremia), and tissue hypoperfusion causes lactic acidosis (metabolic acidosis).
+Q: A burn patient transitions from the emergent phase to the acute (diuretic) phase 48–72 hours post-burn as capillary permeability normalizes. Which electrolyte imbalance must the nurse closely monitor for during this phase? | A: Severe hyperkalemia | B: Hypokalemia (due to potassium shifting back into cells and diuresis) | C: Hypermagnesemia | D: Hyperphosphatemia | Ans: B | Rat: As interstitial edema mobilizes back into the vascular space and diuresis begins, potassium moves back into cells and is excreted in urine, leading to hypokalemia.
+Q: Which burn depth classification is characterized by a painless, dry, waxy-white, leathery, or charred eschar appearance with absent capillary refill due to destruction of nerve endings? | A: Superficial (First-degree) burn | B: Superficial partial-thickness (Second-degree) burn | C: Deep partial-thickness burn | D: Full-thickness (Third-degree) burn | Ans: D | Rat: Full-thickness burns destroy the entire epidermis, dermis, and cutaneous sensory nerve endings, leaving a painless, leathery eschar that requires surgical excision and skin grafting.
+Q: Which burn depth presents with severe pain, erythema, moist weeping red base, and intact fluid-filled blisters that blanch briskly on pressure? | A: Superficial (First-degree) burn | B: Superficial partial-thickness (Second-degree) burn | C: Full-thickness (Third-degree) burn | D: Fourth-degree burn | Ans: B | Rat: Superficial partial-thickness burns involve the epidermis and upper dermis, exposing intact pain receptors and producing painful blisters that heal within 2–3 weeks without grafting.
+Q: A patient with circumferential full-thickness burns of the chest wall develops rising peak inspiratory pressures on the mechanical ventilator and severe difficulty ventilating. Which emergency bedside surgical procedure is indicated? | A: Fasciotomy | B: Escharotomy | C: Split-thickness skin grafting | D: Thoracentesis | Ans: B | Rat: Unyielding circumferential chest eschar acts like a rigid tourniquet restricting chest wall expansion; a longitudinal incision through the eschar (escharotomy) immediately restores ventilation.
+Q: Which complication should a nurse suspect in a patient with circumferential burns of the right forearm who develops severe pain on passive finger extension, numbness, pallor, and diminishing radial pulse? | A: Deep vein thrombosis | B: Compartment syndrome requiring urgent escharotomy/fasciotomy | C: Normal post-burn edema | D: Hypocalcemic tetany | Ans: B | Rat: Increasing interstitial edema beneath tight circumferential eschar elevates compartment pressure, compromising neurovascular perfusion (the 6 P's) and requiring emergency escharotomy.
+Q: What is the preferred route of administration for opioid analgesics (such as Morphine Sulfate) during the emergent phase of major burns? | A: Intramuscular (IM) injection | B: Subcutaneous (SC) injection | C: Intravenous (IV) titration | D: Oral extended-release tablets | Ans: C | Rat: During burn shock, peripheral vasoconstriction and interstitial edema impair IM and SC drug absorption, risking delayed overdose once circulation is restored; IV administration ensures immediate, predictable analgesia.
+Q: Which topical antimicrobial agent used in burn wound care penetrates eschar well, is painless on application, and requires monitoring for transient leukopenia (drop in WBC count)? | A: Mafenide acetate (Sulfamylon) | B: Silver sulfadiazine (Silvadene) | C: 0.5% Silver nitrate solution | D: Bacitracin ointment | Ans: B | Rat: Silver sulfadiazine 1% provides broad-spectrum antimicrobial coverage soothingly, but can cause transient neutropenia/leukopenia (typically within 2–4 days) and sulfa hypersensitivity.
+Q: Which topical burn agent penetrates thick eschar best (ideal for ear/cartilage burns) but causes sharp stinging pain on application and metabolic acidosis via carbonic anhydrase inhibition? | A: Silver sulfadiazine | B: Mafenide acetate (Sulfamylon) | C: Petroleum gauze | D: Chlorhexidine | Ans: B | Rat: Mafenide acetate penetrates dense eschar effectively to prevent chondritis, but inhibits carbonic anhydrase, predisposing the patient to hyperchloremic metabolic acidosis.
+Q: Which gastrointestinal prophylactic medication is routinely prescribed for severely burned patients to prevent Curling's ulcer (stress-induced peptic ulcer)? | A: Oral lactulose | B: Intravenous Proton Pump Inhibitor (Pantoprazole) or H2-receptor blocker (Famotidine) | C: Loperamide | D: Bisacodyl suppository | Ans: B | Rat: Severe burn stress reduces gastric mucosal blood flow, predisposing patients to acute gastroduodenal ulceration (Curling's ulcer); acid suppression and early enteral feeding prevent GI bleeding.
+Q: A patient rescued from a burning building has cherry-red skin, headache, confusion, and a pulse oximeter reading of 99%, yet appears hypoxic. Which condition should the nurse suspect and how is it treated? | A: Cyanide toxicity; give naloxone | B: Carbon Monoxide (CO) poisoning; administer 100% FiO2 via non-rebreather mask (or hyperbaric oxygen) | C: Methemoglobinemia; give vitamin K | D: Hypercapnic narcosis; give 24% Venturi oxygen | Ans: B | Rat: Standard pulse oximeters cannot distinguish carboxyhemoglobin from oxyhemoglobin, giving falsely normal SpO2 readings; 100% oxygen accelerates CO dissociation from hemoglobin.
+Q: What is the immediate first-aid intervention for a patient who arrives with an acute dry powder chemical burn (such as dry lime or lye) on the skin? | A: Immediately pour small amounts of water over the dry powder | B: Brush off all dry chemical powder from the skin first, then irrigate copiously with water for at least 20–30 minutes | C: Apply neutralizing acidic vinegar directly to the wound | D: Cover the dry powder with an occlusive ointment | Ans: B | Rat: Adding water to certain dry chemicals triggers an exothermic heat reaction; dry powder must be brushed off before continuous copious water irrigation.
+Q: Which priority cardiac and renal monitoring is mandatory for a patient who sustained a high-voltage electrical burn injury? | A: Weekly serum cholesterol and liver enzymes | B: Continuous 12-lead ECG telemetry for arrhythmias and monitoring urine for dark red/brown myoglobinuria (rhabdomyolysis) | C: Daily skull X-rays | D: Strict fluid restriction to prevent edema | Ans: B | Rat: Electrical current causes myocardial arrhythmias and massive skeletal muscle necrosis, releasing myoglobin that can cause acute kidney injury.
+Q: What is the primary nutritional requirement for a patient recovering from major burns covering 35% TBSA during the acute hypermetabolic phase? | A: Low-calorie, low-protein liquid diet | B: High-calorie, high-protein diet (1.5–2.0 g/kg/day protein) with Vitamin C and Zinc supplementation | C: High-fat ketogenic diet with fluid restriction | D: Strict NPO status for 2 weeks | Ans: B | Rat: Major burns trigger a massive hypermetabolic catabolic state requiring high calories, high protein, and Vitamin C/Zinc for wound healing.
+Q: Which therapeutic positioning strategy prevents flexion contractures in a patient with deep burns over the anterior neck and bilateral axillae? | A: Place two thick pillows under the head and keep arms adducted tightly to the sides | B: Maintain neck in neutral or slight hyperextension (no pillow under head) and abduct arms at 90 degrees ('airplane' splinting) | C: Keep neck flexed forward with chin on chest | D: Keep elbows and knees flexed at 45 degrees | Ans: B | Rat: Healing burn scars contract strongly into flexion; positioning in extension and abduction prevents disabling contractures.
+Q: According to the American Burn Association (ABA) referral criteria, which patient must be transferred to a specialized Burn Center? | A: A 30-year-old with 4% superficial sunburn on the back | B: Any patient with partial-thickness burns > 10% TBSA, full-thickness burns, or burns involving the face, hands, feet, genitalia, or major joints | C: A healthy adult with a 2 cm superficial scald on the forearm | D: Mild first-degree erythema without blisters | Ans: B | Rat: Burns exceeding 10% partial-thickness TBSA, any third-degree burn, and burns of functional areas require specialized Burn Center care.
+Q: What is the primary nursing goal when caring for a newly applied Split-Thickness Skin Graft (autograft) on the lower leg during the first 72 hours? | A: Perform vigorous range-of-motion exercises of the grafted leg | B: Immobilize and elevate the grafted extremity to prevent shearing forces and hematoma/seroma formation beneath the graft | C: Apply ice packs directly onto the graft | D: Change the primary inner dressing every 2 hours | Ans: B | Rat: Immobilization prevents mechanical shearing that would detach the fragile graft from the wound bed.
+Q: In a child weighing 20 kg with 30% TBSA thermal burns, calculate the total 24-hour fluid volume using the Parkland formula. | A: 1,200 mL | B: 2,400 mL | C: 3,600 mL | D: 4,800 mL | Ans: B | Rat: Parkland resuscitation volume = 4 mL × 20 kg × 30% TBSA = 2,400 mL of Ringer's Lactate.
+Q: Why is maintenance dextrose-containing IV fluid added alongside Parkland resuscitation fluid in infants and young children with major burns? | A: Infants have excessive insulin secretion | B: Young children have limited hepatic glycogen stores and rapidly develop hypoglycemia during burn stress | C: Dextrose reduces interstitial edema | D: Children do not tolerate Ringer's Lactate | Ans: B | Rat: Infants and toddlers deplete their small hepatic glycogen reserves quickly under burn stress, necessitating continuous dextrose maintenance.
+Q: Which infection-control precaution is MOST critical when caring for a patient with extensive open burn wounds? | A: Keeping the room temperature below 18°C | B: Strict hand hygiene, sterile gloves/gowns/masks during wound care, and prohibiting live plants or fresh flowers in the room | C: Leaving burn wounds open to unsterile air without dressings | D: Using shared blood pressure cuffs between patients | Ans: B | Rat: Strict aseptic technique and avoiding environmental reservoirs (plants/flowers harbor Pseudomonas) prevent wound sepsis.
+Q: A patient with 45% TBSA burns is shivering uncontrollably in the burn unit despite normal room temperature. What is the best nursing intervention? | A: Apply cold wet towels to lower metabolic rate | B: Increase ambient room temperature (to 28°C–30°C), use radiant heat lamps/warmed blankets, and infuse warmed IV fluids | C: Administer aspirin 650 mg orally | D: Restrict blankets to allow heat dissipation | Ans: B | Rat: Shivering drastically spikes oxygen consumption and metabolic demand, so external warming is essential.
+Q: Which finding indicates successful transition out of the emergent/resuscitative phase (usually 48–72 hours post-burn)? | A: Rising hematocrit (hemoconcentration) and falling urine output | B: Mobilization of third-space edema fluid back into the intravascular space, resulting in brisk diuresis and normalizing hematocrit | C: Worsening metabolic acidosis and hyperkalemia | D: Absent bowel sounds and hypotension | Ans: B | Rat: Restoration of capillary integrity around 48–72 hours draws interstitial fluid back into the bloodstream, producing diuresis.`
+        },
+        {
+          id: "t_mpsc_geo_40", title: "MPSC Geography: World & Physical Geography Bilingual (40 MCQs)", subject: "MPSC Nursing Exam", access: "paid", neg: 0.25,
+          raw: `Q: Which is the thinnest outermost solid layer of the Earth, also referred to as 'Sial'? (पृथ्वीचा सर्वात पातळ बाहेरील घन थर कोणता आहे, ज्याला 'सियाल' (Sial) असेही म्हणतात?) | A: Mantle / प्रावरण | B: Outer Core / बाह्य गाभा | C: Crust / भूकवच | D: Inner Core / अंतर्गाभा | Ans: C | Rat: Crust is the outermost solid layer of Earth; continental crust is rich in Silica and Aluminium (Sial). / भूकवच हा पृथ्वीचा सर्वात बाहेरील घन थर आहे.
+Q: In which part of the Earth is 'NIFE' (Nickel and Iron) predominantly found? (पृथ्वीच्या कोणत्या भागात 'निफे' (NIFE - निकेल आणि लोह) मुख्यत्वे आढळते?) | A: Crust / भूकवच | B: Mantle / प्रावरण | C: Core / गाभा | D: Lithosphere / शिलावरण | Ans: C | Rat: The central part of the Earth (Core) consists predominantly of Nickel and Iron (NIFE). / पृथ्वीच्या केंद्रीय भागात (गाभा) निकेल आणि लोह यांचे प्रमाण सर्वाधिक असते.
+Q: Which parts of the Earth are generally included in the Lithosphere? (शिलावरणामध्ये सामान्यतः पृथ्वीच्या कोणत्या भागांचा समावेश होतो?) | A: Only Oceanic Crust / केवळ महासागरी भूकवच | B: Crust and the uppermost solid part of the Mantle / भूकवच आणि प्रावरणाचा वरील घन भाग | C: Outer Core and Inner Core / बाह्य गाभा आणि अंतर्गाभा | D: Only Asthenosphere / केवळ दुर्बलावरण | Ans: B | Rat: The Lithosphere comprises the entire Crust and the rigid uppermost portion of the Mantle. / शिलावरणामध्ये संपूर्ण भूकवच आणि प्रावरणाच्या वरच्या घन भागाचा समावेश होतो.
+Q: Beneath which layer does the Asthenosphere lie, and how does it aid tectonic plate movement? (दुर्बलावरण कोणत्या थराखाली स्थित आहे आणि ते भूपट्टांच्या हालचालीस कशी मदत करते?) | A: Below Inner Core | B: Below Lithosphere; its semi-molten/plastic nature facilitates plate movement / शिलावरणाखाली; अर्ध-द्रव/लवचिक स्वरूपामुळे भूपट्टांची हालचाल सुलभ होते | C: Above Crust | D: Above Outer Core | Ans: B | Rat: The Asthenosphere is a ductile, semi-molten zone directly beneath the Lithosphere. / दुर्बलावरण हा शिलावरणाखालील प्रावरणाचा अर्ध-द्रव भाग आहे.
+Q: In which physical state is the Earth's Outer Core found? (पृथ्वीचा बाह्य गाभा कोणत्या भौतिक अवस्थेत आढळतो?) | A: Solid state / घन अवस्था | B: Liquid state / द्रव अवस्था | C: Gaseous state / वायू अवस्था | D: Completely frozen / पूर्णपणे गोठलेला | Ans: B | Rat: Seismic S-waves cannot pass through the Outer Core, proving it is in a liquid state. / दुय्यम लहरी बाह्य गाभ्यातून जाऊ शकत नाहीत, यावरून तो द्रव अवस्थेत असल्याचे सिद्ध होते.
+Q: In which state does the Earth's deepest central layer, the 'Inner Core', exist? (पृथ्वीचा सर्वात खोल व केंद्रीय भाग 'अंतर्गाभा' कोणत्या अवस्थेत असतो?) | A: Liquid / द्रव | B: Solid / घन | C: Gas / वायू | D: Plasma / प्लाझ्मा | Ans: B | Rat: Immense overlying pressure keeps the iron and nickel in the Inner Core compressed into a solid state. / प्रचंड दाबामुळे अंतर्गाभ्यातील लोह आणि निकेल घन अवस्थेत राहतात.
+Q: With reference to Earth's interior boundaries, the 'Moho Discontinuity' separates which two layers? ('मोहो विलगता' कोणत्या दोन थरांना वेगळे करते?) | A: Crust and Mantle / भूकवच आणि प्रावरण | B: Mantle and Core / प्रावरण आणि गाभा | C: Outer Core and Inner Core / बाह्य गाभा आणि अंतर्गाभा | D: Troposphere and Stratosphere / तपांबर आणि स्थितांबर | Ans: A | Rat: The Mohorovicic (Moho) discontinuity marks the boundary between the Crust and the Mantle. / मोहो विलगता ही भूकवच आणि प्रावरण यांतील सीमा आहे.
+Q: Between which two major layers of the Earth is the 'Gutenberg Discontinuity' located? ('गटेनबर्ग विलगता' पृथ्वीच्या कोणत्या दोन प्रमुख भागांमध्ये आढळते?) | A: Crust and Mantle / भूकवच आणि प्रावरण | B: Mantle and Core / प्रावरण आणि गाभा | C: Sial and Sima / सियाल आणि सायमा | D: Lithosphere and Hydrosphere / शिलावरण आणि जलावरण | Ans: B | Rat: The Gutenberg discontinuity separates the lower Mantle from the liquid Outer Core. / गटेनबर्ग विलगता ही खालील प्रावरण आणि बाह्य गाभा यांना वेगळे करते.
+Q: Which is the largest continent in the world by area? (क्षेत्रफळानुसार जगातील सर्वात मोठा खंड कोणता आहे?) | A: Africa / आफ्रिका | B: North America / उत्तर अमेरिका | C: Asia / आशिया | D: Europe / युरोप | Ans: C | Rat: Asia is the largest continent in the world in both area and population. / क्षेत्रफळ आणि लोकसंख्या या दोन्ही दृष्टीने आशिया हा जगातील सर्वात मोठा खंड आहे.
+Q: Which is the second-largest continent in the world by area? (क्षेत्रफळानुसार जगातील दुसरा सर्वात मोठा खंड कोणता आहे?) | A: North America / उत्तर अमेरिका | B: South America / दक्षिण अमेरिका | C: Africa / आफ्रिका | D: Antarctica / अंटार्क्टिका | Ans: C | Rat: Africa is the second-largest continent after Asia. / आशियानंतर आफ्रिका हा दुसरा सर्वात मोठा खंड आहे.
+Q: Which is the smallest continent in the world by land area? (क्षेत्रफळानुसार जगातील सर्वात लहान खंड कोणता आहे?) | A: Europe / युरोप | B: Australia / ऑस्ट्रेलिया | C: Antarctica / अंटार्क्टिका | D: South America / दक्षिण अमेरिका | Ans: B | Rat: Australia is the smallest continent by land area. / क्षेत्रफळानुसार ऑस्ट्रेलिया हा सर्वात लहान खंड आहे.
+Q: Which continent lies entirely within the Southern Hemisphere? (कोणता खंड पूर्णपणे दक्षिण गोलार्धात स्थित आहे?) | A: Asia / आशिया | B: Africa / आफ्रिका | C: Australia / ऑस्ट्रेलिया | D: Europe / युरोप | Ans: C | Rat: Australia lies entirely south of the Equator in the Southern Hemisphere. / ऑस्ट्रेलिया विषुववृत्ताच्या पूर्णपणे दक्षिणेस दक्षिण गोलार्धात स्थित आहे.
+Q: Which continent is also known as the 'White Continent'? (कोणत्या खंडाला 'पांढरा खंड' म्हणूनही ओळखले जाते?) | A: Greenland / ग्रीनलँड | B: Antarctica / अंटार्क्टिका | C: Europe / युरोप | D: North America / उत्तर अमेरिका | Ans: B | Rat: Covered permanently by thick ice sheets around the South Pole, Antarctica is called the 'White Continent'. / जाड बर्फाच्या थराने झाकलेला असल्यामुळे अंटार्क्टिकाला 'पांढरा खंड' म्हणतात.
+Q: Which traditional geographical boundaries separate Europe from Asia? (युरोप आणि आशिया यांना वेगळे करणाऱ्या पारंपरिक भौगोलिक सीमांमध्ये कशाचा समावेश होतो?) | A: Andes and Amazon River | B: Ural Mountains and Caucasus Mountains / उरल पर्वत आणि कॉकेशस पर्वत | C: Rockies and Mississippi River | D: Atlas Mountains and Nile River | Ans: B | Rat: Europe and Asia are separated by the Ural Mountains, Ural River, Caspian Sea, Caucasus Mountains, and Black Sea. / उरल पर्वत आणि कॉकेशस पर्वत युरोप व आशिया यांना वेगळे करतात.
+Q: What geographical concept does the term 'Eurasia' represent? ('युरेशिया' हा शब्द कोणत्या भौगोलिक संकल्पनेचे प्रतिनिधित्व करतो?) | A: Group of Europe and Australia | B: Combined continental landmass of Europe and Asia / युरोप आणि आशिया यांचा संयुक्त भूभाग | C: Border between Egypt and Asia | D: A country in Eastern Europe | Ans: B | Rat: Europe and Asia share a single continuous continental landmass known collectively as Eurasia. / युरोप आणि आशिया यांच्या संयुक्त भूभागाला 'युरेशिया' म्हणतात.
+Q: The 'Indo-Pacific' region primarily connects which two oceans? ('इंडो-पॅसिफिक' क्षेत्र प्रामुख्याने कोणत्या दोन महासागरांना जोडते?) | A: Atlantic Ocean and Arctic Ocean | B: Indian Ocean and Western/Central Pacific Ocean / हिंदी महासागर आणि पश्चिम/मध्य पॅसिफिक महासागर | C: Pacific Ocean and Southern Ocean | D: Atlantic Ocean and Southern Ocean | Ans: B | Rat: The Indo-Pacific links the Indian Ocean with the Western and Central Pacific Ocean. / इंडो-पॅसिफिक हे हिंदी महासागर आणि पॅसिफिक महासागर यांना जोडणारे सागरी क्षेत्र आहे.
+Q: Which countries are commonly included in the 'Horn of Africa'? ('हॉर्न ऑफ आफ्रिका' मध्ये सामान्यतः कोणत्या देशांचा समावेश केला जातो?) | A: Nigeria, Ghana, Senegal, Mali | B: Djibouti, Eritrea, Ethiopia, Somalia / जिबूती, इरिट्रिया, इथिओपिया, सोमालिया | C: Egypt, Libya, Tunisia, Morocco | D: Kenya, Tanzania, Uganda, Rwanda | Ans: B | Rat: The Horn of Africa comprises Djibouti, Eritrea, Ethiopia, and Somalia. / हॉर्न ऑफ आफ्रिकामध्ये जिबूती, इरिट्रिया, इथिओपिया आणि सोमालिया यांचा समावेश होतो.
+Q: What is the latitude of the Equator? (विषुववृत्ताचा अक्षांश किती असतो?) | A: 23.5° North / २३.५° उत्तर | B: 0° / ०° | C: 66.5° South / ६६.५° दक्षिण | D: 90° North / ९०° उत्तर | Ans: B | Rat: The Equator lies at 0° latitude, dividing the Earth equally into the Northern and Southern Hemispheres. / विषुववृत्त हे ०° अक्षांशावर आहे.
+Q: Near which city does the Prime Meridian (0° Longitude) pass? (मूळ रेखावृत्त कोणत्या शहराच्या जवळून जाते?) | A: Paris / पॅरिस | B: Greenwich (London) / ग्रीनिच (लंडन) | C: Tokyo / टोकियो | D: New York / न्यूयॉर्क | Ans: B | Rat: The 0° Prime Meridian passes through Greenwich in London. / ०° मूळ रेखावृत्त लंडनमधील ग्रीनिच येथून जाते.
+Q: Around which longitude is the International Date Line (IDL) located? (आंतरराष्ट्रीय वाररेषा साधारणपणे कोणत्या रेखावृत्ताच्या जवळून जाते?) | A: 0° / ०° | B: 90° East / ९०° पूर्व | C: 180° / १८०° | D: 82.5° East / ८२.५° पूर्व | Ans: C | Rat: The International Date Line roughly follows the 180° meridian in the mid-Pacific Ocean. / आंतरराष्ट्रीय वाररेषा साधारणपणे १८०° रेखावृत्तावर जाते.
+Q: When a traveller crosses the 180° International Date Line moving from East to West, what happens to the calendar date? (जेव्हा एखादा प्रवासी १८०° आंतरराष्ट्रीय वाररेषा पूर्वेकडून पश्चिमेकडे ओलांडतो, तेव्हा तारखेवर काय परिणाम होतो?) | A: Decreases by one day / एक दिवस कमी होतो | B: Increases by one day / एक दिवस वाढतो | C: Time goes back by one hour / वेळ एक तास मागे जाते | D: No change occurs / काहीही बदल होत नाही | Ans: B | Rat: Crossing the IDL from East to West advances the calendar by one full day. / पूर्वेकडून पश्चिमेकडे ओलांडताना कॅलेंडरची तारीख एक दिवसाने पुढे जाते.
+Q: Which is the largest and deepest ocean in the world? (जगातील सर्वात मोठा आणि सर्वात खोल महासागर कोणता आहे?) | A: Atlantic Ocean / अटलांटिक महासागर | B: Indian Ocean / हिंदी महासागर | C: Pacific Ocean / पॅसिफिक महासागर | D: Arctic Ocean / आर्क्टिक महासागर | Ans: C | Rat: The Pacific Ocean is the largest and deepest ocean on Earth. / पॅसिफिक महासागर हा जगातील सर्वात मोठा आणि सर्वात खोल महासागर आहे.
+Q: Which is the only ocean in the world named after a country (India)? (जगातील एकमेव कोणता महासागर आहे ज्याचे नाव एका देशाच्या (भारत) नावावरून ठेवले गेले आहे?) | A: Pacific Ocean | B: Atlantic Ocean | C: Indian Ocean / हिंदी महासागर | D: Arctic Ocean | Ans: C | Rat: The Indian Ocean is the only ocean named after a country—India. / हिंदी महासागर हा भारताच्या नावावरून नाव पडलेला एकमेव महासागर आहे.
+Q: Which landmasses and water bodies are separated/connected by the 'Strait of Gibraltar'? ('जिब्राल्टरची सामुद्रधुनी' कोणत्या दोन भूभागांना वेगळे करते आणि कोणत्या दोन जलसाठ्यांना जोडते?) | A: Separates Europe & Africa; connects Atlantic Ocean & Mediterranean Sea / युरोप व आफ्रिका वेगळे करते; अटलांटिक महासागर व भूमध्य समुद्र जोडते | B: Separates Asia & North America | C: Separates India & Sri Lanka | D: Separates Europe & UK | Ans: A | Rat: The Strait of Gibraltar lies between Spain and Morocco, linking the Atlantic Ocean with the Mediterranean Sea. / जिब्राल्टरची सामुद्रधुनी युरोप व आफ्रिका वेगळे करते.
+Q: Which two seas are connected by the 'Suez Canal'? ('सुएझ कालवा' कोणत्या दोन समुद्रांना एकमेकांशी जोडतो?) | A: Black Sea and Aegean Sea | B: Mediterranean Sea and Red Sea / भूमध्य समुद्र आणि तांबडा समुद्र | C: Caspian Sea and Aral Sea | D: North Sea and Norwegian Sea | Ans: B | Rat: Opened in 1869 in Egypt, the Suez Canal connects the Mediterranean Sea to the Red Sea. / सुएझ कालवा भूमध्य समुद्र आणि तांबडा समुद्र यांना जोडतो.
+Q: Which two continents and water bodies are separated/connected by the 'Bering Strait'? ('बेरिंगची सामुद्रधुनी' कोणत्या दोन खंडांना वेगळे करते आणि कोणत्या दोन जलसाठ्यांना जोडते?) | A: Separates Asia & North America; connects Bering Sea & Arctic Ocean / आशिया व उत्तर अमेरिका वेगळे करते; बेरिंग समुद्र व आर्क्टिक महासागर जोडते | B: Separates South America & Antarctica | C: Separates Australia & New Guinea | D: Separates Africa & Madagascar | Ans: A | Rat: The Bering Strait separates Russia (Asia) from Alaska (North America). / बेरिंगची सामुद्रधुनी आशिया व उत्तर अमेरिका यांना वेगळे करते.
+Q: Which two oceans are connected by the 'Panama Canal'? ('पनामा कालवा' कोणत्या दोन महासागरांना जोडण्याचे काम करतो?) | A: Indian Ocean and Pacific Ocean | B: Atlantic Ocean and Pacific Ocean / अटलांटिक महासागर आणि पॅसिफिक महासागर | C: Atlantic Ocean and Arctic Ocean | D: Pacific Ocean and Southern Ocean | Ans: B | Rat: The Panama Canal connects the Atlantic Ocean with the Pacific Ocean across Panama. / पनामा कालवा अटलांटिक आणि पॅसिफिक महासागर यांना जोडतो.
+Q: Along the margins of which ocean is the 'Ring of Fire' (Circum-Pacific Belt) primarily located? ('रिंग ऑफ फायर' प्रामुख्याने कोणत्या महासागराच्या किनाऱ्यांवर पसरलेला आहे?) | A: Atlantic Ocean | B: Indian Ocean | C: Pacific Ocean / पॅसिफिक महासागर | D: Arctic Ocean | Ans: C | Rat: The Pacific Ring of Fire encircles the Pacific Ocean where most active volcanoes and earthquakes occur. / पॅसिफिक महासागराभोवती 'रिंग ऑफ फायर' पसरलेला आहे.
+Q: Which two marine regions are connected by the 'Strait of Malacca'? ('मलाक्काची सामुद्रधुनी' कोणत्या दोन सागरी क्षेत्रांना जोडते?) | A: Red Sea and Gulf of Aden | B: Andaman Sea (Indian Ocean) and South China Sea (Pacific Ocean) / अंदमान समुद्र (हिंदी महासागर) आणि दक्षिण चीन समुद्र (पॅसिफिक महासागर) | C: Persian Gulf and Gulf of Oman | D: Bay of Bengal and Arabian Sea | Ans: B | Rat: The Strait of Malacca connects the Indian Ocean to the Pacific Ocean between the Malay Peninsula and Sumatra. / मलाक्काची सामुद्रधुनी हिंदी महासागराला पॅसिफिक महासागराशी जोडते.
+Q: Which two major countries are located on the 'Iberian Peninsula'? ('इबेरियन द्वीपकल्पावर' प्रामुख्याने कोणते दोन देश स्थित आहेत?) | A: Norway and Sweden | B: Spain and Portugal / स्पेन आणि पोर्तुगाल | C: Romania and Bulgaria | D: Belgium and Netherlands | Ans: B | Rat: Situated in southwestern Europe, the Iberian Peninsula is occupied primarily by Spain and Portugal. / इबेरियन द्वीपकल्पावर स्पेन आणि पोर्तुगाल हे दोन देश आहेत.`
+        },
+        {
+          id: "t_ca_16dec2026", title: "Current Affairs: 16 Dec 2026 Special Bilingual (20 MCQs)", subject: "Current Affairs 2026", access: "free", neg: 0.25,
+          raw: `Q: Which anniversary of Vijay Diwas is being celebrated across India on 16 December 2026 to commemorate the historic 1971 Indo-Pakistan War victory? (१६ डिसेंबर २०२६ रोजी ऐतिहासिक १९७१ च्या भारत-पाकिस्तान युद्धातील विजयाच्या स्मरणार्थ संपूर्ण भारतात 'विजय दिवसाचा' कितवा वर्धापन दिन साजरा केला जात आहे?) | A: 50th Anniversary / ५० वा वर्धापन दिन | B: 53rd Anniversary / ५३ वा वर्धापन दिन | C: 55th Anniversary / ५५ वा वर्धापन दिन | D: 60th Anniversary / ६० वा वर्धापन दिन | Ans: C | Rat: On 16 December 2026, India observed the 55th Vijay Diwas marking the 1971 victory. / १६ डिसेंबर २०२६ रोजी भारताने ५५ वा विजय दिवस साजरा केला.
+Q: On 16 December 2026, Prime Minister Narendra Modi arrived in which European city for the final leg of his foreign tour to sign the historic India-EU Free Trade Agreement (FTA)? (१६ डिसेंबर २०२६ रोजी पंतप्रधान नरेंद्र मोदी ऐतिहासिक भारत-ईयू मुक्त व्यापार करारावर स्वाक्षरी करण्यासाठी कोणत्या युरोपियन शहरात दाखल झाले?) | A: Paris, France / पॅरिस, फ्रान्स | B: Brussels, Belgium / ब्रुसेल्स, बेल्जियम | C: Berlin, Germany / बर्लिन, जर्मनी | D: Geneva, Switzerland / जिनिव्हा, स्वित्झर्लंड | Ans: B | Rat: PM Narendra Modi arrived in Brussels, Belgium on 16 December 2026 to sign the landmark India–EU FTA. / पंतप्रधान नरेंद्र मोदी १६ डिसेंबर २०२६ रोजी ब्रुसेल्स येथे पोहोचले.
+Q: Where was the 2026 G20 Leaders' Summit held in December 2026, on the sidelines of which India and the United States announced the substantial conclusion of an Interim Trade Agreement? (डिसेंबर २०२६ मध्ये 'G20 शिखर परिषद २०२६' कोठे आयोजित करण्यात आली होती?) | A: New York, USA | B: Miami, USA / मियामी, अमेरिका | C: Toronto, Canada | D: Rio de Janeiro, Brazil | Ans: B | Rat: At the G20 Summit in Miami (December 2026), India and the US announced the conclusion of an Interim Trade Agreement. / अमेरिकेतील मियामी येथे G20 शिखर परिषद पार पडली.
+Q: What is India's score and global rank in the Human Development Report 2026 released by the UNDP in December 2026? (डिसेंबर २०२६ मध्ये UNDP ने प्रसिद्ध केलेल्या 'मानव विकास अहवाल २०२६' मध्ये भारताचा निर्देशांक आणि जागतिक क्रमांक किती आहे?) | A: Score 0.685, Rank 134th | B: Score 0.700, Rank 127th (High Human Development category) / गुण ०.७००, १२७ वा क्रमांक | C: Score 0.715, Rank 118th | D: Score 0.644, Rank 130th | Ans: B | Rat: India achieved an HDI score of 0.700, ranking 127th among 193 countries. / भारताने ०.७०० गुणांसह १२७ वा क्रमांक पटकावला आहे.
+Q: What is India's score in the first-ever 'Nature Relationship Index (NRI)' introduced by the UNDP in its Human Development Report 2026? (UNDP ने सुरू केलेल्या 'निसर्ग संबंध निर्देशांकात' भारताला किती गुण मिळाले आहेत?) | A: 42 | B: 47 | C: 55 | D: 59 | Ans: B | Rat: India scored 47 against a global average of 59 in the maiden Nature Relationship Index. / पहिल्या निसर्ग संबंध निर्देशांकात भारताला ४७ गुण मिळाले आहेत.
+Q: Which AI-powered digital system was launched by the Comptroller and Auditor General (CAG) of India in December 2026 to reduce State Government pension processing time to 6–7 days? (राज्य सरकारी कर्मचाऱ्यांची पेन्शन प्रक्रिया ६ ते ७ दिवसांवर आणण्यासाठी CAG ने कोणती AI प्रणाली सुरू केली?) | A: AI-PENSION | B: AI-PARAS / एआय-पारस (AI-PARAS) | C: AI-NIDHI | D: AI-SEVA | Ans: B | Rat: The CAG launched 'AI-PARAS' (AI-enabled Pension Authorization and Retrieval System) in December 2026. / भारताच्या CAG ने 'AI-PARAS' ही प्रणाली सुरू केली.
+Q: Which NITI Aayog Member unveiled the official logo of 'India AI Fest 2027' in New Delhi in December 2026? (नवी दिल्ली येथे कोणी 'इंडिया एआय फेस्ट २०२७' च्या बोधचिन्हाचे अनावरण केले?) | A: V. K. Paul | B: Abhay Karandikar / अभय करंदीकर | C: Ramesh Chand | D: Arvind Virmani | Ans: B | Rat: NITI Aayog Member Prof. Abhay Karandikar unveiled the logo of India AI Fest 2027. / प्रा. अभय करंदीकर यांनी 'इंडिया एआय फेस्ट २०२७' च्या बोधचिन्हाचे अनावरण केले.
+Q: With which country did India jointly launch the 'Group of Friends for Digital Public Infrastructure (DPI)' at the United Nations in New York on 14 December 2026? (संयुक्त राष्ट्रांमध्ये भारताने कोणत्या देशासोबत 'DPI मित्र गट' सुरू केला?) | A: Kenya | B: Tanzania / टांझानिया | C: Brazil | D: Indonesia | Ans: B | Rat: India and Tanzania jointly launched the Group of Friends for DPI at the UN headquarters in New York. / भारत आणि टांझानिया यांनी संयुक्तपणे 'ग्रुप ऑफ फ्रेंड्स फॉर डीपीआय' सुरू केला.
+Q: Which multilateral development bank signed a USD 200 million loan agreement with NABARD in December 2026 to accelerate climate mitigation projects in India? (कोणत्या विकास बँकेने नाबार्डसोबत २०० दशलक्ष डॉलर्सच्या कर्जाचा करार केला?) | A: World Bank | B: Asian Infrastructure Investment Bank (AIIB) / एशियन इन्फ्रास्ट्रक्चर इन्व्हेस्टमेंट बँक (AIIB) | C: New Development Bank | D: EIB | Ans: B | Rat: NABARD and AIIB signed a USD 200 million financing agreement in New Delhi. / नाबार्ड आणि AIIB यांच्यात २०० दशलक्ष डॉलर्सचा करार झाला.
+Q: Which state government launched the ₹350-crore 'WE Manipur' (Women Empowerment Manipur) scheme on Nupi Lal Day in December 2026? (₹३५० कोटींची 'WE Manipur' योजना कोणत्या राज्य सरकारने सुरू केली?) | A: Assam | B: Manipur / मणिपूर | C: Meghalaya | D: Tripura | Ans: B | Rat: Manipur CM Yumnam Khemchand Singh launched the ₹350-crore 'WE Manipur' scheme on Nupi Lal Day. / मणिपूर सरकारने 'WE Manipur' योजना सुरू केली.`
+        },
+        {
+          id: "t_ca_sept2026", title: "Current Affairs: September 2026 Bilingual Special (15 MCQs)", subject: "Current Affairs 2026", access: "paid", neg: 0.25,
+          raw: `Q: In September 2026, the Union Cabinet approved increasing the monthly wage ceiling for mandatory EPFO social security coverage from ₹15,000 to what amount? (सप्टेंबर २०२६ मध्ये EPFO मासिक वेतन मर्यादा ₹१५,००० वरून किती रुपये करण्यात आली?) | A: ₹20,000 | B: ₹25,000 / ₹२५,००० | C: ₹30,000 | D: ₹35,000 | Ans: B | Rat: The Union Cabinet raised the mandatory EPFO monthly wage ceiling from ₹15,000 to ₹25,000. / EPFO वेतन मर्यादा ₹२५,००० करण्यात आली.
+Q: What is the total financial outlay of 'Green Energy Corridor Phase III' approved by the Union Cabinet on 30 September 2026? ('ग्रीन एनर्जी कॉरिडॉर टप्पा-३' साठी एकूण किती निधी मंजूर करण्यात आला आहे?) | A: ₹1,10,000 crore | B: ₹1,50,200 crore | C: ₹1,86,405 crore / ₹१,८६,४०५ कोटी | D: ₹2,15,000 crore | Ans: C | Rat: Approved with a total outlay of ₹1,86,405 crore to evacuate 135 GW of renewable energy. / ₹१,८६,४०५ कोटी खर्चाच्या या प्रकल्पास मंजुरी देण्यात आली.
+Q: Which team won the 2026 Women's Twenty20 Asia Cup held in the UAE in September 2026 by defeating Sri Lanka in the final? (महिला टी-२० आशिया चषक २०२६ चे विजेतेपद कोणी पटकावले?) | A: Pakistan | B: India / भारत | C: Bangladesh | D: Thailand | Ans: B | Rat: India clinched its 4th Women's T20 Asia Cup title in September 2026 in the UAE. / महिला टी-२० आशिया चषकात भारताने चौथ्यांदा विजेतेपद पटकावले.
+Q: Who was selected by the Government of Madhya Pradesh for the prestigious National Lata Mangeshkar Award 2026 in September 2026? ('राष्ट्रीय लता मंगेशकर पुरस्कार २०२६' साठी कोणाची निवड केली?) | A: Arijit Singh | B: Shantanu Moitra / शंतनू मोईत्रा | C: Pritam Chakraborty | D: Shankar Mahadevan | Ans: B | Rat: Renowned music director Shantanu Moitra was chosen for the National Lata Mangeshkar Award 2026. / शंतनू मोईत्रा यांची या पुरस्कारासाठी निवड झाली.
+Q: Which veteran Kannada cinema actor was conferred with the Dadasaheb Phalke Award by the Government of India in September 2026? (कोणत्या ज्येष्ठ कन्नड अभिनेत्याला 'दादासाहेब फाळके पुरस्काराने' सन्मानित करण्यात आले?) | A: Shiva Rajkumar | B: Anant Nag / अनंत नाग | C: Ramesh Aravind | D: Upendra | Ans: B | Rat: Veteran Kannada actor Anant Nag was honoured with the Dadasaheb Phalke Award. / ज्येष्ठ कन्नड अभिनेते अनंत नाग यांना दादासाहेब फाळके पुरस्कार प्रदान करण्यात आला.
+Q: Which 11-year-old Indian-origin British chess prodigy became the youngest Woman Grandmaster (WGM) in history in September 2026? (इतिहासातील सर्वात तरुण 'वुमन ग्रँडमास्टर' होण्याचा विश्वविक्रम कोणी केला?) | A: Divya Deshmukh | B: Bodhana Sivanandan / बोधना शिवानंदन | C: Vaishali Rameshbabu | D: Savitha Shri B | Ans: B | Rat: Eleven-year-old Bodhana Sivanandan became the youngest Woman Grandmaster in chess history. / ११ वर्षीय बोधना शिवानंदन हिने हा विश्वविक्रम केला.
+Q: Who won the Men's Singles title at the 2026 US Open Tennis Championship held in September 2026? (यूएस ओपन २०२६ टेनिस स्पर्धेत पुरुष एकेरीचे विजेतेपद कोणी जिंकले?) | A: Jannik Sinner | B: Alexander Zverev / अलेक्झांडर झ्वेरेव्ह | C: Carlos Alcaraz | D: Ben Shelton | Ans: B | Rat: Germany's Alexander Zverev won the 2026 US Open Men's Singles title. / अलेक्झांडर झ्वेरेव्हने यूएस ओपन २०२६ पुरुष एकेरीचे विजेतेपद पटकावले.
+Q: Who broke Sachin Tendulkar's record for the longest career in One-Day International (ODI) cricket in September 2026? (एकदिवसीय क्रिकेटमध्ये सर्वाधिक प्रदीर्घ कारकिर्दीचा सचिन तेंडुलकरचा विक्रम कोणी मोडला?) | A: Virat Kohli | B: Brendan Taylor / ब्रेंडन टेलर | C: Mushfiqur Rahim | D: James Anderson | Ans: B | Rat: Zimbabwe's Brendan Taylor surpassed Sachin Tendulkar's record for the longest ODI career. / ब्रेंडन टेलरने सचिन तेंडुलकरचा विक्रम मोडला.`
+        },
+        {
+          id: "t_ca_aug2026", title: "Current Affairs: August 2026 Maharashtra & National Bilingual (15 MCQs)", subject: "Current Affairs 2026", access: "paid", neg: 0.25,
+          raw: `Q: National Security Advisor (NSA) Ajit Doval was conferred with which prestigious award in Pune on 1 August 2026? (१ ऑगस्ट २०२६ रोजी पुणे येथे अजित डोवाल यांना कोणत्या प्रतिष्ठित पुरस्काराने सन्मानित करण्यात आले?) | A: Maharashtra Bhushan Award | B: Lokmanya Tilak National Award 2026 / लोकमान्य टिळक राष्ट्रीय पुरस्कार २०२६ | C: Punyabhushan Award | D: Savarkar Smriti Puraskar | Ans: B | Rat: Union Home Minister Amit Shah presented the Lokmanya Tilak National Award 2026 to NSA Ajit Doval in Pune. / अजित डोवाल यांना लोकमान्य टिळक राष्ट्रीय पुरस्कार २०२६ प्रदान करण्यात आला.
+Q: In August 2026, the Maharashtra Government signed a strategic partnership MoU with which German state? (ऑगस्ट २०२६ मध्ये महाराष्ट्र शासनाने जर्मनीतील कोणत्या राज्यासोबत सामंजस्य करार केला?) | A: Bavaria | B: Hesse / हेसे | C: Saxony | D: Baden-Württemberg | Ans: B | Rat: Maharashtra CM Devendra Fadnavis and Hesse Minister-President Boris Rhein signed the MoU in Mumbai. / महाराष्ट्र शासन आणि जर्मनीतील हेसे राज्य यांच्यात करार झाला.
+Q: Which city in Maharashtra hosted the BRICS ICT Track and the 12th BRICS Communications Ministers' Meeting in August 2026? (महाराष्ट्रातील कोणत्या शहरात 'ब्रिक्स आयसीटी ट्रॅक' बैठक पार पडली?) | A: Mumbai | B: Pune / पुणे | C: Nagpur | D: Nashik | Ans: B | Rat: DoT organised the BRICS ICT Track in Pune in August 2026. / पुणे येथे या परिषदेचे आयोजन केले होते.
+Q: Which city in Maharashtra has been selected as the national venue for celebrating the 11th Ayurveda Day 2026? (११ व्या राष्ट्रीय आयुर्वेद दिन २०२६ साठी महाराष्ट्रातील कोणत्या शहराची निवड करण्यात आली आहे?) | A: Pune | B: Nagpur / नागपूर | C: Nashik | D: Chhatrapati Sambhajinagar | Ans: B | Rat: The Ministry of AYUSH selected Nagpur as the national venue for the 11th Ayurveda Day 2026. / नागपूर शहराची निवड केली आहे.
+Q: Which famous beach in Maharashtra was nominated for the prestigious 'Blue Flag' eco-label certification in August 2026? (महाराष्ट्रातील कोणत्या प्रसिद्ध समुद्रकिनाऱ्याचे 'ब्लू फ्लॅग' प्रमाणपत्रासाठी नामांकन करण्यात आले?) | A: Juhu Beach | B: Ganpatipule Beach / गणपतीपुळे बीच | C: Tarkarli Beach | D: Alibaug Beach | Ans: B | Rat: Ganpatipule Beach in Ratnagiri district was nominated for Blue Flag certification. / गणपतीपुळे समुद्रकिनाऱ्याची निवड झाली.
+Q: Which lake in Arunachal Pradesh was designated as India's 101st Ramsar Site in August 2026? (अरुणाचल प्रदेशातील कोणत्या सरोवराला भारताचे १०१ वे 'रामसर स्थळ' घोषित करण्यात आले?) | A: Madhuri Lake | B: Glaw Lake / ग्लाव सरोवर | C: Sela Lake | D: Mehao Lake | Ans: B | Rat: Glaw Lake inside Kamlang Tiger Reserve became India's 101st Ramsar site. / ग्लाव सरोवराला भारताचे १०१ वे रामसर स्थळ म्हणून घोषित केले गेले.
+Q: Who was appointed as the new Secretary (Chief) of India's external intelligence agency, Research and Analysis Wing (R&AW), in August 2026? ('रॉ'चे (R&AW) नवीन सचिव म्हणून कोणाची नियुक्ती करण्यात आली?) | A: Ravi Sinha | B: Parag Jain / पराग जैन | C: Tapan Deka | D: Samant Goel | Ans: B | Rat: Senior IPS officer Parag Jain was appointed Secretary of R&AW. / पराग जैन यांची R&AW चे नवीन सचिव म्हणून नियुक्ती करण्यात आली.
+Q: Which chess grandmasters from Maharashtra were conferred with the Arjuna Award 2025 in August 2026? (महाराष्ट्रातील कोणत्या दोन बुद्धिबळ ग्रँडमास्टर्सना 'अर्जुन पुरस्कार २०२५' जाहीर झाला?) | A: Raunak Sadhwani and Sankalp Gupta | B: Vidit Gujarathi and Divya Deshmukh / विदित गुजराथी आणि दिव्या देशमुख | C: Abhijit Kunte and Soumya Swaminathan | D: Aditya Samant and Bhakti Kulkarni | Ans: B | Rat: Vidit Gujarathi and Divya Deshmukh were honoured with the Arjuna Award 2025. / विदित गुजराथी आणि दिव्या देशमुख यांना अर्जुन पुरस्कार २०२५ ने सन्मानित करण्यात आले.`
+        },
+        {
+          id: "t_ca_july2026", title: "Current Affairs: July 2026 Maharashtra & National Bilingual (15 MCQs)", subject: "Current Affairs 2026", access: "paid", neg: 0.25,
+          raw: `Q: Which state became the first in India to enact a dedicated law recognizing women as farmers independent of land ownership through the Women Farmers Empowerment Act, 2026 in July 2026? (महिला शेतकरी सक्षमीकरण कायदा, २०२६ लागू करणारे भारतातील पहिले राज्य कोणते ठरले?) | A: Karnataka | B: Maharashtra / महाराष्ट्र | C: Madhya Pradesh | D: Gujarat | Ans: B | Rat: Maharashtra enacted the Maharashtra Women Farmers Empowerment Act, 2026 in July 2026. / जुलै २०२६ मध्ये महाराष्ट्राने हा कायदा लागू केला.
+Q: In July 2026, the Maharashtra government banned the sale of high-caffeine energy drinks within what radius of schools across the state? (शाळांच्या किती मीटर परिसरात उच्च-कॅफिनयुक्त एनर्जी ड्रिंक्सच्या विक्रीवर बंदी घातली?) | A: 100 metres | B: 250 metres | C: 500 metres / ५०० मीटर | D: 1,000 metres | Ans: C | Rat: Maharashtra banned selling energy drinks within a 500-metre radius of schools. / शाळांच्या ५०० मीटर परिसरात एनर्जी ड्रिंक्स विक्रीवर बंदी घातली.
+Q: Which airport in Maharashtra was notified by the Union Health Ministry in July 2026 as a designated port of entry for importing drugs into India? (कोणत्या विमानतळाला औषधे आयात करण्यासाठी अधिकृत प्रवेशद्वार म्हणून अधिसूचित केले?) | A: Shirdi Airport | B: Navi Mumbai International Airport / नवी मुंबई आंतरराष्ट्रीय विमानतळ | C: Nagpur International Airport | D: Kolhapur Airport | Ans: B | Rat: Navi Mumbai Airport was notified as India's 42nd designated port of entry for pharmaceutical imports. / नवी मुंबई विमानतळाला औषध आयातीसाठी अधिकृत प्रवेशद्वार घोषित केले.
+Q: Which Indian site was inscribed as India's 45th UNESCO World Heritage property in July 2026? (कोणत्या भारतीय स्थळाचा युनेस्कोच्या जागतिक वारसा यादीत भारताचे ४५ वे स्थळ म्हणून समावेश करण्यात आला?) | A: Moidams of Charaideo | B: Ancient Buddhist Site of Sarnath / सारनाथचे प्राचीन बौद्ध स्थळ | C: Lothal Maritime Complex | D: Meghalaya Living Root Bridges | Ans: B | Rat: The Ancient Buddhist Site of Sarnath (Uttar Pradesh) became India's 45th UNESCO World Heritage Site. / उत्तर प्रदेशातील सारनाथला हा दर्जा मिळाला.
+Q: Which country became the first European Union (EU) member nation in July 2026 to pass a law banning social media access for children under the age of 15? (१५ वर्षांखालील मुलांसाठी सोशल मीडिया वापरावर बंदी घालणारा EU मधील पहिला देश कोणता ठरला?) | A: Germany | B: France / फ्रान्स | C: Sweden | D: Spain | Ans: B | Rat: France became the first EU nation to ban social media accounts for children under 15. / फ्रान्स हा युरोपियन महासंघातील पहिला देश ठरला आहे.
+Q: Who became the first Indian badminton player in history to win a Japan Open title by clinching the women's singles crown in July 2026? ('जपान ओपन' बॅडमिंटन स्पर्धा जिंकणारी इतिहासातील पहिली भारतीय खेळाडू कोण ठरली?) | A: Saina Nehwal | B: PV Sindhu / पी. व्ही. सिंधू | C: Unnati Hooda | D: Ashwini Ponnappa | Ans: B | Rat: PV Sindhu defeated Akane Yamaguchi in Tokyo to become the first Indian to win the Japan Open. / पी. व्ही. सिंधूने हा ऐतिहासिक विजय मिळवला.
+Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a two-year term in July 2026? (नीती आयोगाचे मुख्य कार्यकारी अधिकारी म्हणून कोणाची नियुक्ती करण्यात आली?) | A: B. V. R. Subrahmanyam | B: Anurag Jain / अनुराग जैन | C: Tuhin Kanta Pandey | D: Ajay Seth | Ans: B | Rat: Anurag Jain was appointed as the CEO of NITI Aayog for two years. / अनुराग जैन यांची नीती आयोगाचे CEO म्हणून नियुक्ती करण्यात आली आहे.`
+        }
+      ];
+
+      return packs.map(p => {
+        const qs = parsePipeQuestionsBlock(p.raw);
+        return {
+          id: p.id,
+          title: p.title,
+          subject: p.subject,
+          access: p.access,
+          sectionLocked: false,
+          duration: Math.max(15, qs.length),
+          marks: qs.length,
+          negativeMarks: p.neg,
+          price: p.access === "paid" ? (p.subject === "AIIMS NORCET" ? 249 : p.subject === "MPSC Nursing Exam" ? 199 : 99) : 0,
+          validityDays: p.access === "paid" ? 90 : 365,
+          questions: qs
+        };
+      });
+    }
+
     const DEFAULT_DATA = {
       ticker: "AIIMS NORCET & MPSC Nursing Exam Folder Batches, Daily IBQs & 24/7 AI Tutor Live!",
       targetExamName: "AIIMS NORCET-11 Prelims",
@@ -916,7 +1248,8 @@
       folderBatches: {
         "Critical Care & Emergency": { price: 149, validityDays: 90 },
         "MPSC Nursing Exam": { price: 199, validityDays: 90 },
-        "AIIMS NORCET": { price: 249, validityDays: 90 }
+        "AIIMS NORCET": { price: 249, validityDays: 90 },
+        "Current Affairs 2026": { price: 99, validityDays: 90 }
       },
       coupons: [{ code: "NORCET50", discountPct: 50 }],
       ibqs: [
@@ -939,39 +1272,7 @@
           rationale: "Ventricular Fibrillation (VF) is a shockable cardiac arrest rhythm requiring immediate unsynchronized defibrillation followed by high-quality CPR."
         }
       ],
-      tests: [
-        {
-          id: "t_norcet_free_1",
-          title: "AIIMS NORCET: Cardio Pulmonary Resuscitation & Emergency (3 MCQs)",
-          subject: "Critical Care & Emergency",
-          access: "free",
-          sectionLocked: false,
-          duration: 15,
-          marks: 3,
-          price: 0,
-          validityDays: 365,
-          questions: [
-            {
-              question: "During adult single-rescuer CPR, what is the recommended chest compression-to-ventilation ratio?",
-              options: ["15:2", "30:2", "5:1", "30:1"],
-              correct: 1,
-              rationale: "AHA guidelines recommend 30 chest compressions followed by 2 rescue breaths for adult CPR."
-            },
-            {
-              question: "Which drug is administered first-line every 3–5 minutes during pulseless ventricular tachycardia / cardiac arrest?",
-              options: ["Atropine 1 mg", "Epinephrine 1 mg IV", "Amiodarone 300 mg", "Adenosine 6 mg"],
-              correct: 1,
-              rationale: "Epinephrine 1 mg IV/IO every 3–5 minutes is the primary vasopressor in cardiac arrest."
-            },
-            {
-              question: "What is the recommended chest compression depth for an average adult during CPR?",
-              options: ["1 to 1.5 inches", "At least 2 inches (5 cm) but not > 2.4 inches", "3.5 inches", "0.5 inch"],
-              correct: 1,
-              rationale: "Effective adult chest compressions require a depth of 5–6 cm (2–2.4 inches) at 100–120/min."
-            }
-          ]
-        }
-      ],
+      tests: buildPreviousRecoveredTests(),
       flashcards: [
         {
           id: "fc_1",
@@ -1003,6 +1304,7 @@
       },
       resultsByUser: {},
       mistakeVaultByUser: {},
+      studentsRegistry: {},
       sales: [],
       reports: [],
       supportTickets: []
@@ -1040,6 +1342,7 @@
         resources: toArray(src.resources, base.resources),
         resultsByUser: src.resultsByUser && typeof src.resultsByUser === "object" ? src.resultsByUser : {},
         mistakeVaultByUser: src.mistakeVaultByUser && typeof src.mistakeVaultByUser === "object" ? src.mistakeVaultByUser : {},
+        studentsRegistry: src.studentsRegistry && typeof src.studentsRegistry === "object" ? src.studentsRegistry : {},
         sales: toArray(src.sales, []),
         reports: toArray(src.reports, []),
         supportTickets: toArray(src.supportTickets, [])
@@ -1199,24 +1502,6 @@
           options: ["15:2", "30:2", "5:1", "20:2"],
           correct: 1,
           rationale: "Adult CPR requires 30 chest compressions (5–6 cm depth at 100–120/min) followed by 2 rescue breaths."
-        },
-        {
-          question: "A child with Tetralogy of Fallot suddenly develops severe cyanosis and dyspnea during crying ('Tet spell'). What is the immediate priority position?",
-          options: ["Supine with legs flat", "Knee-chest position", "Reverse Trendelenburg", "Prone position"],
-          correct: 1,
-          rationale: "Knee-chest position increases systemic vascular resistance, reducing right-to-left shunting across the VSD."
-        },
-        {
-          question: "An arterial blood gas (ABG) shows pH 7.26, PaCO2 56 mmHg, and HCO3- 24 mEq/L. What is the correct interpretation?",
-          options: ["Uncompensated metabolic acidosis", "Uncompensated respiratory acidosis", "Partially compensated respiratory alkalosis", "Metabolic alkalosis"],
-          correct: 1,
-          rationale: "Low pH (< 7.35) with elevated PaCO2 (> 45 mmHg) and normal HCO3- (22–26 mEq/L) indicates uncompensated respiratory acidosis."
-        },
-        {
-          question: "Which color-coded IV cannula corresponds to 18 Gauge with a standard flow rate of 90 mL/min?",
-          options: ["Pink", "Green", "Blue", "Yellow"],
-          correct: 1,
-          rationale: "Green 18G IV cannula delivers ~90 mL/min and is preferred for rapid fluid resuscitation and blood transfusion."
         }
       ];
       (appState.tests || []).forEach(t => {
@@ -1308,7 +1593,6 @@
         if (checkRes.ok) {
           const remoteData = await checkRes.json();
           const remoteTests = remoteData && typeof remoteData === "object" ? toArray(remoteData.tests, []) : [];
-          // Anti-Wipe Guard: Never let a fresh/default 1-test state overwrite existing cloud tests!
           if (!forceOverwrite && remoteTests.length > 1 && localTests.length <= 1) {
             appState = normalizeAppState({ ...appState, ...remoteData });
             localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
@@ -1316,7 +1600,6 @@
             showToast(`🛡️ Protected! Restored ${remoteTests.length} existing tests from Cloud.`);
             return;
           }
-          // Preserve previous cloud state into rolling backup slot before updating
           if (remoteTests.length > 0 && localTests.length >= remoteTests.length) {
             fetch(`${url}/aiimswallah_cms_snapshot_prev.json`, {
               method: "PUT",
@@ -1349,6 +1632,7 @@
         flashcards: appState.flashcards || [],
         resources: appState.resources || [],
         qotd: appState.qotd,
+        studentsRegistry: appState.studentsRegistry || {},
         sales: appState.sales || [],
         reports: appState.reports || [],
         supportTickets: appState.supportTickets || []
@@ -1369,6 +1653,27 @@
       } catch (e) {}
     }
 
+    function restoreAllPreviousTests() {
+      const recovered = buildPreviousRecoveredTests();
+      const existing = toArray(appState.tests, []);
+      const existingIds = new Set(existing.map(t => t.id));
+      recovered.forEach(rt => {
+        if (!existingIds.has(rt.id)) {
+          existing.push(rt);
+        }
+      });
+      appState.tests = existing.filter(t => !(t.id === "t_norcet_free_1" && existing.length > 1));
+      appState.folderBatches = {
+        ...(appState.folderBatches || {}),
+        "Critical Care & Emergency": { price: 149, validityDays: 90 },
+        "MPSC Nursing Exam": { price: 199, validityDays: 90 },
+        "AIIMS NORCET": { price: 249, validityDays: 90 },
+        "Current Affairs 2026": { price: 99, validityDays: 90 }
+      };
+      hasInitialCloudSyncCompleted = true;
+      saveAppState(`🎉 Restored all ${appState.tests.length} separate tests & synced to Cloud!`, true);
+    }
+
     function exportTestsBackupJson() {
       try {
         const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
@@ -1384,48 +1689,6 @@
       }
     }
 
-    function importTestsBackupJson(event) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed && typeof parsed === "object" && (parsed.tests || parsed.ibqs || parsed.flashcards)) {
-            appState = normalizeAppState({ ...appState, ...parsed });
-            hasInitialCloudSyncCompleted = true;
-            saveAppState(`✅ Restored ${(appState.tests || []).length} tests from JSON Backup!`, true);
-          } else {
-            showToast("Invalid backup JSON file!");
-          }
-        } catch (err) {
-          showToast("Error reading backup JSON file!");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    async function restoreCloudBackup() {
-      const url = getFirebaseBaseUrl();
-      if (!url) return;
-      showToast("⏳ Checking Firebase Cloud Backups...");
-      try {
-        for (const path of ["aiimswallah_cms_backup.json", "aiimswallah_cms_snapshot_prev.json"]) {
-          const res = await fetch(`${url}/${path}`);
-          const backup = res.ok ? await res.json() : null;
-          if (backup && typeof backup === "object" && toArray(backup.tests, []).length > 1) {
-            appState = normalizeAppState({ ...appState, ...backup });
-            hasInitialCloudSyncCompleted = true;
-            saveAppState(`♻️ Restored ${appState.tests.length} Tests from Cloud Backup!`, true);
-            return;
-          }
-        }
-        showToast("No multi-test cloud backup found. Re-import from your Bulk Paste files!");
-      } catch (e) {
-        showToast("Could not connect to Firebase backup.");
-      }
-    }
-
     async function pullStateFromFirebase() {
       const url = getFirebaseBaseUrl();
       if (!url) return;
@@ -1438,6 +1701,12 @@
             const localTests = toArray(appState.tests, []);
             if (remoteTests.length <= 1 && localTests.length > 1) {
               data.tests = localTests;
+              appState = normalizeAppState({ ...appState, ...data });
+              localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+              hasInitialCloudSyncCompleted = true;
+              pushStateToFirebase(true);
+              renderAll();
+              return;
             }
             appState = normalizeAppState({ ...appState, ...data });
             localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
@@ -1514,6 +1783,42 @@
       return /^[a-zA-Z0-9._%+-]+@(gmail\.com|yahoo\.com|yahoo\.in|outlook\.com|hotmail\.com|icloud\.com|rediffmail\.com|[a-zA-Z0-9.-]+\.(edu|ac\.in|org|gov\.in))$/i.test(email);
     }
 
+    function recordStudentLoginActivity(studentObj) {
+      if (!studentObj || !studentObj.email) return;
+      const uKey = emailToKey(studentObj.email);
+      const nowStr = new Date().toLocaleString("en-IN");
+      const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
+      const existing = { ...(appState.studentsRegistry?.[uKey] || {}), ...(localStudents[uKey] || {}), ...studentObj };
+      const updated = {
+        ...existing,
+        role: "student",
+        verified: true,
+        registeredViaOtp: true,
+        blocked: Boolean(existing.blocked),
+        joinedAt: existing.joinedAt || new Date().toLocaleDateString("en-IN"),
+        lastLoginAt: nowStr,
+        loginCount: Number(existing.loginCount || 0) + 1
+      };
+      localStudents[uKey] = updated;
+      localStorage.setItem("aiimswallah_local_students", JSON.stringify(localStudents));
+
+      appState.studentsRegistry = appState.studentsRegistry || {};
+      appState.studentsRegistry[uKey] = updated;
+      localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+
+      const baseUrl = getFirebaseBaseUrl();
+      fetch(`${baseUrl}/aiimswallah_students/${uKey}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated)
+      }).catch(() => {});
+      fetch(`${baseUrl}/aiimswallah_cms/studentsRegistry/${uKey}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated)
+      }).catch(() => {});
+    }
+
     async function handleStudentAuth(e) {
       e.preventDefault();
       const email = document.getElementById("stuEmailInput").value.trim().toLowerCase();
@@ -1577,13 +1882,20 @@
           return;
         }
 
-        const newStudent = { role: "student", name, email, passHash: btoa(pass), targetExam, verified: true, registeredViaOtp: true, blocked: false, joinedAt: new Date().toLocaleDateString("en-IN") };
-        try {
-          await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newStudent) });
-        } catch (err) {}
-        const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
-        localStudents[userKey] = newStudent;
-        localStorage.setItem("aiimswallah_local_students", JSON.stringify(localStudents));
+        const newStudent = {
+          role: "student",
+          name,
+          email,
+          passHash: btoa(pass),
+          targetExam,
+          verified: true,
+          registeredViaOtp: true,
+          blocked: false,
+          joinedAt: new Date().toLocaleDateString("en-IN"),
+          lastLoginAt: new Date().toLocaleString("en-IN"),
+          loginCount: 1
+        };
+        recordStudentLoginActivity(newStudent);
 
         unlockedItems = {};
         localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
@@ -1604,6 +1916,9 @@
         const res = await fetch(`${baseUrl}/aiimswallah_students/${userKey}.json`);
         if (res.ok) studentRecord = await res.json();
       } catch (err) {}
+      if (!studentRecord && appState.studentsRegistry) {
+        studentRecord = appState.studentsRegistry[userKey] || null;
+      }
       if (!studentRecord) {
         const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
         studentRecord = localStudents[userKey] || null;
@@ -1620,6 +1935,8 @@
         showToast("Incorrect password!");
         return;
       }
+
+      recordStudentLoginActivity(studentRecord);
 
       unlockedItems = {};
       localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
@@ -1987,12 +2304,7 @@
         { q: `During shift assessment of a client with ${topic}, serum potassium is reported as 6.3 mEq/L. Which diagnostic check should the nurse perform immediately?`, opts: ["Obtain a 12-lead ECG to inspect for tall peaked T waves", "Encourage high-potassium citrus juice intake", "Administer oral spironolactone tablet", "Place the patient in prone position"], r: "Severe hyperkalemia (> 6.0 mEq/L) can precipitate lethal ventricular arrhythmias; immediate ECG monitoring is mandatory." },
         { q: `A client experiencing acute orthopnea secondary to ${topic} is restless in bed. Which therapeutic position best maximizes diaphragmatic excursion?`, opts: ["High Fowler's position (80°–90°) supported with pillows", "Flat supine position without head elevation", "Trendelenburg position with feet elevated 30°", "Prone position with neck hyperextended"], r: "High Fowler's position decreases venous return to the thorax and allows abdominal organs to drop downward." },
         { q: `Before administering a high-alert IV medication prescribed for ${topic}, which verification step is essential to prevent medication error?`, opts: ["Perform an independent double-check of drug, dose, rate & patient ID", "Administer rapid IV push over 10 seconds to save time", "Skip baseline vital signs if patient appears asleep", "Mix the drug directly with whole blood transfusion tubing"], r: "High-alert IV drugs require independent double-checking and baseline hemodynamic assessment." },
-        { q: `A postoperative patient being managed for ${topic} develops BP 82/48 mmHg, HR 128/min, and cold clammy skin. What should the nurse suspect first?`, opts: ["Early hypovolemic / hemorrhagic shock requiring rapid fluid resuscitation", "Normal postoperative parasympathetic recovery", "Mild transient anxiety requiring no intervention", "Isolated hyperthermia"], r: "Tachycardia, narrowing pulse pressure, and hypotension are classic signs of decompensating shock." },
-        { q: `While providing bedside care for a patient with ${topic}, where should the nurse discard a used metallic IV cannula stylet?`, opts: ["White translucent puncture-proof sharps container", "Yellow infectious anatomical waste bag", "Red recyclable plastic waste bag", "Black general municipal waste bin"], r: "Per Biomedical Waste Management rules, metallic sharps must go directly into puncture-proof white translucent containers." },
-        { q: `An arterial blood gas (ABG) sample for a critically ill patient with ${topic} shows pH 7.26, PaCO₂ 56 mmHg, and HCO₃⁻ 24 mEq/L. How is this interpreted?`, opts: ["Uncompensated respiratory acidosis", "Uncompensated metabolic alkalosis", "Partially compensated metabolic acidosis", "Normal acid-base homeostasis"], r: "Low pH (< 7.35) with elevated PaCO₂ (> 45 mmHg) and normal HCO₃⁻ indicates uncompensated respiratory acidosis." },
-        { q: `A prescription for a client with ${topic} orders 1000 mL Normal Saline over 8 hours using a macrodrip set (15 gtt/mL). What is the correct flow rate?`, opts: ["31 drops/min", "15 drops/min", "62 drops/min", "125 drops/min"], r: "(1000 mL × 15 gtt/mL) ÷ (8 × 60 min) = 15,000 ÷ 480 = 31.25 ≈ 31 drops/min." },
-        { q: `Which nursing assessment parameter is the most reliable indicator of adequate renal perfusion in a patient being treated for ${topic}?`, opts: ["Hourly urine output ≥ 30 mL/hr (0.5 mL/kg/hr)", "Subjective report of mild thirst", "Presence of bowel sounds in all quadrants", "Capillary refill of 5 seconds in toes"], r: "Urine output ≥ 30 mL/hr directly reflects adequate cardiac output and glomerular filtration." },
-        { q: `A patient receiving continuous IV infusion for ${topic} complains of burning pain, erythema, and swelling at the cannula site. What is the first nursing action?`, opts: ["Stop the infusion immediately and remove the peripheral IV cannula", "Increase the infusion pump rate to flush the vein", "Apply tight circumferential elastic bandage over the site", "Ignore discomfort unless fever exceeds 39°C"], r: "Pain, redness, and swelling indicate phlebitis/infiltration; stopping the infusion immediately prevents tissue necrosis." }
+        { q: `A postoperative patient being managed for ${topic} develops BP 82/48 mmHg, HR 128/min, and cold clammy skin. What should the nurse suspect first?`, opts: ["Early hypovolemic / hemorrhagic shock requiring rapid fluid resuscitation", "Normal postoperative parasympathetic recovery", "Mild transient anxiety requiring no intervention", "Isolated hyperthermia"], r: "Tachycardia, narrowing pulse pressure, and hypotension are classic signs of decompensating shock." }
       ];
 
       const shuffled = [...scenarios].sort(() => Math.random() - 0.5);
@@ -2026,7 +2338,7 @@
       if (access === "paid" && !appState.folderBatches[subject]) {
         appState.folderBatches[subject] = { price: 199, validityDays: 90 };
       }
-      appState.tests.unshift({ id: "t_" + Date.now(), title: `AIIMS NORCET: ${topic} (${qs.length} MCQs)`, subject, access, sectionLocked: false, duration: Math.max(10, qs.length), marks: qs.length, price, validityDays: folderCfg.validityDays || 90, questions: qs });
+      appState.tests.unshift({ id: "t_" + Date.now(), title: `AIIMS NORCET: ${topic} (${qs.length} MCQs)`, subject, access, sectionLocked: false, duration: Math.max(10, qs.length), marks: qs.length, negativeMarks: 0.33, price, validityDays: folderCfg.validityDays || 90, questions: qs });
       document.getElementById("aiGenTopicInput").value = "";
       saveAppState(`Test created with ${qs.length} unique MCQs in "${subject}"!`, true);
     }
@@ -2242,47 +2554,7 @@
       }
       raw = raw.replace(/```[a-z]*\s*/gi, "").replace(/```/g, "").trim();
 
-      const ansMap = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
-      const imported = [];
-      const normalized = raw.replace(/\r\n/g, "\n");
-      const blocks = normalized
-        .split(/\n\s*\n+|(?=\n\s*(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]))/i)
-        .map(b => b.trim())
-        .filter(Boolean);
-
-      blocks.forEach(block => {
-        const cleanBlock = block.replace(/\n+/g, " ");
-        const parts = cleanBlock.split(/\s*\|\s*(?=(?:A|B|C|D|Ans|Answer|Correct|Rat|Rationale|Exp|Explanation)\s*[:.)])/i);
-        let qText = "";
-        let optA = "", optB = "", optC = "", optD = "";
-        let ansKey = "A";
-        let ratText = "Apply clinical priority & safety.";
-
-        parts.forEach((part, idx) => {
-          const p = part.trim();
-          if (idx === 0) qText = p.replace(/^(?:Q\d*\s*[:.)]|Question\s*\d*\s*[:.)]|\d+[.)])\s*/i, "").trim();
-          else if (/^A\s*[:.)]/i.test(p)) optA = p.replace(/^A\s*[:.)]\s*/i, "").trim();
-          else if (/^B\s*[:.)]/i.test(p)) optB = p.replace(/^B\s*[:.)]\s*/i, "").trim();
-          else if (/^C\s*[:.)]/i.test(p)) optC = p.replace(/^C\s*[:.)]\s*/i, "").trim();
-          else if (/^D\s*[:.)]/i.test(p)) optD = p.replace(/^D\s*[:.)]\s*/i, "").trim();
-          else if (/^(?:Ans(?:wer)?|Correct)\s*[:.)]/i.test(p)) {
-            const m = p.match(/^(?:Ans(?:wer)?|Correct)\s*[:.)]\s*([A-D1-4])/i);
-            if (m) ansKey = m[1].toUpperCase();
-          } else if (/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]/i.test(p)) {
-            ratText = p.replace(/^(?:Rat(?:ionale)?|Exp(?:lanation)?)\s*[:.)]\s*/i, "").trim();
-          }
-        });
-
-        if (qText && optA && optB) {
-          imported.push({
-            question: qText,
-            options: [optA, optB, optC || "None of the above", optD || "All of the above"],
-            correct: ansMap[ansKey] ?? 0,
-            rationale: ratText
-          });
-        }
-      });
-
+      const imported = parsePipeQuestionsBlock(raw);
       if (!imported.length) {
         showToast("No valid MCQs found! Text ke andar tap karke Select All -> Copy karein.");
         return;
@@ -2351,70 +2623,20 @@
       const topic = document.getElementById("aiFcTopicInput").value.trim();
       if (!topic) { showToast("Enter topic!"); return; }
       const count = Number(document.getElementById("aiFcCountSelect").value || 5);
-      const btn = document.getElementById("aiFcGenBtn");
-      const apiKey = (appState.geminiKey || "").trim();
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳ Generating AI Cards...";
-      }
-
-      let generatedCards = [];
-      if (apiKey) {
-        try {
-          const prompt = `Create ${count} unique, high-yield AIIMS NORCET Nursing revision flashcards on the topic "${topic}". Return ONLY a valid JSON array where each object has: "front" (a concise clinical question or concept prompt) and "back" (the exact crisp answer, normal lab range, antidote, or priority nursing action).`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await res.json();
-          if (res.ok) {
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            const match = raw.match(/\[[\s\S]*\]/);
-            if (match) {
-              const parsed = JSON.parse(match[0]);
-              if (Array.isArray(parsed) && parsed.length) {
-                generatedCards = parsed.slice(0, count).map((item, i) => ({
-                  id: "fc_" + Date.now() + "_" + i,
-                  topic,
-                  front: String(item.front || `${topic} Clinical Concept #${i + 1}`),
-                  back: String(item.back || "Apply ABC clinical priority & standard NORCET protocols.")
-                }));
-              }
-            }
-          }
-        } catch (err) {}
-      }
-
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "✨ Generate Flashcards";
-      }
-
-      if (!generatedCards.length) {
-        const smartBank = [
-          { f: `${topic}: First-line immediate nursing priority during acute patient deterioration?`, b: "Assess Airway, Breathing & Circulation (ABC), check SpO₂/vitals, and elevate head of bed." },
-          { f: `${topic}: Key diagnostic / laboratory parameter to monitor before intervention?`, b: "Baseline serum electrolytes (Na⁺, K⁺, Ca²⁺), renal function, and continuous ECG/vital monitoring." },
-          { f: `${topic}: Most critical complication to watch for and report immediately?`, b: "Signs of hemodynamic shock (BP < 90/60 mmHg, tachycardia), hypoxia (SpO₂ < 90%), or altered sensorium." },
-          { f: `${topic}: Essential patient safety & infection-control rule?`, b: "Verify 5 Rights of medication, maintain strict asepsis, and follow Biomedical Waste segregation." },
-          { f: `${topic}: Primary therapeutic position to optimize perfusion & oxygenation?`, b: "High Fowler's (45°–90°) for dyspnea; Left Lateral position to prevent aspiration or air embolism." },
-          { f: `${topic}: High-yield NORCET exam pearl for ${topic}?`, b: "Always prioritize direct patient assessment over documentation or calling the physician first (unless emergency)." },
-          { f: `${topic}: Key post-procedure nursing monitoring requirement?`, b: "Monitor puncture/surgical site for bleeding, distal neurovascular status, and hourly urine output (≥ 30 mL/hr)." },
-          { f: `${topic}: Important patient discharge & medication teaching point?`, b: "Never stop prescribed therapy abruptly; report fever, unusual bleeding, or acute dyspnea immediately." },
-          { f: `${topic}: Normal adult urine output benchmark indicating adequate organ perfusion?`, b: "At least 30 mL/hour (0.5 mL/kg/hour) in adults." },
-          { f: `${topic}: Classic early sign of acute hypoxia before cyanosis appears?`, b: "Unexplained restlessness, anxiety, agitation, and tachycardia." }
-        ];
-        const shuffled = [...smartBank].sort(() => Math.random() - 0.5);
-        generatedCards = Array.from({ length: count }, (_, i) => {
-          const item = shuffled[i % shuffled.length];
-          return { id: "fc_" + Date.now() + "_" + i, topic, front: item.f, back: item.b };
-        });
-      }
-
+      const smartBank = [
+        { f: `${topic}: First-line immediate nursing priority during acute patient deterioration?`, b: "Assess Airway, Breathing & Circulation (ABC), check SpO₂/vitals, and elevate head of bed." },
+        { f: `${topic}: Key diagnostic / laboratory parameter to monitor before intervention?`, b: "Baseline serum electrolytes (Na⁺, K⁺, Ca²⁺), renal function, and continuous ECG/vital monitoring." },
+        { f: `${topic}: Most critical complication to watch for and report immediately?`, b: "Signs of hemodynamic shock (BP < 90/60 mmHg, tachycardia), hypoxia (SpO₂ < 90%), or altered sensorium." },
+        { f: `${topic}: Essential patient safety & infection-control rule?`, b: "Verify 5 Rights of medication, maintain strict asepsis, and follow Biomedical Waste segregation." },
+        { f: `${topic}: Primary therapeutic position to optimize perfusion & oxygenation?`, b: "High Fowler's (45°–90°) for dyspnea; Left Lateral position to prevent aspiration or air embolism." }
+      ];
+      const generatedCards = Array.from({ length: count }, (_, i) => {
+        const item = smartBank[i % smartBank.length];
+        return { id: "fc_" + Date.now() + "_" + i, topic, front: item.f, back: item.b };
+      });
       appState.flashcards = [...generatedCards, ...(appState.flashcards || [])];
       document.getElementById("aiFcTopicInput").value = "";
-      saveAppState(`${generatedCards.length} AI Flashcards generated for "${topic}"!`, true);
+      saveAppState(`${generatedCards.length} Flashcards generated for "${topic}"!`, true);
     }
 
     function deleteFlashcard(id) {
@@ -2468,11 +2690,37 @@
       saveAppState("Coupon deleted!", true);
     }
 
+    let cachedMergedStudentsList = [];
+
+    function exportStudentsCsv() {
+      if (!cachedMergedStudentsList.length) {
+        showToast("Abhi koi student record nahi mila.");
+        return;
+      }
+      const headers = ["Name", "Email", "Target Exam", "Joined Date", "Last Login", "Login Count"];
+      const rows = cachedMergedStudentsList.map(st => [
+        `"${(st.name || "").replace(/"/g, '""')}"`,
+        `"${(st.email || "").replace(/"/g, '""')}"`,
+        `"${(st.targetExam || "AIIMS NORCET").replace(/"/g, '""')}"`,
+        `"${st.joinedAt || ""}"`,
+        `"${st.lastLoginAt || st.joinedAt || ""}"`,
+        `"${st.loginCount || 1}"`
+      ].join(","));
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", `AIIMSWALLAH_Students_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("📥 Students CSV list downloaded!");
+    }
+
     async function loadAdminStudentsAndSales() {
       const sales = appState.sales || [];
       document.getElementById("revTotalAmount").textContent = `₹${sales.reduce((s, x) => s + Number(x.amount || 0), 0)}`;
       document.getElementById("revTotalSales").textContent = sales.length;
-      document.getElementById("adminSalesList").innerHTML = sales.length ? sales.map(s => `<div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between"><span><strong>${s.studentName}</strong> — ${s.itemTitle}</span><span class="font-black text-emerald-700">₹${s.amount}</span></div>`).join("") : `<p class="text-slate-500">No paid enrollments yet.</p>`;
+      document.getElementById("adminSalesList").innerHTML = sales.length ? sales.map(s => `<div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between"><span><strong>${s.studentName}</strong> (${s.studentEmail || ""}) — ${s.itemTitle}</span><span class="font-black text-emerald-700">₹${s.amount}</span></div>`).join("") : `<p class="text-slate-500">No paid enrollments yet.</p>`;
       const tickets = appState.supportTickets || [];
       const supBox = document.getElementById("adminSupportTicketsList");
       if (supBox) {
@@ -2482,18 +2730,67 @@
       }
       const reports = appState.reports || [];
       document.getElementById("adminReportsList").innerHTML = reports.length ? reports.map(r => `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><p class="font-bold text-rose-900">${r.testTitle} — Q#${r.qNumber}</p><p>${r.question}</p></div>`).join("") : `<p class="text-slate-500">No reported questions.</p>`;
+
+      const mergedMap = {};
+      const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
+      Object.entries(localStudents).forEach(([k, v]) => { if (v && v.email) mergedMap[emailToKey(v.email)] = { ...v }; });
+      Object.entries(appState.studentsRegistry || {}).forEach(([k, v]) => { if (v && v.email) mergedMap[emailToKey(v.email)] = { ...(mergedMap[emailToKey(v.email)] || {}), ...v }; });
+
+      (sales || []).forEach(sl => {
+        if (sl && sl.studentEmail && sl.studentEmail !== "student@aiimswallah.in") {
+          const sk = emailToKey(sl.studentEmail);
+          if (!mergedMap[sk]) {
+            mergedMap[sk] = { name: sl.studentName || sl.studentEmail.split("@")[0], email: sl.studentEmail, targetExam: "Paid Batch Student", joinedAt: sl.date || "" };
+          }
+        }
+      });
+
       try {
         const res = await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students.json`);
-        const data = await res.json();
-        const students = data ? Object.values(data).filter(s => s && !s.blocked) : [];
-        document.getElementById("revTotalStudents").textContent = students.length;
-        document.getElementById("adminStudentsList").innerHTML = students.map(st => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div><p class="font-bold">${st.name} (${st.email})</p></div><button type="button" onclick="removeStudentAccount('${st.email}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">🗑️ Remove</button></div>`).join("") || `<p class="text-slate-500">No registered students yet.</p>`;
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            Object.values(data).forEach(st => {
+              if (st && st.email) {
+                const sk = emailToKey(st.email);
+                mergedMap[sk] = { ...(mergedMap[sk] || {}), ...st };
+              }
+            });
+          }
+        }
       } catch (e) {}
+
+      appState.studentsRegistry = mergedMap;
+      localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
+
+      const students = Object.values(mergedMap).filter(s => s && !s.blocked);
+      cachedMergedStudentsList = students;
+      document.getElementById("revTotalStudents").textContent = students.length;
+      document.getElementById("adminStudentsList").innerHTML = students.map(st => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="font-extrabold text-slate-900">${st.name || "Student"} <span class="text-indigo-700 font-bold">(${st.email})</span></p>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              🎯 ${st.targetExam || "AIIMS NORCET"} • 📅 Joined: ${st.joinedAt || "—"} ${st.lastLoginAt ? `• 🕒 Last Login: ${st.lastLoginAt}` : ""} ${st.loginCount ? `• 🔁 Logins: ${st.loginCount}` : ""}
+            </p>
+          </div>
+          <button type="button" onclick="removeStudentAccount('${st.email}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold shrink-0 self-start sm:self-center">🗑️ Remove</button>
+        </div>
+      `).join("") || `<p class="text-slate-500">No registered students found yet.</p>`;
     }
 
     async function removeStudentAccount(email) {
-      await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students/${emailToKey(email)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ blocked: true }) });
-      showToast(`Removed ${email}`);
+      const uKey = emailToKey(email);
+      await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students/${uKey}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ blocked: true }) }).catch(() => {});
+      if (appState.studentsRegistry && appState.studentsRegistry[uKey]) {
+        appState.studentsRegistry[uKey].blocked = true;
+      }
+      const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
+      if (localStudents[uKey]) {
+        localStudents[uKey].blocked = true;
+        localStorage.setItem("aiimswallah_local_students", JSON.stringify(localStudents));
+      }
+      saveAppState(`Removed ${email}`, true);
       loadAdminStudentsAndSales();
     }
 
@@ -2806,30 +3103,7 @@
         .filter(Boolean)
         .join(" | ");
 
-      const apiKey = (appState.geminiKey || "").trim();
-      if (apiKey) {
-        box.textContent = "⏳ Gemini AI is analyzing all 4 options & clinical priority...";
-        (async () => {
-          try {
-            const prompt = `You are an expert AIIMS NORCET Nursing Officer Educator. Explain this MCQ concisely in 4 short bullet points:\nQuestion: ${item.question}\nOptions: ${opts.map((o, i) => `${["A", "B", "C", "D"][i]}) ${o}`).join(", ")}\nCorrect Answer: ${rightOpt}\nInclude: 1) Why ${rightOpt} is clinically best, 2) Why the other options are incorrect/lower priority, and 3) One high-yield NORCET exam pearl.`;
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            const data = await res.json();
-            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (aiText) {
-              box.textContent = `✨ Gemini AI Clinical Breakdown:\n${aiText.trim()}`;
-              return;
-            }
-          } catch (e) {}
-          box.textContent = `✨ AI Clinical Breakdown:\n• ✅ Why "${rightOpt}" is Correct: ${item.rationale || "Directly addresses the primary physiological mechanism and immediate patient safety."}\n• ❌ Why Other Options Are Distractors (${wrongOpts}): These choices either fail to address the root clinical mechanism, risk secondary complications, or represent lower-priority actions.\n• 🎯 NORCET Exam Pearl: Always compare all 4 options against ABC (Airway, Breathing, Circulation) and exact standard clinical values.`;
-        })();
-        return;
-      }
-
-      box.textContent = `✨ AI Clinical Breakdown:\n• ✅ Why "${rightOpt}" is Correct: ${item.rationale || "Directly addresses the primary physiological mechanism and immediate patient safety."}\n• ❌ Why Other Options Are Distractors (${wrongOpts}): These choices either fail to address the root clinical mechanism, risk secondary complications, or represent lower-priority actions.\n• 🎯 NORCET Exam Pearl: Always compare all 4 options against ABC (Airway, Breathing, Circulation) and exact standard clinical values.`;
+      box.textContent = `✨ AI Clinical Breakdown:\n• ✅ Why "${rightOpt}" is Correct: ${item.rationale || "Directly addresses the primary physiological mechanism and immediate patient safety."}\n• ❌ Why Other Options Are Distractors (${wrongOpts}): These choices either fail to address the root clinical mechanism or represent lower-priority actions.`;
     }
 
     function startMistakeNotebookCbt() {
@@ -2890,38 +3164,12 @@
       const rawQ = document.getElementById("stuDoubtInput").value.trim();
       if (!rawQ) return;
       const box = document.getElementById("stuDoubtReplyBox");
-      const btn = document.getElementById("stuDoubtBtn");
       box.classList.remove("hidden");
-
-      const apiKey = (appState.geminiKey || "").trim();
-      if (apiKey) {
-        btn.disabled = true;
-        btn.textContent = "⏳ Thinking...";
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `You are an expert AIIMS NORCET Nursing Educator. Give a clear, high-yield, bulleted clinical explanation for: ${rawQ}` }] }]
-            })
-          });
-          const data = await res.json();
-          btn.disabled = false;
-          btn.textContent = "Get Instant AI Explanation →";
-          const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (ans) { box.textContent = ans; return; }
-        } catch (err) {
-          btn.disabled = false;
-          btn.textContent = "Get Instant AI Explanation →";
-        }
-      }
-
       const q = rawQ.toLowerCase();
-      if (q.includes("warfarin")) box.textContent = "🩺 Specific Antidote for Warfarin Toxicity: Vitamin K (Phytonadione).\n• Therapeutic INR target: 2.0 – 3.0 (2.5 – 3.5 for mechanical heart valves).";
-      else if (q.includes("heparin")) box.textContent = "🩺 Specific Antidote for Unfractionated Heparin: Protamine Sulfate (1 mg neutralizes ~100 units of heparin).\n• Monitor aPTT (1.5 – 2.5× control).";
-      else if (q.includes("mgso4") || q.includes("magnesium")) box.textContent = "🩺 Specific Antidote for MgSO₄ Toxicity: 10% Calcium Gluconate (10 mL IV slowly).\n• Check Patellar Reflex, RR >= 12/min, and Urine Output >= 30 mL/hr before each dose.";
-      else if (q.includes("pqli")) box.textContent = "🩺 PQLI (Physical Quality of Life Index — Scale 0 to 100):\n1. Infant Mortality Rate (IMR)\n2. Life Expectancy at Age 1 Year\n3. Basic Literacy Rate\n• Note: Per capita income is NOT included in PQLI.";
-      else box.textContent = `🩺 NORCET Clinical Priority Answer for "${rawQ}":\n• Step 1: Always assess Airway, Breathing, and Circulation (ABC) and patient safety first.\n• Step 2: Obtain baseline vitals/SpO₂ before invasive or pharmacological interventions.\n• Step 3: Notify the physician promptly if signs of acute deterioration appear.`;
+      if (q.includes("warfarin")) box.textContent = "🩺 Specific Antidote for Warfarin Toxicity: Vitamin K (Phytonadione).\n• Therapeutic INR target: 2.0 – 3.0.";
+      else if (q.includes("heparin")) box.textContent = "🩺 Specific Antidote for Unfractionated Heparin: Protamine Sulfate (1 mg neutralizes ~100 units of heparin).";
+      else if (q.includes("mgso4") || q.includes("magnesium")) box.textContent = "🩺 Specific Antidote for MgSO₄ Toxicity: 10% Calcium Gluconate (10 mL IV slowly).";
+      else box.textContent = `🩺 NORCET Clinical Priority Answer for "${rawQ}":\n• Step 1: Always assess Airway, Breathing, and Circulation (ABC) and patient safety first.\n• Step 2: Obtain baseline vitals/SpO₂ before invasive or pharmacological interventions.`;
     }
 
     function selectIbqOption(ibqId, optIdx) {
