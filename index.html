@@ -440,6 +440,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="restoreAllPreviousTests()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">⚡ Restore All 14 Previous Tests</button>
+          <button type="button" onclick="pullLegacyNodesAndMerge(true)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow">🏆 Recover Grand Tests from Cloud</button>
           <button type="button" onclick="exportTestsBackupJson()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow">📥 Export JSON</button>
           <button type="button" onclick="saveAppState('Cloud database force-synced!', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">Save & Sync Cloud Now ☁️</button>
         </div>
@@ -1677,7 +1678,14 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
     async function pullLegacyNodesAndMerge(showConfirmToast = false) {
       const url = getFirebaseBaseUrl();
       if (!url) return;
-      const legacyNodes = ["aiimswallah_content", "aiimswallah_live", "aiimswallahLive", "aiimswallah_catalog"];
+      const legacyNodes = [
+        "aiimswallah_content",
+        "aiimswallah_live",
+        "aiimswallahLive",
+        "aiimswallah_catalog",
+        "aiimswallah_cms_backup",
+        "aiimswallah_cms_snapshot_prev"
+      ];
       const existingTests = toArray(appState.tests, []);
       const seenTitles = new Set(existingTests.map(t => (t.title || "").trim().toLowerCase()));
       const seenIds = new Set(existingTests.map(t => t.id));
@@ -1696,26 +1704,49 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
           if (!appState.emailjsServiceId && (d.emailJsServiceId || d.emailjsServiceId)) appState.emailjsServiceId = d.emailJsServiceId || d.emailjsServiceId;
           if (!appState.emailjsTemplateId && (d.emailJsTemplateId || d.emailjsTemplateId)) appState.emailjsTemplateId = d.emailJsTemplateId || d.emailjsTemplateId;
 
-          const nodeTests = toArray(d.tests, []);
-          nodeTests.forEach((nt, idx) => {
-            if (!nt || typeof nt !== "object" || !nt.title) return;
-            const normTitle = nt.title.trim().toLowerCase();
-            const qs = toArray(nt.questions, []).map(q => ({
+          const rawTestCandidates = [
+            ...toArray(d.tests, []),
+            ...toArray(d.grandTests, []),
+            ...toArray(d.mockTests, [])
+          ];
+
+          rawTestCandidates.forEach((nt, idx) => {
+            if (!nt || typeof nt !== "object") return;
+            const resolvedTitle = (nt.title || nt.name || nt.testTitle || "").trim();
+            if (!resolvedTitle) return;
+            const normTitle = resolvedTitle.toLowerCase();
+            const rawQs = toArray(nt.questions || nt.qs || nt.mcqs || nt.items, []);
+            const qs = rawQs.map(q => ({
               ...q,
-              options: toArray(q?.options, ["Option A", "Option B", "Option C", "Option D"])
-            }));
-            if (qs.length > 0 && !seenTitles.has(normTitle) && (!nt.id || !seenIds.has(nt.id))) {
+              question: q?.question || q?.q || q?.text || "",
+              options: toArray(q?.options || q?.opts, [q?.a || "Option A", q?.b || "Option B", q?.c || "Option C", q?.d || "Option D"]),
+              correct: Number(q?.correct ?? q?.ans ?? 0),
+              rationale: q?.rationale || q?.explanation || ""
+            })).filter(q => q.question);
+
+            if (qs.length > 0 && !seenTitles.has(normTitle)) {
+              const folderName = (nt.subject || nt.folder || nt.category || "AIIMS NORCET").trim();
               const recoveredObj = {
                 ...nt,
-                id: nt.id || `legacy_${node}_${idx}_${Date.now()}`,
-                subject: nt.subject || "AIIMS NORCET",
+                id: (nt.id && !seenIds.has(nt.id)) ? nt.id : `legacy_${node}_${idx}_${Date.now()}`,
+                title: resolvedTitle,
+                subject: folderName,
                 access: nt.access || "paid",
+                sectionLocked: Boolean(nt.sectionLocked),
+                duration: Number(nt.duration || Math.max(15, qs.length)),
+                marks: Number(nt.marks || qs.length),
                 negativeMarks: nt.negativeMarks !== undefined ? Number(nt.negativeMarks) : 0.33,
+                price: Number(nt.price || 249),
+                validityDays: Number(nt.validityDays || 90),
                 questions: qs
               };
               existingTests.unshift(recoveredObj);
               seenTitles.add(normTitle);
               seenIds.add(recoveredObj.id);
+              appState.folderBatches = appState.folderBatches || {};
+              if (!appState.folderBatches[folderName]) {
+                appState.folderBatches[folderName] = { price: recoveredObj.price || 199, validityDays: 90 };
+              }
               addedCount++;
             }
           });
@@ -1737,7 +1768,9 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
       appState.tests = existingTests;
       saveAppState(
         showConfirmToast
-          ? `🎉 All ${appState.tests.length} Tests (including Grand Tests) + Razorpay/Gemini Keys restored!`
+          ? (addedCount > 0
+              ? `🎉 Recovered ${addedCount} Grand Tests from Cloud! Total Tests: ${appState.tests.length}`
+              : `✅ All ${appState.tests.length} Cloud & Grand Tests are already synced!`)
           : (addedCount > 0 ? `🎉 Recovered ${addedCount} Grand Tests from Cloud!` : null),
         true
       );
