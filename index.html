@@ -543,8 +543,8 @@
               <p class="font-extrabold text-slate-800">➕ Add New Pricing Folder / Batch</p>
               <div class="grid grid-cols-4 gap-1.5">
                 <input id="newFolderBatchName" type="text" placeholder="Folder Name (e.g. ESIC)" class="col-span-2 px-2.5 py-1.5 rounded-lg border bg-white font-bold" />
-                <input id="newFolderBatchPrice" type="number" value="199" placeholder="Fee ₹" class="px-2 py-1.5 rounded-lg border bg-white font-bold" />
-                <input id="newFolderBatchDays" type="number" value="90" placeholder="Days" class="px-2 py-1.5 rounded-lg border bg-white font-bold" />
+                <input id="newFolderBatchPrice" type="number" value="199" placeholder="Fee ₹" class="px-2.5 py-1.5 rounded-lg border bg-white font-bold" />
+                <input id="newFolderBatchDays" type="number" value="90" placeholder="Days" class="px-2.5 py-1.5 rounded-lg border bg-white font-bold" />
               </div>
               <button type="button" onclick="addNewFolderBatch()" class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">+ Add Folder Pricing</button>
             </div>
@@ -1343,7 +1343,13 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
         resources: toArray(src.resources, base.resources),
         resultsByUser: src.resultsByUser && typeof src.resultsByUser === "object" ? src.resultsByUser : {},
         mistakeVaultByUser: src.mistakeVaultByUser && typeof src.mistakeVaultByUser === "object" ? src.mistakeVaultByUser : {},
-        studentsRegistry: src.studentsRegistry && typeof src.studentsRegistry === "object" ? src.studentsRegistry : {},
+        studentsRegistry: toArray(src.studentsRegistry, []).reduce((acc, item, idx) => {
+          if (item && typeof item === "object") {
+            const k = item.email ? emailToKey(item.email) : `stu_${idx}`;
+            acc[k] = item;
+          }
+          return acc;
+        }, src.studentsRegistry && !Array.isArray(src.studentsRegistry) && typeof src.studentsRegistry === "object" ? { ...src.studentsRegistry } : {}),
         sales: toArray(src.sales, []),
         reports: toArray(src.reports, []),
         supportTickets: toArray(src.supportTickets, [])
@@ -1417,6 +1423,38 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
       box.classList.remove("hidden");
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+
+    // Require active internet connectivity for login, registration, and CBT test starts.
+    function requireInternetConnection(actionLabel = "continue") {
+      if (!navigator.onLine) {
+        showToast(`No internet connection! Please connect to the internet to ${actionLabel}.`);
+        return false;
+      }
+      return true;
+    }
+
+    // Clear all auth fields, OTP state, and registration UI on logout or logged-out load.
+    function clearAuthFormInputs() {
+      pendingStudentOtp = "";
+      isStudentRegisterMode = false;
+      ["stuNameInput", "stuEmailInput", "stuPassInput", "stuOtpInput", "admEmailInput", "admPassInput"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const regExtra = document.getElementById("stuRegExtraFields");
+      if (regExtra) regExtra.classList.add("hidden");
+      const otpBox = document.getElementById("stuOtpBox");
+      if (otpBox) otpBox.classList.add("hidden");
+      const title = document.getElementById("stuAuthModeTitle");
+      if (title) title.textContent = "Student Login";
+      const toggleBtn = document.getElementById("toggleStuRegBtn");
+      if (toggleBtn) toggleBtn.textContent = "New Student? Verify Email →";
+      const submitBtn = document.getElementById("stuAuthSubmitBtn");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Login to Student App →";
+      }
     }
 
     function getCurrentUserKey() {
@@ -1810,7 +1848,20 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
               renderAll();
               return;
             }
+            // Preserve local student progress if remote has empty arrays
+            const prevResultsByUser = appState.resultsByUser || {};
+            const prevMistakeByUser = appState.mistakeVaultByUser || {};
             appState = normalizeAppState({ ...appState, ...data });
+            Object.keys(prevResultsByUser).forEach(uk => {
+              if (!toArray(appState.resultsByUser?.[uk], []).length && toArray(prevResultsByUser[uk], []).length) {
+                appState.resultsByUser[uk] = prevResultsByUser[uk];
+              }
+            });
+            Object.keys(prevMistakeByUser).forEach(uk => {
+              if (!toArray(appState.mistakeVaultByUser?.[uk], []).length && toArray(prevMistakeByUser[uk], []).length) {
+                appState.mistakeVaultByUser[uk] = prevMistakeByUser[uk];
+              }
+            });
             localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
           }
         }
@@ -1818,18 +1869,27 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
         await pullLegacyNodesAndMerge(false);
         if (currentUser && currentUser.role === "student") {
           const uKey = emailToKey(currentUser.email);
+          const localUnlocks = JSON.parse(localStorage.getItem("aiimswallah_unlocks_v1") || "{}");
           const uRes = await fetch(`${url}/aiimswallah_unlocks/${uKey}.json`);
           if (uRes.ok) {
             const uData = await uRes.json();
-            unlockedItems = (uData && typeof uData === "object") ? uData : {};
+            const remoteUnlocks = (uData && typeof uData === "object") ? uData : {};
+            // Keep whichever expiry timestamp is later so recent purchases are never lost
+            const mergedUnlocks = { ...localUnlocks };
+            Object.entries(remoteUnlocks).forEach(([k, exp]) => {
+              mergedUnlocks[k] = Math.max(Number(mergedUnlocks[k] || 0), Number(exp || 0));
+            });
+            unlockedItems = mergedUnlocks;
             localStorage.setItem("aiimswallah_unlocks_v1", JSON.stringify(unlockedItems));
           }
           const rRes = await fetch(`${url}/aiimswallah_student_progress/${uKey}.json`);
           if (rRes.ok) {
             const rData = await rRes.json();
             if (rData && typeof rData === "object") {
-              setCurrentUserResults(toArray(rData.results, []));
-              setCurrentUserMistakeVault(toArray(rData.mistakeVault, []));
+              const remResList = toArray(rData.results, []);
+              const remVaultList = toArray(rData.mistakeVault, []);
+              if (remResList.length) setCurrentUserResults(remResList);
+              if (remVaultList.length) setCurrentUserMistakeVault(remVaultList);
               localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
             }
           }
@@ -1924,6 +1984,7 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
 
     async function handleStudentAuth(e) {
       e.preventDefault();
+      if (!requireInternetConnection("login or register")) return;
       const email = document.getElementById("stuEmailInput").value.trim().toLowerCase();
       const pass = document.getElementById("stuPassInput").value.trim();
       const name = document.getElementById("stuNameInput").value.trim() || email.split("@")[0];
@@ -1939,45 +2000,54 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
 
       if (isStudentRegisterMode) {
         const hasRealEmailOtp = !!(appState.emailjsServiceId && appState.emailjsTemplateId && appState.emailjsPublicKey);
+        if (!hasRealEmailOtp) {
+          showToast("Real Email OTP service is not configured by Admin yet. Dummy OTP is disabled for security.");
+          return;
+        }
         if (!pendingStudentOtp) {
           pendingStudentOtp = String(Math.floor(100000 + Math.random() * 900000));
-          if (hasRealEmailOtp) {
-            submitBtn.disabled = true;
-            submitBtn.textContent = "⏳ Sending OTP to Inbox...";
-            try {
-              const mailRes = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  service_id: appState.emailjsServiceId.trim(),
-                  template_id: appState.emailjsTemplateId.trim(),
-                  user_id: appState.emailjsPublicKey.trim(),
-                  template_params: {
-                    to_email: email,
-                    to_name: name,
-                    otp_code: pendingStudentOtp,
-                    app_name: "AIIMSWALLAH"
-                  }
-                })
-              });
-              submitBtn.disabled = false;
-              if (mailRes.ok) {
-                document.getElementById("stuOtpBox").classList.remove("hidden");
-                document.getElementById("stuOtpHint").textContent = `📩 6-digit OTP sent to ${email} (Check Inbox & Spam):`;
-                submitBtn.textContent = "Verify Email OTP & Create Account ✓";
-                showToast(`Real OTP sent to ${email}!`);
-                return;
-              }
-            } catch (err) {
-              submitBtn.disabled = false;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "⏳ Sending Real OTP to Inbox...";
+          try {
+            const mailRes = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                service_id: appState.emailjsServiceId.trim(),
+                template_id: appState.emailjsTemplateId.trim(),
+                user_id: appState.emailjsPublicKey.trim(),
+                template_params: {
+                  to_email: email,
+                  to_name: name,
+                  otp_code: pendingStudentOtp,
+                  app_name: "AIIMSWALLAH"
+                }
+              })
+            });
+            submitBtn.disabled = false;
+            if (!mailRes.ok) {
+              pendingStudentOtp = "";
+              document.getElementById("stuOtpBox").classList.add("hidden");
+              document.getElementById("stuOtpInput").value = "";
+              submitBtn.textContent = "Send Verification OTP →";
+              showToast("Failed to send OTP email. Check internet & EmailJS settings.");
+              return;
             }
+            document.getElementById("stuOtpBox").classList.remove("hidden");
+            document.getElementById("stuOtpHint").textContent = `📩 6-digit OTP sent to ${email} (Check Inbox & Spam):`;
+            document.getElementById("stuOtpInput").value = "";
+            submitBtn.textContent = "Verify Email OTP & Create Account ✓";
+            showToast(`Real OTP sent to ${email}!`);
+            return;
+          } catch (err) {
+            submitBtn.disabled = false;
+            pendingStudentOtp = "";
+            document.getElementById("stuOtpBox").classList.add("hidden");
+            document.getElementById("stuOtpInput").value = "";
+            submitBtn.textContent = "Send Verification OTP →";
+            showToast("Network error while sending OTP email! Please check your internet.");
+            return;
           }
-          document.getElementById("stuOtpBox").classList.remove("hidden");
-          document.getElementById("stuOtpHint").textContent = `✅ Instant Verification OTP for ${email}: ${pendingStudentOtp}`;
-          document.getElementById("stuOtpInput").value = pendingStudentOtp;
-          submitBtn.textContent = "Confirm OTP & Create Account ✓";
-          showToast(`Verification OTP ready: ${pendingStudentOtp}`);
-          return;
         }
 
         if (document.getElementById("stuOtpInput").value.trim() !== pendingStudentOtp) {
@@ -2054,6 +2124,7 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
 
     function handleAdminLogin(e) {
       e.preventDefault();
+      if (!requireInternetConnection("access Admin CMS")) return;
       const email = document.getElementById("admEmailInput").value.trim().toLowerCase();
       const pass = document.getElementById("admPassInput").value.trim();
       if (email === ADMIN_CREDENTIALS.email && pass === ADMIN_CREDENTIALS.pass) {
@@ -2105,10 +2176,12 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
       unlockedItems = {};
       selectedSubjectFilter = "ALL";
       activeCoupon = null;
+      clearAuthFormInputs();
       document.getElementById("scorecardModal").classList.add("hidden");
       document.getElementById("cbtModal").classList.add("hidden");
       document.getElementById("mainAppShell").classList.add("hidden");
       document.getElementById("authGateway").classList.remove("hidden");
+      showToast("Logged out securely. All fields cleared.");
     }
 
     function openCbtSubmitConfirm() {
@@ -2284,6 +2357,7 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
     }
 
     function triggerCheckout(itemId, itemTitle, amount, validityDays) {
+      if (!requireInternetConnection("complete payment & unlock")) return;
       if (amount <= 0) { grantItemAccess(itemId, itemTitle, 0, validityDays); return; }
       if (appState.razorpayKey && window.Razorpay) {
         const isAdminPreview = currentUser?.role === "admin";
@@ -2836,27 +2910,116 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
 
       const mergedMap = {};
       const localStudents = JSON.parse(localStorage.getItem("aiimswallah_local_students") || "{}");
-      Object.entries(localStudents).forEach(([k, v]) => { if (v && v.email) mergedMap[emailToKey(v.email)] = { ...v }; });
-      Object.entries(appState.studentsRegistry || {}).forEach(([k, v]) => { if (v && v.email) mergedMap[emailToKey(v.email)] = { ...(mergedMap[emailToKey(v.email)] || {}), ...v }; });
+      if (Array.isArray(localStudents)) {
+        localStudents.forEach(v => { if (v && v.email) mergedMap[emailToKey(v.email)] = { ...v }; });
+      } else if (localStudents && typeof localStudents === "object") {
+        Object.values(localStudents).forEach(v => { if (v && v.email) mergedMap[emailToKey(v.email)] = { ...v }; });
+      }
+
+      const regSource = appState.studentsRegistry;
+      if (Array.isArray(regSource)) {
+        regSource.forEach(v => { if (v && v.email) mergedMap[emailToKey(v.email)] = { ...(mergedMap[emailToKey(v.email)] || {}), ...v }; });
+      } else if (regSource && typeof regSource === "object") {
+        Object.entries(regSource).forEach(([k, v]) => {
+          if (v && typeof v === "object") {
+            const sk = v.email ? emailToKey(v.email) : k;
+            mergedMap[sk] = { ...(mergedMap[sk] || {}), ...v, email: v.email || mergedMap[sk]?.email || k };
+          }
+        });
+      }
 
       (sales || []).forEach(sl => {
         if (sl && sl.studentEmail && sl.studentEmail !== "student@aiimswallah.in") {
           const sk = emailToKey(sl.studentEmail);
-          if (!mergedMap[sk]) {
-            mergedMap[sk] = { name: sl.studentName || sl.studentEmail.split("@")[0], email: sl.studentEmail, targetExam: "Paid Batch Student", joinedAt: sl.date || "" };
-          }
+          mergedMap[sk] = {
+            name: sl.studentName || sl.studentEmail.split("@")[0],
+            email: sl.studentEmail,
+            targetExam: "Paid Batch Student",
+            joinedAt: sl.date || "",
+            ...(mergedMap[sk] || {})
+          };
+        }
+      });
+
+      (tickets || []).forEach(tk => {
+        if (tk && tk.studentEmail && tk.studentEmail !== "student@aiimswallah.in") {
+          const sk = emailToKey(tk.studentEmail);
+          mergedMap[sk] = {
+            name: tk.studentName || tk.studentEmail.split("@")[0],
+            email: tk.studentEmail,
+            targetExam: "Support Ticket Student",
+            joinedAt: (tk.date || "").split(",")[0] || "",
+            ...(mergedMap[sk] || {})
+          };
+        }
+      });
+
+      Object.keys(appState.resultsByUser || {}).forEach(uk => {
+        if (uk && uk !== "guest_user") {
+          const resArr = toArray(appState.resultsByUser[uk], []);
+          mergedMap[uk] = {
+            name: mergedMap[uk]?.name || uk.replace(/_/g, " "),
+            email: mergedMap[uk]?.email || uk,
+            targetExam: mergedMap[uk]?.targetExam || "CBT Test Attempted",
+            testAttemptsCount: resArr.length,
+            ...(mergedMap[uk] || {})
+          };
         }
       });
 
       try {
-        const res = await fetch(`${getFirebaseBaseUrl()}/aiimswallah_students.json`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data === "object") {
-            Object.values(data).forEach(st => {
-              if (st && st.email) {
-                const sk = emailToKey(st.email);
-                mergedMap[sk] = { ...(mergedMap[sk] || {}), ...st };
+        const baseUrl = getFirebaseBaseUrl();
+        const [stuRes, progRes, unlRes] = await Promise.all([
+          fetch(`${baseUrl}/aiimswallah_students.json`).catch(() => null),
+          fetch(`${baseUrl}/aiimswallah_student_progress.json`).catch(() => null),
+          fetch(`${baseUrl}/aiimswallah_unlocks.json`).catch(() => null)
+        ]);
+
+        if (stuRes && stuRes.ok) {
+          const data = await stuRes.json();
+          const list = Array.isArray(data) ? data : (data && typeof data === "object" ? Object.entries(data).map(([k, val]) => ({ _k: k, ...(val || {}) })) : []);
+          list.forEach(st => {
+            if (st && typeof st === "object" && (st.email || st.name)) {
+              const sk = st.email ? emailToKey(st.email) : st._k;
+              mergedMap[sk] = {
+                ...(mergedMap[sk] || {}),
+                ...st,
+                email: st.email || mergedMap[sk]?.email || `${sk}@aiimswallah.in`,
+                name: st.name || mergedMap[sk]?.name || sk
+              };
+            }
+          });
+        }
+
+        if (progRes && progRes.ok) {
+          const pData = await progRes.json();
+          if (pData && typeof pData === "object") {
+            Object.entries(pData).forEach(([uk, pVal]) => {
+              if (uk && uk !== "guest_user") {
+                const rList = toArray(pVal?.results, []);
+                mergedMap[uk] = {
+                  name: mergedMap[uk]?.name || uk.replace(/_/g, " "),
+                  email: mergedMap[uk]?.email || `${uk}@aiimswallah.in`,
+                  targetExam: mergedMap[uk]?.targetExam || "AIIMS NORCET",
+                  testAttemptsCount: Math.max(Number(mergedMap[uk]?.testAttemptsCount || 0), rList.length),
+                  ...(mergedMap[uk] || {})
+                };
+              }
+            });
+          }
+        }
+
+        if (unlRes && unlRes.ok) {
+          const uData = await unlRes.json();
+          if (uData && typeof uData === "object") {
+            Object.keys(uData).forEach(uk => {
+              if (uk && uk !== "guest_user") {
+                mergedMap[uk] = {
+                  name: mergedMap[uk]?.name || uk.replace(/_/g, " "),
+                  email: mergedMap[uk]?.email || `${uk}@aiimswallah.in`,
+                  targetExam: mergedMap[uk]?.targetExam || "Unlocked Batch Student",
+                  ...(mergedMap[uk] || {})
+                };
               }
             });
           }
@@ -2866,20 +3029,23 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
       appState.studentsRegistry = mergedMap;
       localStorage.setItem("aiimswallah_state_v2", JSON.stringify(appState));
 
-      const students = Object.values(mergedMap).filter(s => s && !s.blocked);
+      const students = Object.values(mergedMap).filter(s => s && typeof s === "object" && !s.blocked && (s.email || s.name));
       cachedMergedStudentsList = students;
       document.getElementById("revTotalStudents").textContent = students.length;
-      document.getElementById("adminStudentsList").innerHTML = students.map(st => `
+      document.getElementById("adminStudentsList").innerHTML = students.map(st => {
+        const attemptsBadge = st.testAttemptsCount ? `• 📝 Tests: ${st.testAttemptsCount}` : "";
+        return `
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <p class="font-extrabold text-slate-900">${st.name || "Student"} <span class="text-indigo-700 font-bold">(${st.email})</span></p>
+            <p class="font-extrabold text-slate-900">${st.name || "Student"} <span class="text-indigo-700 font-bold">(${st.email || "—"})</span></p>
             <p class="text-[11px] text-slate-500 mt-0.5">
-              🎯 ${st.targetExam || "AIIMS NORCET"} • 📅 Joined: ${st.joinedAt || "—"} ${st.lastLoginAt ? `• 🕒 Last Login: ${st.lastLoginAt}` : ""} ${st.loginCount ? `• 🔁 Logins: ${st.loginCount}` : ""}
+              🎯 ${st.targetExam || "AIIMS NORCET"} • 📅 Joined: ${st.joinedAt || "—"} ${st.lastLoginAt ? `• 🕒 Last Login: ${st.lastLoginAt}` : ""} ${st.loginCount ? `• 🔁 Logins: ${st.loginCount}` : ""} ${attemptsBadge}
             </p>
           </div>
-          <button type="button" onclick="removeStudentAccount('${st.email}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold shrink-0 self-start sm:self-center">🗑️ Remove</button>
+          <button type="button" onclick="removeStudentAccount('${(st.email || "").replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold shrink-0 self-start sm:self-center">🗑️ Remove</button>
         </div>
-      `).join("") || `<p class="text-slate-500">No registered students found yet.</p>`;
+      `;
+      }).join("") || `<p class="text-slate-500">No registered students found yet.</p>`;
     }
 
     async function removeStudentAccount(email) {
@@ -2926,6 +3092,7 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
     }
 
     function startCbtTest(test) {
+      if (!requireInternetConnection("start a CBT Mock Test")) return;
       const qs = toArray(test?.questions, []);
       if (!qs.length) { showToast("No questions in this test!"); return; }
       activeCbtTest = { ...test, questions: qs };
@@ -3603,6 +3770,7 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
     }
 
     if (currentUser) { enterAppShell(); pullStateFromFirebase(); }
+    else { clearAuthFormInputs(); }
   </script>
 </body>
 </html>
