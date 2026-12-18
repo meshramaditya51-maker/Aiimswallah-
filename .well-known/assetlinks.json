@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "com.aiimswallah.nursingacademy",
-        "sha256_cert_fingerprints": ["DA:A7:02:ED:06:EF:C5:68:02:6A:49:4A:F1:E8:99:88:29:26:DE:1F:4D:BC:85:C9:2C:90:A4:12:72:13:CA:64"]
+        "package_name": "com.aiimswallah.nursing",
+        "sha256_cert_fingerprints": ["55:E4:84:CA:FD:DA:31:ED:ED:65:AE:39:CC:91:C6:DF:E7:9E:58:74:A9:1E:F7:6D:6E:14:F4:57:BA:26:F3:38"]
       }
     }]
