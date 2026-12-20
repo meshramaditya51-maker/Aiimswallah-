@@ -45,6 +45,9 @@
         text-align: center;
       }
     }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+.pressable { transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease; }
+.pressable:active { transform: scale(0.98); }
   </style>
 </head>
 <body class="text-slate-800 antialiased" oncontextmenu="return false;">
@@ -183,7 +186,23 @@
         </div>
       </div>
     </header>
-
+<nav id="studentMobileNav" class="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 grid grid-cols-5 gap-1 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+  <button type="button" id="mnav-home" onclick="switchStudentTab('home')" class="pressable flex flex-col items-center py-1.5 rounded-2xl bg-slate-100 text-[#0b1736] font-extrabold text-[10px]">
+    <span class="text-sm">🏠</span><span>Home</span>
+  </button>
+  <button type="button" id="mnav-tests" onclick="switchStudentTab('tests')" class="pressable flex flex-col items-center py-1.5 rounded-2xl text-slate-600 font-bold text-[10px]">
+    <span class="text-sm">📝</span><span>Tests</span>
+  </button>
+  <button type="button" id="mnav-ibqs" onclick="switchStudentTab('ibqs')" class="pressable flex flex-col items-center py-1.5 rounded-2xl text-slate-600 font-bold text-[10px]">
+    <span class="text-sm">🖼️</span><span>IBQs</span>
+  </button>
+  <button type="button" id="mnav-ai" onclick="switchStudentTab('ai')" class="pressable flex flex-col items-center py-1.5 rounded-2xl text-slate-600 font-bold text-[10px]">
+    <span class="text-sm">✨</span><span>AI Tutor</span>
+  </button>
+  <button type="button" id="mnav-results" onclick="switchStudentTab('results')" class="pressable flex flex-col items-center py-1.5 rounded-2xl text-slate-600 font-bold text-[10px]">
+    <span class="text-sm">🏆</span><span>Ranks</span>
+  </button>
+</nav>
     <!-- STUDENT DASHBOARD VIEW -->
     <main id="studentPortalView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
       <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 text-xs font-bold text-amber-950">
@@ -2213,6 +2232,12 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
             ? "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-xs"
             : "px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white text-slate-700 border border-slate-200";
         }
+      const mbtn = document.getElementById("mnav-" + t);
+        if (mbtn) {
+          mbtn.className = t === tab
+            ? "pressable flex flex-col items-center py-1.5 rounded-2xl bg-slate-100 text-[#0b1736] font-extrabold text-[10px]"
+            : "pressable flex flex-col items-center py-1.5 rounded-2xl text-slate-600 font-bold text-[10px]";
+        }  
       });
     }
 
