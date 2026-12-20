@@ -2221,7 +2221,6 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
     }
 
     function switchStudentTab(tab) {
-    syncMobileNavVisibility("student"); 
       ["home", "tests", "ibqs", "flashcards", "resources", "results", "ai", "support"].forEach(t => {
         const panel = document.getElementById("stab-" + t);
         const btn = document.getElementById("stabBtn-" + t);
@@ -2266,17 +2265,9 @@ document.addEventListener("click", (e) => {
   if (!menu || menu.classList.contains("hidden")) return;
   if (!e.target.closest("#headerMoreMenu") && !e.target.closest('[aria-label="More options"]')) {
     menu.classList.add("hidden");
-
+  }
 });
-
-function syncMobileNavVisibility(mode) {
-  const mnav = document.getElementById("studentMobileNav");
-  if (!mnav) return;
-  mnav.classList.toggle("hidden", mode === "admin");
-}
-
-function switchAdminTab(tab) {
-  syncMobileNavVisibility("admin"); 
+    function switchAdminTab(tab) {
       ["tests", "ibqs", "flashcards", "resources", "students", "settings"].forEach(t => {
         const el = document.getElementById("atab-" + t);
         const btn = document.getElementById("atabBtn-" + t);
