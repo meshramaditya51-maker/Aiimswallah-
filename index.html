@@ -3428,19 +3428,48 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
       const total = Math.round(4 * wt * tbsa);
       document.getElementById("burnOutputBox").textContent = `🔥 Total 24-Hr Ringer Lactate: ${total.toLocaleString("en-IN")} mL (First 8 hrs: ${Math.round(total / 2).toLocaleString("en-IN")} mL)`;
     }
-
-    async function handleStudentAiDoubt(e) {
+async function handleStudentAiDoubt(e) {
       e.preventDefault();
       const rawQ = document.getElementById("stuDoubtInput").value.trim();
       if (!rawQ) return;
       const box = document.getElementById("stuDoubtReplyBox");
+      const btn = document.getElementById("stuDoubtBtn");
       box.classList.remove("hidden");
-      const q = rawQ.toLowerCase();
-      if (q.includes("warfarin")) box.textContent = "🩺 Specific Antidote for Warfarin Toxicity: Vitamin K (Phytonadione).\n• Therapeutic INR target: 2.0 – 3.0.";
-      else if (q.includes("heparin")) box.textContent = "🩺 Specific Antidote for Unfractionated Heparin: Protamine Sulfate (1 mg neutralizes ~100 units of heparin).";
-      else if (q.includes("mgso4") || q.includes("magnesium")) box.textContent = "🩺 Specific Antidote for MgSO₄ Toxicity: 10% Calcium Gluconate (10 mL IV slowly).";
-      else box.textContent = `🩺 NORCET Clinical Priority Answer for "${rawQ}":\n• Step 1: Always assess Airway, Breathing, and Circulation (ABC) and patient safety first.\n• Step 2: Obtain baseline vitals/SpO₂ before invasive or pharmacological interventions.`;
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Thinking..."; }
+      box.textContent = "✨ AI Tutor is preparing your clinical explanation...";
+
+      const apiKey = (appState.geminiKey || "").trim();
+      if (!apiKey) {
+        box.textContent = "⚠️ Gemini API Key is missing! Please go to Admin CMS → Settings → paste your Gemini API Key (AIzaSy...) and click Save & Sync Cloud.";
+        if (btn) { btn.disabled = false; btn.textContent = "Get Instant AI Explanation →"; }
+        return;
+      }
+
+      const prompt = `You are a senior AIIMS NORCET & Nursing Officer clinical tutor. Answer this nursing student's doubt clearly in concise bullet points with clinical priority, rationale, and key exam takeaway:\n\nQuestion: ${rawQ}`;
+      for (const modelName of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (aiText) {
+              box.textContent = aiText.trim();
+              if (btn) { btn.disabled = false; btn.textContent = "Get Instant AI Explanation →"; }
+              return;
+            }
+          }
+        } catch (err) {}
+      }
+
+      box.textContent = "⚠️ AI Tutor could not connect to Gemini. Please check your internet connection and verify your Gemini API Key in Admin CMS → Settings.";
+      if (btn) { btn.disabled = false; btn.textContent = "Get Instant AI Explanation →"; }
     }
+    
+    
 
     function selectIbqOption(ibqId, optIdx) {
       selectedIbqAnswers[ibqId] = optIdx;
