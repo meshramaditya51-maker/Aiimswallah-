@@ -3428,7 +3428,8 @@ Q: Who was appointed as the Chief Executive Officer (CEO) of NITI Aayog for a tw
       const total = Math.round(4 * wt * tbsa);
       document.getElementById("burnOutputBox").textContent = `🔥 Total 24-Hr Ringer Lactate: ${total.toLocaleString("en-IN")} mL (First 8 hrs: ${Math.round(total / 2).toLocaleString("en-IN")} mL)`;
     }
-async function handleStudentAiDoubt(e) {
+    
+    async function handleStudentAiDoubt(e) {
       e.preventDefault();
       const rawQ = document.getElementById("stuDoubtInput").value.trim();
       if (!rawQ) return;
@@ -3436,7 +3437,7 @@ async function handleStudentAiDoubt(e) {
       const btn = document.getElementById("stuDoubtBtn");
       box.classList.remove("hidden");
       if (btn) { btn.disabled = true; btn.textContent = "⏳ Thinking..."; }
-      box.textContent = "✨ AI Tutor is preparing your clinical explanation...";
+      box.textContent = "✨ Fetching clinical nursing explanation...";
 
       const apiKey = (appState.geminiKey || "").trim();
       if (!apiKey) {
@@ -3446,6 +3447,7 @@ async function handleStudentAiDoubt(e) {
       }
 
       const prompt = `You are a senior AIIMS NORCET & Nursing Officer clinical tutor. Answer this nursing student's doubt clearly in concise bullet points with clinical priority, rationale, and key exam takeaway:\n\nQuestion: ${rawQ}`;
+      let lastError = "No response from Gemini.";
       for (const modelName of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]) {
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -3461,14 +3463,18 @@ async function handleStudentAiDoubt(e) {
               if (btn) { btn.disabled = false; btn.textContent = "Get Instant AI Explanation →"; }
               return;
             }
+          } else {
+            const errData = await res.json().catch(() => ({}));
+            lastError = `HTTP ${res.status} (${modelName}): ${errData?.error?.message || res.statusText}`;
           }
-        } catch (err) {}
+        } catch (err) {
+          lastError = `Network/CORS Error: ${err.message || err}`;
+        }
       }
 
-      box.textContent = "⚠️ AI Tutor could not connect to Gemini. Please check your internet connection and verify your Gemini API Key in Admin CMS → Settings.";
+      box.textContent = `⚠️ AI Tutor Error:\n${lastError}\n\n(Check Admin CMS → Settings → Gemini API Key)`;
       if (btn) { btn.disabled = false; btn.textContent = "Get Instant AI Explanation →"; }
     }
-    
     
 
     function selectIbqOption(ibqId, optIdx) {
