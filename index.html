@@ -3282,10 +3282,15 @@ document.addEventListener("click", (e) => {
 
     function detectClinicalTopic(qText) {
       const s = (qText || "").toLowerCase();
-      if (s.includes("ecg") || s.includes("heart") || s.includes("cpr") || s.includes("cardiac")) return "Critical Care & Cardiology";
-      if (s.includes("antidote") || s.includes("warfarin") || s.includes("heparin") || s.includes("mgso4") || s.includes("drug")) return "Pharmacology";
-      if (s.includes("pregnancy") || s.includes("labor") || s.includes("placenta") || s.includes("pph") || s.includes("preeclampsia")) return "OBG Nursing";
-      if (s.includes("child") || s.includes("infant") || s.includes("newborn") || s.includes("bcg") || s.includes("fontanelle")) return "Pediatrics & CHN";
+      if (s.includes("ecg") || s.includes("heart") || s.includes("cpr") || s.includes("cardiac") || s.includes("arrest") || s.includes("defib") || s.includes("shock")) return "Critical Care & Cardiology";
+      if (s.includes("antidote") || s.includes("warfarin") || s.includes("heparin") || s.includes("mgso4") || s.includes("drug") || s.includes("metformin") || s.includes("insulin") || s.includes("dose") || s.includes("digoxin")) return "Pharmacology";
+      if (s.includes("pregnancy") || s.includes("labor") || s.includes("placenta") || s.includes("pph") || s.includes("preeclampsia") || s.includes("lochia") || s.includes("apgar") || s.includes("fetal") || s.includes("oxytocin")) return "OBG Nursing";
+      if (s.includes("child") || s.includes("infant") || s.includes("newborn") || s.includes("bcg") || s.includes("fontanelle") || s.includes("vaccine") || s.includes("pediatric") || s.includes("opv")) return "Pediatrics & CHN";
+      if (s.includes("burn") || s.includes("parkland") || s.includes("tbsa") || s.includes("eschar")) return "Burns & Emergency";
+      if (s.includes("abg") || s.includes("ph ") || s.includes("paco2") || s.includes("hco3") || s.includes("potassium") || s.includes("sodium") || s.includes("electrolyte")) return "ABG & Electrolytes";
+      if (s.includes("constitution") || s.includes("article") || s.includes("amendment") || s.includes("parliament") || s.includes("lok sabha")) return "Indian Polity (MPSC)";
+      if (s.includes("river") || s.includes("mountain") || s.includes("soil") || s.includes("maharashtra") || s.includes("ocean") || s.includes("continent")) return "Geography (MPSC)";
+      if (s.includes("synonym") || s.includes("antonym") || s.includes("tense") || s.includes("grammar") || s.includes("passive")) return "English Grammar";
       return "Fundamentals & MSN";
     }
 
