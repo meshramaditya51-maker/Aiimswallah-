@@ -3328,35 +3328,77 @@ document.addEventListener("click", (e) => {
       });
 
       const netScore = Number((correct * 1 - wrong * negPenalty).toFixed(2));
+      const penaltyMarks = Number((wrong * negPenalty).toFixed(2));
+      const skipped = Math.max(0, qs.length - (correct + wrong));
       const attempted = correct + wrong;
       const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
-      const percentile = Math.min(99.9, Math.max(12, Math.round(accuracy * 0.96)));
-      const airRank = Math.max(1, Math.round((100 - percentile) * 4.5));
+
+      // Original First-Attempt Leaderboard (Real Candidates Only)
+      const uKey = getCurrentUserKey();
+      const testIdKey = activeCbtTest.id || testSnap.title;
+      const leaderboardEntries = [];
+      Object.entries(appState.resultsByUser || {}).forEach(([uk, list]) => {
+        const arr = toArray(list, []);
+        const firstAtt = [...arr].reverse().find(r => r && ((r.testId && r.testId === testIdKey) || r.title === testSnap.title));
+        if (firstAtt) {
+          const stuMeta = appState.studentsRegistry?.[uk];
+          leaderboardEntries.push({
+            userKey: uk,
+            name: (uk === uKey ? (currentUser?.name || "You") : (stuMeta?.name || uk.replace(/_/g, " "))),
+            score: Number(firstAtt.netScore || 0),
+            accuracy: Number(firstAtt.accuracy || 0),
+            isMe: uk === uKey
+          });
+        }
+      });
+
+      if (!leaderboardEntries.some(e => e.isMe)) {
+        leaderboardEntries.push({
+          userKey: uKey,
+          name: currentUser?.name || "You",
+          score: netScore,
+          accuracy,
+          isMe: true
+        });
+      }
+
+      leaderboardEntries.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
+      const totalCandidates = leaderboardEntries.length;
+      const myRankIdx = leaderboardEntries.findIndex(e => e.isMe);
+      const airRank = myRankIdx >= 0 ? myRankIdx + 1 : 1;
+      const percentile = totalCandidates > 1
+        ? Number((((totalCandidates - airRank) / (totalCandidates - 1)) * 100).toFixed(1))
+        : 100;
 
       const strongTopics = [];
       const weakTopics = [];
       Object.entries(topicStats).forEach(([topic, st]) => {
         const acc = Math.round((st.correct / st.total) * 100);
-        if (acc >= 70) strongTopics.push(`${topic} (${acc}%)`);
-        else weakTopics.push(`${topic} (${acc}%)`);
+        if (acc >= 70) strongTopics.push(`${topic} (${st.correct}/${st.total} • ${acc}%)`);
+        else weakTopics.push(`${topic} (${st.correct}/${st.total} • ${acc}%)`);
       });
 
       const rec = {
         id: "res_" + Date.now(),
+        testId: testIdKey,
         title: testSnap.title,
         netScore,
+        penaltyMarks,
+        negPenalty,
+        skipped,
         total: qs.length,
         correct,
         wrong,
         accuracy,
         percentile,
         airRank,
+        totalCandidates,
+        leaderboard: leaderboardEntries.slice(0, 15),
         strongTopics,
         weakTopics,
         reviewItems,
         date: new Date().toLocaleDateString("en-IN")
       };
-
       const wrongQs = reviewItems.filter(r => r.status === "wrong");
       if (wrongQs.length) {
         const currentVault = getCurrentUserMistakeVault();
