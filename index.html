@@ -3426,24 +3426,27 @@ document.addEventListener("click", (e) => {
     function openScorecard(rec) {
       if (!rec) return;
       currentScorecardRec = rec;
+      const negUsed = rec.negPenalty !== undefined ? Number(rec.negPenalty) : 0.33;
+      const penMarks = rec.penaltyMarks !== undefined ? Number(rec.penaltyMarks) : Number(((rec.wrong || 0) * negUsed).toFixed(2));
+      const skippedCount = rec.skipped !== undefined ? rec.skipped : Math.max(0, (rec.total || 0) - ((rec.correct || 0) + (rec.wrong || 0)));
+
       document.getElementById("scorecardTitle").textContent = `🏆 ${rec.title}`;
       document.getElementById("scorecardSummaryGrid").innerHTML = `
-        <div class="p-3 rounded-2xl bg-amber-400 text-slate-950 font-black"><span class="block text-[10px]">ALL-INDIA RANK</span>AIR #${rec.airRank || 1}</div>
-        <div class="p-3 rounded-2xl bg-slate-900 text-white font-black"><span class="block text-[10px] text-slate-400">NET SCORE</span>${rec.netScore} / ${rec.total}</div>
-        <div class="p-3 rounded-2xl bg-emerald-50 text-emerald-900 font-black"><span class="block text-[10px]">ACCURACY</span>${rec.accuracy}% (${rec.percentile || 90}%ile)</div>
-        <div class="p-3 rounded-2xl bg-indigo-50 text-indigo-900 font-black"><span class="block text-[10px]">CORRECT / WRONG</span>✅ ${rec.correct} • ❌ ${rec.wrong}</div>
+        <div class="p-3 rounded-2xl bg-amber-400 text-slate-950 font-black"><span class="block text-[10px]">ORIGINAL RANK (1st Attempt)</span>#${rec.airRank || 1} of ${rec.totalCandidates || 1}</div>
+        <div class="p-3 rounded-2xl bg-slate-900 text-white font-black"><span class="block text-[10px] text-slate-400">NET SCORE (-${negUsed})</span>${rec.netScore} / ${rec.total}</div>
+        <div class="p-3 rounded-2xl bg-emerald-50 text-emerald-900 font-black"><span class="block text-[10px]">ACCURACY</span>${rec.accuracy}% (${rec.percentile ?? 100}%ile)</div>
+        <div class="p-3 rounded-2xl bg-indigo-50 text-indigo-900 font-black"><span class="block text-[10px]">BREAKDOWN</span>✅ ${rec.correct} • ❌ ${rec.wrong} (-${penMarks}) • ⏭️ ${skippedCount}</div>
       `;
 
-      const stuName = currentUser?.name || "You (Candidate)";
       const lbBox = document.getElementById("scorecardLeaderboardBox");
       if (lbBox) {
-        const rows = [
-          { name: "Anjali Verma (AIIMS New Delhi)", score: Number((rec.total * 0.92).toFixed(2)) },
-          { name: "Rohit Sharma (PGIMER Chandigarh)", score: Number((rec.total * 0.86).toFixed(2)) },
-          { name: `${stuName} (You)`, score: rec.netScore, isMe: true }
-        ].sort((a, b) => b.score - a.score);
-        lbBox.innerHTML = `<p class="font-extrabold text-amber-300">🇮🇳 All-India Toppers Comparison</p>` +
-          rows.map((r, i) => `<div class="flex justify-between px-3 py-1.5 rounded-xl ${r.isMe ? "bg-indigo-600 font-extrabold" : "bg-slate-800"}"><span>#${i + 1} ${r.name}</span><span>${r.score} / ${rec.total}</span></div>`).join("");
+        const realBoard = toArray(rec.leaderboard, []);
+        if (realBoard.length > 0) {
+          lbBox.innerHTML = `<div class="flex items-center justify-between mb-1"><p class="font-extrabold text-amber-300">🔒 Original First-Attempt Leaderboard</p><span class="text-[10px] text-emerald-300 font-bold">Real Candidates Only</span></div>` +
+            realBoard.map((r, i) => `<div class="flex justify-between px-3 py-1.5 rounded-xl ${r.isMe ? "bg-indigo-600 font-extrabold" : "bg-slate-800"}"><span>#${i + 1} ${r.name}${r.isMe ? " (You)" : ""}</span><span>${Number(r.score).toFixed(2)} / ${rec.total} (${r.accuracy}%)</span></div>`).join("");
+        } else {
+          lbBox.innerHTML = `<p class="font-extrabold text-amber-300">🔒 Original First-Attempt Leaderboard</p><p class="text-slate-300">You are currently Rank #1 among recorded attempts for this test.</p>`;
+        }
       }
 
       const topicsBox = document.getElementById("scorecardTopicsBox");
