@@ -2321,6 +2321,7 @@ document.addEventListener("click", (e) => {
         {
           id: "ibq_" + Date.now(),
           tag: document.getElementById("ibqTagInput").value.trim() || "Clinical IBQ",
+          topic: document.getElementById("ibqTopicSelect")?.value || "Clinical IBQ",
           image: document.getElementById("ibqImageInput").value.trim(),
           question: document.getElementById("ibqQuestionInput").value.trim(),
           options: [
