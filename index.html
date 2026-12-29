@@ -3747,31 +3747,47 @@ let lastError = "No active Gemini model responded.";
 
       const stuTestGrid = document.getElementById("studentTestGrid");
       if (stuTestGrid) {
+        const norm = v => String(v || "").trim().toLowerCase();
         window.__aiimsFolder = window.__aiimsFolder || null;
+        if (selectedSubjectFilter !== "ALL" && !window.__aiimsFolder) {
+          window.__aiimsFolder = selectedSubjectFilter;
+        }
         const curFolder = window.__aiimsFolder;
+
         if (!curFolder) {
           const folderNames = Array.from(new Set([
             ...configuredBatchNames,
-            ...filteredTests.map(t => (t.subject || "General").trim()).filter(Boolean)
+            ...allTests.map(t => (t.subject || "General").trim()).filter(Boolean)
           ]));
+
           stuTestGrid.innerHTML = folderNames.map(fname => {
-            const fTests = filteredTests.filter(t => (t.subject || "General").trim().toLowerCase() === fname.toLowerCase());
+            const fTests = allTests.filter(t => norm(t.subject || "General") === norm(fname));
             const hasPaid = fTests.some(t => t.access === "paid");
             const unlocked = (fTests.length > 0 && !hasPaid) || isFolderUnlocked(fname);
             const cfg = getFolderBatchConfig(fname);
             const fee = getDiscountedAmount(Number(cfg.price || 199));
-            const safeF = fname.replace(/'/g, "\\'");
-            return `<div onclick="window.__aiimsFolder='${safeF}';renderAll()" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs hover:border-indigo-400 cursor-pointer flex flex-col justify-between gap-3"><div class="flex items-center justify-between"><span class="text-xl">📁</span><span class="text-[10px] font-black px-2.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${unlocked ? "✓ UNLOCKED" : `🔒 ₹${fee}`}</span></div><div><h4 class="font-extrabold text-sm text-slate-900">${fname}</h4><p class="text-[11px] text-slate-500 mt-0.5">${fTests.length} Tests • Open folder →</p></div></div>`;
+            const safeF = fname.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+            return `<div onclick="window.__aiimsFolder='${safeF}';selectedSubjectFilter='${safeF}';renderAll()" class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs hover:border-indigo-400 cursor-pointer flex flex-col justify-between gap-3"><div class="flex items-center justify-between"><span class="text-xl">📁</span><span class="text-[10px] font-black px-2.5 py-0.5 rounded-full ${unlocked ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${unlocked ? "✓ UNLOCKED" : `🔒 ₹${fee}`}</span></div><div><h4 class="font-extrabold text-sm text-slate-900">${fname}</h4><p class="text-[11px] text-slate-500 mt-0.5">${fTests.length} Tests • Open folder →</p></div></div>`;
           }).join("") || `<p class="text-xs text-slate-500">No folders found.</p>`;
         } else {
-          const fTests = allTests.filter(t => (t.subject || "General").trim().toLowerCase() === curFolder.toLowerCase());
+          const fTests = allTests.filter(t => norm(t.subject || "General") === norm(curFolder));
+          const hasPaid = fTests.some(t => t.access === "paid");
+          const unlockedFolder = !hasPaid || isFolderUnlocked(curFolder);
           const cfg = getFolderBatchConfig(curFolder);
           const fee = getDiscountedAmount(Number(cfg.price || 199));
-          const safeF = curFolder.replace(/'/g, "\\'");
-          stuTestGrid.innerHTML = `<div class="col-span-full flex items-center justify-between gap-2 bg-slate-900 text-white px-4 py-3 rounded-2xl"><button type="button" onclick="window.__aiimsFolder=null;renderAll()" class="px-3 py-1.5 rounded-xl bg-white/15 text-xs font-extrabold">← Folders</button><span class="font-black text-xs sm:text-sm truncate">📁 ${curFolder}</span><span class="text-[11px] text-amber-300 font-bold shrink-0">${fTests.length} Tests</span></div>` + fTests.map(t => {
-            const unlocked = isTestAccessible(t);
-            return `<div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between"><div><span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">📁 ${t.subject || "General"}</span><h4 class="font-extrabold text-sm text-slate-900 mt-2">${t.title}</h4><p class="text-[11px] text-slate-500 mt-1">⏱️ ${t.duration}m • 📋 ${(t.questions || []).length} MCQs</p></div><button type="button" onclick="${unlocked ? `startCbtById('${t.id}')` : `unlockFolderBatch('${safeF}')`}" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs text-white ${unlocked ? "bg-slate-900" : "bg-emerald-600"}">${unlocked ? "Start Full-Screen CBT →" : `Unlock Batch (₹${fee})`}</button></div>`;
-          }).join("");
+          const safeF = curFolder.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+          const headerHtml = `<div class="col-span-full flex items-center justify-between gap-2 bg-slate-900 text-white px-4 py-3 rounded-2xl"><button type="button" onclick="window.__aiimsFolder=null;selectedSubjectFilter='ALL';renderAll()" class="px-3 py-1.5 rounded-xl bg-white/15 text-xs font-extrabold">← Folders</button><span class="font-black text-xs sm:text-sm truncate">📁 ${curFolder}</span>${!unlockedFolder ? `<button type="button" onclick="unlockFolderBatch('${safeF}')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shrink-0">Unlock ₹${fee}</button>` : `<span class="text-[11px] text-emerald-300 font-bold shrink-0">${fTests.length} Tests</span>`}</div>`;
+
+          const bodyHtml = fTests.length
+            ? fTests.map(t => {
+                const unlocked = isTestAccessible(t);
+                return `<div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between"><div><span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">📁 ${t.subject || "General"}</span><h4 class="font-extrabold text-sm text-slate-900 mt-2">${t.title}</h4><p class="text-[11px] text-slate-500 mt-1">⏱️ ${t.duration}m • 📋 ${(t.questions || []).length} MCQs</p></div><button type="button" onclick="${unlocked ? `startCbtById('${t.id}')` : `unlockFolderBatch('${safeF}')`}" class="mt-4 w-full py-2.5 rounded-xl font-extrabold text-xs text-white ${unlocked ? "bg-slate-900" : "bg-emerald-600"}">${unlocked ? "Start Full-Screen CBT →" : `Unlock Batch (₹${fee})`}</button></div>`;
+              }).join("")
+            : `<div class="col-span-full bg-white rounded-3xl p-5 border border-slate-200 text-center text-xs text-slate-500">Is folder mein abhi koi test add nahi hua hai.</div>`;
+
+          stuTestGrid.innerHTML = headerHtml + bodyHtml;
         }
       }
       const stuIbqGrid = document.getElementById("studentIbqGrid");
