@@ -3957,5 +3957,87 @@ let lastError = "No active Gemini model responded.";
     if (currentUser) { enterAppShell(); pullStateFromFirebase(); }
     else { clearAuthFormInputs();pullStateFromFirebase();}
   </script>
+<div id="aiimsUpgradeStrip" class="max-w-5xl mx-auto px-4 mt-3"></div>
+<script>
+(() => {
+  const K = { m: "aiims_mistake_bank_v1", f: "aiims_flagged_q_v1", s: "aiims_streak_v1", a: "aiims_folder_attempts_v1" };
+  const r = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); } catch { return d; } };
+  const w = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  window.aiimsTouchStreak = async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const prev = r(K.s, { lastActiveDate: null, streakCount: 0 });
+    if (prev.lastActiveDate !== today) {
+      const next = { lastActiveDate: today, streakCount: prev.lastActiveDate === yest ? (prev.streakCount || 0) + 1 : 1 };
+      w(K.s, next);
+      if (window.db && window.currentUser?.uid && window.doc && window.setDoc) {
+        try { await window.setDoc(window.doc(window.db, "users", window.currentUser.uid), next, { merge: true }); } catch {}
+      }
+      return next;
+    }
+    return prev;
+  };
+
+  window.aiimsRecordMistakes = (qs = [], folder = "General") => {
+    const map = new Map(r(K.m, []).map(x => [x.id || x.q, x]));
+    qs.forEach(q => { const id = q.id || q.q; if (id) map.set(id, { ...q, subject: q.subject || folder, savedAt: Date.now() }); });
+    const out = Array.from(map.values()).slice(-300);
+    w(K.m, out);
+    return out;
+  };
+
+  window.aiimsStartMistakeRetest = (limit = 10) => {
+    const bank = r(K.m, []);
+    if (!bank.length) return alert("Abhi koi wrong MCQ save nahi hua hai.");
+    window.__aiimsCustomQuiz = { id: "mistake-retest-" + Date.now(), title: `Mistake Bank Re-Test`, duration: 10, access: "free", questions: bank.slice(-limit) };
+    if (typeof window.startCbtById === "function") window.startCbtById(window.__aiimsCustomQuiz.id);
+  };
+
+  window.aiimsToggleFlag = qid => {
+    const set = new Set(r(K.f, []));
+    set.has(qid) ? set.delete(qid) : set.add(qid);
+    w(K.f, Array.from(set));
+    return Array.from(set);
+  };
+
+  window.aiimsCalcScoreSim = (correct, wrong, negRate = 0.33, target = 120) => {
+    const net = Number((correct * 1 - wrong * negRate).toFixed(2));
+    const acc = (correct + wrong) ? Math.round((correct / (correct + wrong)) * 100) : 0;
+    return { net, accuracy: acc, gapToTarget: Number((target - net).toFixed(2)) };
+  };
+
+  window.aiimsMarkFolderAttempt = (folder, testId) => {
+    const data = r(K.a, {});
+    const set = new Set(data[folder] || []);
+    if (testId) set.add(testId);
+    data[folder] = Array.from(set);
+    w(K.a, data);
+  };
+
+  window.aiimsShareScoreCard = ({ testTitle, score, accuracy, rank }) => {
+    const text = `AIIMSWALLAH Score: ${score} | Acc: ${accuracy}%${rank ? ` | Rank #${rank}` : ""} (${testTitle || "CBT"}) - https://aiimswallah.vercel.app`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+
+  const p = new URLSearchParams(location.search);
+  if (p.get("folder")) { window.__aiimsFolder = p.get("folder"); if (typeof window.selectedSubjectFilter !== "undefined") window.selectedSubjectFilter = p.get("folder"); }
+
+  window.aiimsRenderUpgradeStrip = () => {
+    const host = document.getElementById("aiimsUpgradeStrip");
+    if (!host) return;
+    const s = r(K.s, { streakCount: 0 });
+    const m = r(K.m, []);
+    const f = r(K.f, []);
+    host.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-2xl text-xs"><div class="flex items-center gap-2 flex-wrap"><span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-black">🔥 ${s.streakCount || 0}d</span><span class="px-2.5 py-1 rounded-full bg-white/10 font-bold">❌ ${m.length}</span><span class="px-2.5 py-1 rounded-full bg-white/10 font-bold">🚩 ${f.length}</span></div><button type="button" onclick="aiimsStartMistakeRetest(10)" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black">10-Q Re-Test</button></div>`;
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    window.aiimsTouchStreak();
+    window.aiimsRenderUpgradeStrip();
+    if (p.get("test") && typeof window.startCbtById === "function") setTimeout(() => window.startCbtById(p.get("test")), 400);
+  });
+})();
+</script>
 </body>
 </html>
