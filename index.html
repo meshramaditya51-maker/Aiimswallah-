@@ -4043,33 +4043,32 @@ const cleanFolderPillsAndPaywall = () => {
   });
 };
 const applyProgressDrivenFolders = () => {
-  // Attempted tests localStorage se padhne ki koshish (agar key alag ho to 0 fallback)
-  let attempted = [];
-  try {
-    const raw =
-      localStorage.getItem("aiims_attempted_tests") ||
-      localStorage.getItem("attemptedTests") ||
-      localStorage.getItem("testResults") ||
-      "[]";
-    const parsed = JSON.parse(raw);
-    attempted = Array.isArray(parsed) ? parsed : Object.keys(parsed || {});
-  } catch (e) {}
+  const isFolderCard = (el) => {
+    if (!el || el.tagName !== "DIV") return false;
+    const txt = (el.textContent || "").trim();
+    return txt.includes("Open folder") && /\d+\s*Tests?/i.test(txt);
+  };
 
-  document.querySelectorAll("div").forEach((card) => {
+  // Sirf sabse inner folder card lo (outer wrapper ko skip karo)
+  const cards = Array.from(document.querySelectorAll("div")).filter((el) => {
+    if (!isFolderCard(el)) return false;
+    const nested = Array.from(el.querySelectorAll("div")).some(
+      (child) => child !== el && isFolderCard(child)
+    );
+    return !nested;
+  });
+
+  // Pehle saare purane bars hatao (outer + inner duplicates sab clear)
+  document.querySelectorAll(".aiims-pd-bar").forEach((bar) => bar.remove());
+
+  cards.forEach((card) => {
     const txt = (card.textContent || "").trim();
-    // Sirf folder cards target karo (inner child divs nahi)
-    if (!txt.includes("Open folder") || card.querySelectorAll("div").length > 6) return;
-    if (card.dataset.pdStyled === "1") return;
-    card.dataset.pdStyled = "1";
-
     const isLocked = txt.includes("₹");
     const countMatch = txt.match(/(\d+)\s*Tests?/i);
     const total = countMatch ? parseInt(countMatch[1], 10) : 0;
 
-    // Accent border & subtle elevation
     card.style.borderRadius = "20px";
     card.style.padding = "16px";
-    card.style.transition = "transform 160ms ease, box-shadow 160ms ease";
     card.style.boxShadow = "0 4px 14px rgba(15, 23, 42, 0.05)";
 
     if (isLocked) {
@@ -4080,40 +4079,40 @@ const applyProgressDrivenFolders = () => {
       card.style.background = "#ffffff";
     }
 
-    // Progress bar sirf unlocked folders par dikhao
-    if (!isLocked && total > 0 && !card.querySelector(".aiims-pd-bar")) {
-      const done = Math.min(total, 0); // real count ke liye neeche wala note dekho
-      const pct = Math.round((done / total) * 100);
+    const bar = document.createElement("div");
+    bar.className = "aiims-pd-bar";
 
-      const barWrap = document.createElement("div");
-      barWrap.className = "aiims-pd-bar";
-      barWrap.style.cssText = "margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9;";
-      barWrap.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;">
-          <span style="color:#475569;">${done === 0 ? "Not started yet" : `${done}/${total} Tests Completed`}</span>
-          <span style="color:#0f766e;">${pct}%</span>
-        </div>
-        <div style="width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
-          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#0d9488,#6366f1);border-radius:999px;transition:width 300ms ease;"></div>
-        </div>
-      `;
-      card.appendChild(barWrap);
-    } else if (isLocked && !card.querySelector(".aiims-pd-bar")) {
-      const tag = document.createElement("div");
-      tag.className = "aiims-pd-bar";
-      tag.style.cssText = "margin-top:10px;font-size:11px;font-weight:700;color:#b45309;";
-      tag.textContent = "High-Yield MPSC / NORCET Batch Pack";
-      card.appendChild(tag);
+    if (!isLocked && total > 0) {
+      bar.style.cssText =
+        "margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9;";
+      bar.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;">' +
+        '<span style="color:#475569;">Not started yet</span>' +
+        '<span style="color:#0f766e;">0%</span>' +
+        "</div>" +
+        '<div style="width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">' +
+        '<div style="width:0%;height:100%;background:linear-gradient(90deg,#0d9488,#6366f1);border-radius:999px;"></div>' +
+        "</div>";
+      card.appendChild(bar);
+    } else if (isLocked) {
+      bar.style.cssText =
+        "margin-top:10px;font-size:11px;font-weight:700;color:#b45309;";
+      bar.textContent = "High-Yield MPSC / NORCET Batch Pack";
+      card.appendChild(bar);
     }
   });
-};  
+};
 window.addEventListener("DOMContentLoaded", () => {
-  cleanFolderPillsAndPaywall();
-  applyProgressDrivenFolders();
+  let pdTimer = null;
+  const runFolderPolish = () => {
+    cleanFolderPillsAndPaywall();
+    applyProgressDrivenFolders();
+  };
+  runFolderPolish();
   if (document.body) {
     new MutationObserver(() => {
-      cleanFolderPillsAndPaywall();
-      applyProgressDrivenFolders();
+      clearTimeout(pdTimer);
+      pdTimer = setTimeout(runFolderPolish, 120);
     }).observe(document.body, { childList: true, subtree: true });
   }
 });
