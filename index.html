@@ -4025,7 +4025,20 @@ let lastError = "No active Gemini model responded.";
 
   window.aiimsRenderUpgradeStrip = () => {};
     
-
+const hideExtraFolderUnlock = () => {
+  document.querySelectorAll("button, a").forEach((el) => {
+    const t = (el.textContent || "").trim();
+    if (/^Unlock\s*₹/i.test(t) && el.closest("div")?.textContent?.includes("Folders")) {
+      el.style.display = "none";
+    }
+  });
+};
+window.addEventListener("DOMContentLoaded", () => {
+  hideExtraFolderUnlock();
+  if (document.body) {
+    new MutationObserver(hideExtraFolderUnlock).observe(document.body, { childList: true, subtree: true });
+  }
+});
   window.addEventListener("DOMContentLoaded", () => {
     window.aiimsTouchStreak();
     if (p.get("test") && typeof window.startCbtById === "function") setTimeout(() => window.startCbtById(p.get("test")), 400);
