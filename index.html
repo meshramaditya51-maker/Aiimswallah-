@@ -4026,6 +4026,8 @@ let lastError = "No active Gemini model responded.";
   window.aiimsRenderUpgradeStrip = () => {
     const host = document.getElementById("aiimsUpgradeStrip");
     if (!host) return;
+    const topTarget = document.getElementById("studentSubjectFilterBar")?.parentElement || document.querySelector("main") || document.body;
+    if (topTarget && host.parentElement !== topTarget) topTarget.prepend(host);
     const s = r(K.s, { streakCount: 0 });
     const m = r(K.m, []);
     const f = r(K.f, []);
