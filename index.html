@@ -4027,23 +4027,28 @@ let lastError = "No active Gemini model responded.";
     
 const cleanFolderPillsAndPaywall = () => {
   document.querySelectorAll("button, a").forEach((el) => {
-    const t = (el.textContent || "").trim();
-    if (/^Unlock\s*₹/i.test(t) && el.closest("div")?.textContent?.includes("Folders")) {
+    const raw = (el.textContent || "").trim();
+
+    if (/^Unlock\s*₹/i.test(raw) && el.closest("div")?.textContent?.includes("Folders")) {
       el.style.display = "none";
       return;
     }
-    const row = el.closest("div");
-    if (row && row.className && /flex.*overflow-x|overflow-x-auto|flex-nowrap/i.test(row.className)) {
-      if (!/^(all|all tests|all folders)$/i.test(t)) {
-        el.style.display = "none";
-      }
+
+    if (raw.includes("← Folders")) return;
+
+    const inScrollRow = el.parentElement && getComputedStyle(el.parentElement).overflowX.includes("auto");
+    if (inScrollRow && raw.startsWith("📁") && !/^📁?\s*all\b/i.test(raw)) {
+      el.style.display = "none";
     }
   });
 };
 window.addEventListener("DOMContentLoaded", () => {
   cleanFolderPillsAndPaywall();
   if (document.body) {
-    new MutationObserver(cleanFolderPillsAndPaywall).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(cleanFolderPillsAndPaywall).observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
   }
 });
   window.addEventListener("DOMContentLoaded", () => {
