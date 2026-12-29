@@ -4043,30 +4043,30 @@ const cleanFolderPillsAndPaywall = () => {
   });
 };
 const applyProgressDrivenFolders = () => {
-  // Attempted tests localStorage se padhne ki koshish (agar key alag ho to 0 fallback)
-  let attempted = [];
-  try {
-    const raw =
-      localStorage.getItem("aiims_attempted_tests") ||
-      localStorage.getItem("attemptedTests") ||
-      localStorage.getItem("testResults") ||
-      "[]";
-    const parsed = JSON.parse(raw);
-    attempted = Array.isArray(parsed) ? parsed : Object.keys(parsed || {});
-  } catch (e) {}
-
-  document.querySelectorAll("div").forEach((card) => {
+  const allCards = Array.from(document.querySelectorAll("div")).filter((card) => {
     const txt = (card.textContent || "").trim();
-    // Sirf folder cards target karo (inner child divs nahi)
-    if (!txt.includes("Open folder") || card.querySelectorAll("div").length > 6) return;
-    if (card.dataset.pdStyled === "1") return;
-    card.dataset.pdStyled = "1";
+    if (!txt.includes("Open folder") || !/\d+\s*Tests?/i.test(txt)) return false;
+    // Agar iske andar already koi folder card hai, to outer wrapper skip karo
+    const hasNestedCard = Array.from(card.querySelectorAll("div")).some((child) => {
+      if (child === card) return false;
+      const cTxt = (child.textContent || "").trim();
+      return cTxt.includes("Open folder") && /\d+\s*Tests?/i.test(cTxt);
+    });
+    return !hasNestedCard;
+  });
 
+  // Purane duplicate bars hatao taaki double na dikhe
+  document.querySelectorAll(".aiims-pd-bar").forEach((bar) => {
+    const ownerCard = bar.closest("div");
+    if (!ownerCard || !allCards.includes(ownerCard)) bar.remove();
+  });
+
+  allCards.forEach((card) => {
+    const txt = (card.textContent || "").trim();
     const isLocked = txt.includes("₹");
     const countMatch = txt.match(/(\d+)\s*Tests?/i);
     const total = countMatch ? parseInt(countMatch[1], 10) : 0;
 
-    // Accent border & subtle elevation
     card.style.borderRadius = "20px";
     card.style.padding = "16px";
     card.style.transition = "transform 160ms ease, box-shadow 160ms ease";
@@ -4080,30 +4080,36 @@ const applyProgressDrivenFolders = () => {
       card.style.background = "#ffffff";
     }
 
-    // Progress bar sirf unlocked folders par dikhao
-    if (!isLocked && total > 0 && !card.querySelector(".aiims-pd-bar")) {
-      const done = Math.min(total, 0); // real count ke liye neeche wala note dekho
-      const pct = Math.round((done / total) * 100);
+    // Ek card mein sirf 1 bar ensure karo
+    const existingBars = card.querySelectorAll(".aiims-pd-bar");
+    if (existingBars.length > 1) {
+      existingBars.forEach((b, idx) => { if (idx > 0) b.remove(); });
+    }
+    if (existingBars.length === 1) return;
 
-      const barWrap = document.createElement("div");
-      barWrap.className = "aiims-pd-bar";
+    const barWrap = document.createElement("div");
+    barWrap.className = "aiims-pd-bar";
+
+    if (!isLocked && total > 0) {
+      const done = 0;
+      const pct = 0;
       barWrap.style.cssText = "margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9;";
       barWrap.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;">
-          <span style="color:#475569;">${done === 0 ? "Not started yet" : `${done}/${total} Tests Completed`}</span>
+          <span style="color:#475569;">Not started yet</span>
           <span style="color:#0f766e;">${pct}%</span>
         </div>
         <div style="width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
-          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#0d9488,#6366f1);border-radius:999px;transition:width 300ms ease;"></div>
+          <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#0d9488,#6366f1);border-radius:999px;"></div>
         </div>
       `;
+    } else if (isLocked) {
+      barWrap.style.cssText = "margin-top:10px;font-size:11px;font-weight:700;color:#b45309;";
+      barWrap.textContent = "High-Yield MPSC / NORCET Batch Pack";
+    }
+
+    if (barWrap.innerHTML || barWrap.textContent) {
       card.appendChild(barWrap);
-    } else if (isLocked && !card.querySelector(".aiims-pd-bar")) {
-      const tag = document.createElement("div");
-      tag.className = "aiims-pd-bar";
-      tag.style.cssText = "margin-top:10px;font-size:11px;font-weight:700;color:#b45309;";
-      tag.textContent = "High-Yield MPSC / NORCET Batch Pack";
-      card.appendChild(tag);
     }
   });
 };  
