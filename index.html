@@ -4083,9 +4083,12 @@ const applyProgressDrivenFolders = () => {
     bar.className = "aiims-pd-bar";
 
     if (!isLocked && total > 0) {
-      const doneCount = typeof getCompletedFolderCount === "function"
-        ? getCompletedFolderCount(card, total)
-        : (typeof completedCount !== "undefined" ? completedCount : 0);
+      const rawAttempts =
+  window.userAttempts ||
+  JSON.parse(localStorage.getItem("aiims_attempts") || "[]");
+const doneCount = Array.isArray(rawAttempts)
+  ? rawAttempts.filter((a) => a && (a.folderId === folderId || a.testId)).length
+  : 0;
       const safeDone = Math.max(0, Math.min(total, Number(doneCount) || 0));
       const pct = Math.round((safeDone / total) * 100);
       const statusText = safeDone > 0 ? `${safeDone}/${total} completed` : "Not started yet";
