@@ -4083,24 +4083,47 @@ const applyProgressDrivenFolders = () => {
     bar.className = "aiims-pd-bar";
 
     if (!isLocked && total > 0) {
-      const cardFolderRaw =
-        (typeof folderId !== "undefined" && folderId) ||
-        card.dataset.folderId ||
-        card.getAttribute("data-folder") ||
-        (card.querySelector("h3,h4,.folder-title")?.textContent || "");
-      const normKey = (v) =>
-        String(v || "")
+      const norm = (s) =>
+        String(s || "")
           .toLowerCase()
           .replace(/[^a-z0-9]/g, "");
-      const targetFolder = normKey(cardFolderRaw);
+      const folderTitle = norm(
+        (txt.split("\n")[0] || "").replace(/unlocked|open folder/gi, "")
+      );
 
-      const attemptLists = [
-        window.userAttempts,
-        window.completedTests,
-        JSON.parse(localStorage.getItem("aiims_attempts") || "[]"),
-        JSON.parse(localStorage.getItem("aiimswallah_attempts") || "[]"),
-        JSON.parse(localStorage.getItem("test_attempts") || "[]"),
-      ];
+      let doneCount = 0;
+      try {
+        const lsKeys = Object.keys(localStorage || {});
+        const seen = new Set();
+        for (const k of lsKeys) {
+          if (!/attempt|result|score|progress|history|test/i.test(k)) continue;
+          const raw = localStorage.getItem(k);
+          if (!raw || raw.length > 200000) continue;
+          const parsed = JSON.parse(raw);
+          const items = Array.isArray(parsed)
+            ? parsed
+            : parsed && typeof parsed === "object"
+            ? Object.values(parsed)
+            : [];
+          for (const it of items) {
+            if (!it || typeof it !== "object") continue;
+            const label = norm(
+              it.folderName || it.folder || it.category || it.title || it.testTitle || it.testId
+            );
+            const uidMatch =
+              !it.userId && !it.uid
+                ? true
+                : norm(it.userId || it.uid) ===
+                  norm(window.currentUser?.uid || localStorage.getItem("aiims_uid") || "");
+            if (!uidMatch) continue;
+            const key = norm(it.testId || it.id || it.attemptId || it.title);
+            if (key && !seen.has(key) && (!folderTitle || !label || label.includes(folderTitle.slice(0, 6)))) {
+              seen.add(key);
+              doneCount++;
+            }
+          }
+        }
+      } catch (_) {}
       const matchedIds = new Set();
       attemptLists.forEach((src) => {
         if (Array.isArray(src)) {
