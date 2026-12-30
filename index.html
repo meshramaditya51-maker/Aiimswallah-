@@ -4083,12 +4083,44 @@ const applyProgressDrivenFolders = () => {
     bar.className = "aiims-pd-bar";
 
     if (!isLocked && total > 0) {
-      const rawAttempts =
-  window.userAttempts ||
-  JSON.parse(localStorage.getItem("aiims_attempts") || "[]");
-const doneCount = Array.isArray(rawAttempts)
-  ? rawAttempts.filter((a) => a && (a.folderId === folderId || a.testId)).length
-  : 0;
+      const cardFolderRaw =
+        (typeof folderId !== "undefined" && folderId) ||
+        card.dataset.folderId ||
+        card.getAttribute("data-folder") ||
+        (card.querySelector("h3,h4,.folder-title")?.textContent || "");
+      const normKey = (v) =>
+        String(v || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      const targetFolder = normKey(cardFolderRaw);
+
+      const attemptLists = [
+        window.userAttempts,
+        window.completedTests,
+        JSON.parse(localStorage.getItem("aiims_attempts") || "[]"),
+        JSON.parse(localStorage.getItem("aiimswallah_attempts") || "[]"),
+        JSON.parse(localStorage.getItem("test_attempts") || "[]"),
+      ];
+      const matchedIds = new Set();
+      attemptLists.forEach((src) => {
+        if (Array.isArray(src)) {
+          src.forEach((a) => {
+            if (!a) return;
+            const aFolder = normKey(a.folderId || a.folder || a.category || a.batchId);
+            if (targetFolder && aFolder && (aFolder.includes(targetFolder) || targetFolder.includes(aFolder))) {
+              matchedIds.add(String(a.testId || a.id || a.attemptId || Math.random()));
+            }
+          });
+        } else if (src && typeof src === "object") {
+          Object.entries(src).forEach(([k, v]) => {
+            const aFolder = normKey(v?.folderId || v?.folder || k);
+            if (targetFolder && aFolder && (aFolder.includes(targetFolder) || targetFolder.includes(aFolder))) {
+              matchedIds.add(normKey(k));
+            }
+          });
+        }
+      });
+      const doneCount = matchedIds.size;
       const safeDone = Math.max(0, Math.min(total, Number(doneCount) || 0));
       const pct = Math.round((safeDone / total) * 100);
       const statusText = safeDone > 0 ? `${safeDone}/${total} completed` : "Not started yet";
